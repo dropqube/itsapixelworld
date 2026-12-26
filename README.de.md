@@ -86,21 +86,20 @@ Du musst nicht auf den Winter warten: Zwei Beispieltage laufen ohne Home Assista
 ## Voraussetzungen
 
 - Home Assistant
-- [Node.js](https://nodejs.org) 20.19 oder neuer auf einem beliebigen Rechner, nur zum Bauen
+- [Node.js](https://nodejs.org) 20.19 oder neuer, nur wenn du selbst baust
 
 ## Installation
 
-1. Repository herunterladen oder klonen.
-2. Bauen:
-   ```bash
-   npm ci
-   npm run build
-   ```
-3. Den **Inhalt** von `dist/` nach `/config/www/itsapixelworld/` auf deinem Home Assistant kopieren.
+1. `itsapixelworld-….zip` aus dem [neuesten Release](https://github.com/dropqube/itsapixelworld/releases/latest) herunterladen und entpacken. („Source code“ dort ist nicht das fertige Paket.)
+2. Den Ordner `itsapixelworld` nach `/config/www/` auf deinem Home Assistant kopieren.
    Gab es den Ordner `www` vorher nicht, Home Assistant einmal neu starten.
-4. `http://<dein-home-assistant>:8123/local/itsapixelworld/index.html` öffnen.
+3. `http://<dein-home-assistant>:8123/local/itsapixelworld/index.html` öffnen.
    Für die Seitenleiste ein Dashboard vom Typ „Webseite“ mit dieser Adresse anlegen.
-5. **Live** anklicken und anmelden. Beim ersten Verbinden öffnet sich die Einrichtung.
+4. **Live** anklicken und anmelden. Beim ersten Verbinden öffnet sich die Einrichtung.
+
+### Selbst bauen
+
+Nur nötig, wenn du den Code ändern oder eigene Grafiken verwenden willst. Repository klonen, `npm ci` und `npm run build` ausführen, dann den **Inhalt** von `dist/` nach `/config/www/itsapixelworld/` kopieren.
 
 Nach einem Update die neuen Dateien kopieren und mit Strg+F5 neu laden.
 

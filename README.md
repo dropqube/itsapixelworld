@@ -86,21 +86,20 @@ No need to wait for winter: two sample days work without Home Assistant, the **T
 ## Requirements
 
 - Home Assistant
-- [Node.js](https://nodejs.org) 20.19 or newer on any computer, only to build the dashboard
+- [Node.js](https://nodejs.org) 20.19 or newer, only if you build the dashboard yourself
 
 ## Installation
 
-1. Download or clone this repository.
-2. Build it:
-   ```bash
-   npm ci
-   npm run build
-   ```
-3. Copy the **contents** of `dist/` to `/config/www/itsapixelworld/` on your Home Assistant.
+1. Download `itsapixelworld-….zip` from the [latest release](https://github.com/dropqube/itsapixelworld/releases/latest) and unpack it. (“Source code” there is not the ready-to-use package.)
+2. Copy the folder `itsapixelworld` to `/config/www/` on your Home Assistant.
    If the folder `www` did not exist before, restart Home Assistant once.
-4. Open `http://<your-home-assistant>:8123/local/itsapixelworld/index.html`.
+3. Open `http://<your-home-assistant>:8123/local/itsapixelworld/index.html`.
    To get it into the sidebar, add a dashboard of type “Webpage” with that address.
-5. Click **Live** and sign in. The setup opens on the first connection.
+4. Click **Live** and sign in. The setup opens on the first connection.
+
+### Build it yourself
+
+Only needed if you want to change the code or use your own graphics. Clone this repository, run `npm ci` and `npm run build`, then copy the **contents** of `dist/` to `/config/www/itsapixelworld/`.
 
 After an update, copy the new files and reload with Ctrl+F5.
 
