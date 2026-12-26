@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>It's a Pixel World</title>
+</head>
+<body>
+<header class="panel">
+  <div class="logo">IT'S A PIXEL WORLD</div>
+  <div id="say" aria-live="polite"></div>
+  <label class="mono wx"><span data-t="page.weather">Weather</span> <select id="wxsel"></select></label>
+  <div id="otemp"></div>
+  <div id="clock"></div>
+  <button id="st-open" class="stats-button" data-t="page.statistics">▦ Statistics</button>
+  <button id="care-open" class="stats-button" data-t-title="page.caretakerTitle"><span data-t="page.caretaker">🔧 Caretaker</span><b id="care-badge" hidden></b></button>
+  <button id="wall-open" class="stats-button" data-t="page.wall" data-t-title="page.wallTitle">⛶ Wall</button>
+  <button id="test-open" class="stats-button" data-t="page.test" data-t-title="page.testTitle">🧪 Test</button>
+  <button id="setup-open" class="stats-button" data-t="page.setup">⚙ Setup</button>
+  <div class="tabs" id="modes"><button data-m="real" class="on" data-t="page.winter">Winter day (sample)</button><button data-m="demo" data-t="page.summer">Summer day (sample)</button><button data-m="live" data-t="page.live">Live</button><button id="logout" data-t="page.logout" hidden>Sign out</button></div>
+</header>
+<div id="view">
+  <canvas id="c"></canvas><canvas id="glow"></canvas>
+  <div id="signs"></div>
+  <div id="hint" data-t="page.hint"></div>
+  <div class="panel" id="lens">
+    <button class="x" aria-label="Close" data-t-label="common.close">×</button>
+    <h2 id="lensTitle"></h2>
+    <div id="ctrl"></div>
+    <div id="chart"></div>
+    <p id="lensNote"></p>
+  </div>
+</div>
+<footer>
+  <div class="panel"><h2><span id="tlTitle"></span><button id="play" data-t="page.play">▶ play</button></h2><svg id="tl"></svg></div>
+  <div class="panel"><h2><span id="fcTitle"></span> <span id="fcNote"></span></h2><div id="fc"></div></div>
+  <div class="panel"><h2 data-t="page.facts">Balance &amp; system</h2><div id="facts"></div></div>
+</footer>
+<dialog id="stats">
+  <div class="st-head">
+    <h2 data-t="stats.title">Statistics</h2>
+    <div class="tabs"><button data-p="day" data-t="stats.day">Day</button><button data-p="week" data-t="stats.week">Week</button><button data-p="month" data-t="stats.month">Month</button><button data-p="year" data-t="stats.year">Year</button></div>
+    <div class="st-nav"><button id="st-prev" aria-label="Back" data-t-label="common.back">‹</button><span id="st-label"></span><button id="st-next" aria-label="Next" data-t-label="common.forward">›</button></div>
+    <div class="tabs" data-t-title="chartStyle.title"><button data-s="dots" data-t="chartStyle.dots">● Dots</button><button data-s="pixel" data-t="chartStyle.pixel">■ Pixel</button><button data-s="smooth" data-t="chartStyle.smooth">▮ Smooth</button></div>
+    <div class="tabs"><button id="st-as-table" data-t="stats.table">Table</button><button id="st-trophies" data-t="stats.trophies">🏆 Trophies</button><button id="st-report" data-t="stats.report">📬 Review</button></div>
+    <button id="st-close" aria-label="Close" data-t-label="common.close">×</button>
+  </div>
+  <p id="st-source"></p>
+  <div id="st-tiles"></div>
+  <p id="st-empty" data-t="stats.empty" hidden></p>
+  <div id="st-charts">
+    <section class="wide"><h2><span data-t="stats.balance">Energy balance</span> <span data-t="stats.balanceHint"></span><span class="st-legend" id="st-balance-legend"></span></h2><div id="st-balance"></div></section>
+    <section class="wide"><h2 id="st-sun-title"></h2><div id="st-sun"></div></section>
+    <section><h2><span data-t="stats.heatpump">Heat pump</span> <span class="st-legend" id="st-heat-legend"></span></h2><div id="st-heat"></div></section>
+    <section><h2><span data-t="stats.outside">Outdoor temperature</span> <span data-t="stats.outsideHint"></span></h2><div id="st-temp"></div></section>
+  </div>
+  <div id="st-table" hidden></div>
+</dialog>
+<dialog id="dlg"><form method="dialog" id="form">
+  <h2 data-t="connect.title">Connect to Home Assistant</h2>
+  <p class="help" data-t="connect.help"></p>
+  <label><span data-t="connect.address">Address</span><input type="text" id="url" required></label>
+  <label><span data-t="connect.token">Token (optional)</span><input type="password" id="token" autocomplete="off"></label>
+  <p id="err" role="alert"></p>
+  <button value="ok" data-t="connect.ok">Connect</button> <button value="cancel" data-t="connect.cancel" formnovalidate>Cancel</button>
+</form></dialog>
+<script type="module" src="/src/main.ts"></script>
+</body>
+</html>

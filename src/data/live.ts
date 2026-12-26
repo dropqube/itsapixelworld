@@ -1,0 +1,361 @@
+/* Verbindung zu Home Assistant über die offizielle Bibliothek */
+import { binName } from '../bins';
+import {
+  getAuth, createConnection, createLongLivedTokenAuth, subscribeEntities,
+  ERR_INVALID_AUTH, ERR_CANNOT_CONNECT, ERR_HASS_HOST_REQUIRED, ERR_INVALID_HTTPS_TO_HTTP,
+  type Auth, type AuthData, type Connection, type HassEntities,
+} from 'home-assistant-js-websocket';
+import { DWD, E, FORECAST, usedIds, type EntityKey } from '../entities';
+import { stateName } from '../format';
+import { L, LANG_KEY, lang, locale, toLang } from '../i18n';
+import { USER_DATA_KEY, config, sanitize, setConfig, site } from '../config/store';
+import { suggest, type Device, type EnergySource, type RegistryEntry, type State } from '../config/suggest';
+import type { Dataset, Point, Thermo, Vent } from '../state';
+import type { Extras } from './extras';
+
+const TOKEN_KEY = 'ipwAuth';
+
+let conn: Connection | null = null;
+let auth: Auth | null = null;
+let states: HassEntities = {};
+let history: { pts: Point[]; day: Dataset['day'] | null } = { pts: [], day: null };
+let forecast: { temperature?: number; templow?: number; condition?: string }[] = [];
+let events: { start: string; summary: string }[] = [];
+let timer: number | undefined;
+let changed = () => {};
+export interface HourRow { datetime: string; condition?: string; temperature?: number; precipitation?: number; precipitation_probability?: number; wind_speed?: number }
+export let hourly: HourRow[] = [];
+export const rawState = (id: string) => states[id];
+export const haUrl = () => auth?.data.hassUrl ?? '';
+let unsubscribe: (() => void) | undefined;
+
+const loadTokens = () => Promise.resolve(JSON.parse(localStorage.getItem(TOKEN_KEY) || 'null') as AuthData | null);
+const saveTokens = (d: AuthData | null) => (d ? localStorage.setItem(TOKEN_KEY, JSON.stringify(d)) : localStorage.removeItem(TOKEN_KEY));
+
+/** Gibt es eine gespeicherte Anmeldung oder kommen wir gerade vom HA-Login zurück? */
+export const hasSession = () => !!localStorage.getItem(TOKEN_KEY) || location.search.includes('auth_callback');
+export const hasStoredLogin = () => !!localStorage.getItem(TOKEN_KEY);
+/** Liegt die Seite direkt auf Home Assistant (/config/www → /local/…)? Dann ist die Adresse bekannt. */
+export const onHomeAssistant = location.pathname.startsWith('/local/');
+
+function explain(err: unknown): Error {
+  const text: Record<number, string> = {
+    [ERR_CANNOT_CONNECT]: L.live.cannotConnect,
+    [ERR_INVALID_AUTH]: L.live.invalidAuth,
+    [ERR_HASS_HOST_REQUIRED]: L.live.hostRequired,
+    [ERR_INVALID_HTTPS_TO_HTTP]: L.live.httpsToHttp,
+  };
+  return new Error(typeof err === 'number' ? text[err] || L.live.error(err) : String((err as Error)?.message || err));
+}
+
+export interface ConnectOptions {
+  url?: string;
+  token?: string;
+  onData: () => void;
+  onStatus: (ok: boolean) => void;
+}
+
+export async function connectLive({ url, token, onData, onStatus }: ConnectOptions) {
+  disconnectLive();
+  const hassUrl = url?.replace(/\/+$/, '');
+  try {
+    if (token) auth = createLongLivedTokenAuth(hassUrl!, token);
+    else {
+      // ohne Token: normale Anmeldung von Home Assistant (leitet beim ersten Mal weiter)
+      auth = await getAuth({ hassUrl, loadTokens, saveTokens });
+      if (location.search.includes('auth_callback')) window.history.replaceState(null, '', location.pathname);
+    }
+    conn = await createConnection({ auth, setupRetry: 0 });
+  } catch (err) {
+    if (err === ERR_INVALID_AUTH && !token) saveTokens(null);
+    throw explain(err);
+  }
+
+  await new Promise<void>((ready) => {
+    let queued = false, first = true;
+    unsubscribe = subscribeEntities(conn!, (all) => {
+      states = all;
+      if (first) { first = false; ready(); return; }
+      if (!queued) { queued = true; window.setTimeout(() => { queued = false; if (conn) onData(); }, 500); }
+    });
+  });
+
+  const refresh = () => loadHistory().then(() => { if (conn) onData(); });
+  changed = refresh;
+  conn.addEventListener('disconnected', () => onStatus(false));
+  conn.addEventListener('ready', () => { onStatus(true); refresh(); });
+  await loadSetup(!!token);
+  await loadHistory();
+  timer = window.setInterval(refresh, 300_000);
+}
+
+export const isConnected = () => !!conn;
+
+export function disconnectLive() {
+  window.clearInterval(timer);
+  unsubscribe?.();
+  unsubscribe = undefined;
+  conn?.close();
+  conn = null;
+}
+
+export async function logout() {
+  disconnectLive();
+  try { await auth?.revoke(); } finally { saveTokens(null); auth = null; }
+}
+
+const request = <T>(message: { type: string; [k: string]: unknown }) =>
+  conn ? conn.sendMessagePromise<T>(message) : Promise.reject<T>(new Error(L.live.noConnection));
+const optional = <T>(message: { type: string; [k: string]: unknown }, fallback: T) => request<T>(message).catch(() => fallback);
+
+/** Einrichtung, Standort und Sprache aus Home Assistant holen */
+async function loadSetup(tokenLogin: boolean) {
+  const [stored, core, language] = await Promise.all([
+    optional<{ value?: unknown }>({ type: 'frontend/get_user_data', key: USER_DATA_KEY }, {}),
+    optional<{ latitude?: number; currency?: string; language?: string }>({ type: 'get_config' }, {}),
+    optional<{ value?: { language?: string } }>({ type: 'frontend/get_user_data', key: 'language' }, {}),
+  ]);
+  const saved = sanitize(stored.value);
+  if (saved) setConfig(saved);
+  if (typeof core.latitude === 'number') site.latitude = core.latitude;
+  if (core.currency) site.currency = core.currency;
+  const wanted = config.options.language === 'auto' ? toLang(language.value?.language ?? core.language) : config.options.language;
+  if (wanted) {
+    localStorage.setItem(LANG_KEY, wanted);
+    // mit Token würde das Neuladen die Anmeldung verlieren – dort gilt die Sprache ab dem nächsten Start
+    if (wanted !== lang && !tokenLogin) location.reload();
+  }
+}
+
+/** Einrichtung speichern; false = nur im Browser gelandet */
+export async function saveSetup(next: typeof config): Promise<boolean> {
+  setConfig(next);
+  let remote = true;
+  try {
+    await request({ type: 'frontend/set_user_data', key: USER_DATA_KEY, value: next });
+  } catch {
+    remote = false;
+  }
+  changed();
+  return remote;
+}
+
+/** alle Entitäten für die Auswahllisten der Einrichtung */
+/** alle Namen aus dem Abfallkalender, für die Wahl der Tonnenart in der Einrichtung */
+export async function calendarNames(id: string): Promise<string[]> {
+  const result = await request<{ response?: Record<string, { events?: { summary: unknown }[] }> }>(
+    { type: 'call_service', domain: 'calendar', service: 'get_events', service_data: { duration: { days: 365 } }, target: { entity_id: id }, return_response: true });
+  return [...new Set((result?.response?.[id]?.events ?? []).map((e) => binName(e.summary)))];
+}
+
+export const allStates = () => request<State[]>({ type: 'get_states' });
+
+export async function suggestSetup(current: typeof config) {
+  const [states, registry, devices, energy, user] = await Promise.all([
+    allStates(),
+    optional<RegistryEntry[]>({ type: 'config/entity_registry/list' }, []),
+    optional<Device[]>({ type: 'config/device_registry/list' }, []),
+    optional<{ energy_sources?: EnergySource[] }>({ type: 'energy/get_prefs' }, {}),
+    optional<{ id?: string }>({ type: 'auth/current_user' }, {}),
+  ]);
+  return suggest(current, { states, registry, devices, energy: energy.energy_sources ?? [], userId: user.id });
+}
+
+export function callService(domain: string, service: string, data: object, entity_id: string) {
+  if (!conn || !entity_id) return Promise.reject(new Error(L.live.noConnection));
+  return conn.sendMessagePromise({ type: 'call_service', domain, service, service_data: data, target: { entity_id } });
+}
+
+/** Langzeitstatistik für die große Ansicht */
+export function queryStatistics<T>(query: { statistic_ids: string[]; [k: string]: unknown }): Promise<T> {
+  if (!conn) return Promise.reject(new Error(L.live.noConnection));
+  // nicht verknüpfte Felder sind leer – ohne sie fragen, ganz ohne gibt es nichts zu holen
+  const statistic_ids = query.statistic_ids.filter(Boolean);
+  if (!statistic_ids.length) return Promise.resolve({} as T);
+  return conn.sendMessagePromise<T>({ type: 'recorder/statistics_during_period', ...query, statistic_ids });
+}
+
+/** aktuelle Zustände einzelner Entitäten */
+export async function queryStates(ids: string[]): Promise<Record<string, string>> {
+  if (!conn) throw new Error(L.live.noConnection);
+  const all = await conn.sendMessagePromise<{ entity_id: string; state: string }[]>({ type: 'get_states' });
+  return Object.fromEntries(all.filter((s) => ids.includes(s.entity_id)).map((s) => [s.entity_id, s.state]));
+}
+
+export interface RawState { entity_id: string; state: string; last_changed: string; attributes: { friendly_name?: string; device_class?: string } }
+export function queryAll(): Promise<RawState[]> {
+  if (!conn) return Promise.reject(new Error(L.live.noConnection));
+  return conn.sendMessagePromise<RawState[]>({ type: 'get_states' });
+}
+
+export function queryHistory<T>(query: { entity_ids: string[]; [k: string]: unknown }): Promise<T> {
+  if (!conn) return Promise.reject(new Error(L.live.noConnection));
+  const entity_ids = query.entity_ids.filter(Boolean);
+  if (!entity_ids.length) return Promise.resolve({} as T);
+  return conn.sendMessagePromise<T>({ type: 'history/history_during_period', ...query, entity_ids });
+}
+
+type Stats = Record<string, { start: number | string; mean?: number; change?: number }[]>;
+
+/** die Messgrößen, aus deren Verlauf die Punkte entstehen */
+export const SERIES = ['pv', 'imp', 'exp', 'gridPower', 'chg', 'dis', 'batteryPower', 'soc', 'tout', 'wp', 'car', 'carSoc', 'dhw'] as const;
+
+export const emptyPoint = (h: number): Point =>
+  ({ h, pv: 0, imp: 0, exp: 0, chg: 0, dis: 0, soc: 0, tout: null, wp: null, car: null, carSoc: null, dhw: null, room: null });
+
+/** ein Sensor mit Vorzeichen ersetzt das Paar: Netz positiv = Bezug, Batterie positiv = Entladen */
+export function splitSigned(p: Point, grid: number | undefined, battery: number | undefined) {
+  if (grid !== undefined && !E.imp && !E.exp) {
+    const v = config.options.invertGrid ? -grid : grid;
+    p.imp = Math.max(0, v); p.exp = Math.max(0, -v);
+  }
+  if (battery !== undefined && !E.chg && !E.dis) {
+    const v = config.options.invertBattery ? -battery : battery;
+    p.dis = Math.max(0, v); p.chg = Math.max(0, -v);
+  }
+}
+
+/** Statistikzeilen → Punkte; origin = Zeitpunkt der Stunde 0 */
+export function toPoints(s: Stats, origin: number, shift = 0): Point[] {
+  const rows = new Map<number, Point>(), signed = new Map<number, Record<string, number>>();
+  for (const k of SERIES)
+    for (const r of s[E[k]] || []) {
+      if (r.mean === undefined || r.mean === null) continue;
+      const t = typeof r.start === 'number' ? r.start : Date.parse(r.start);
+      if (!rows.has(t)) rows.set(t, emptyPoint((t - origin) / 36e5 + shift));
+      if (k === 'gridPower' || k === 'batteryPower') signed.set(t, { ...signed.get(t), [k]: r.mean });
+      else (rows.get(t) as unknown as Record<string, number>)[k] = r.mean;
+    }
+  for (const [t, v] of signed) splitSigned(rows.get(t)!, v.gridPower, v.batteryPower);
+  return [...rows.entries()].sort((a, b) => a[0] - b[0]).map((e) => e[1]);
+}
+
+async function loadHistory() {
+  if (!conn) return;
+  const c = conn;
+  const midnight = new Date();
+  midnight.setHours(0, 0, 0, 0);
+  const origin = midnight.getTime() - 864e5;
+  const safe = <T>(p: Promise<T>) => p.catch((e) => (console.warn(e), null));
+  const stats = (start: number, ids: string[], period: string, types: string[], units: object) =>
+    safe(queryStatistics<Stats>({ start_time: new Date(start).toISOString(), statistic_ids: ids, period, types, units }));
+  const response = <T>(domain: string, service: string, data: object, entity_id: string) =>
+    safe(c.sendMessagePromise<{ response?: Record<string, T> }>({ type: 'call_service', domain, service, service_data: data, target: { entity_id }, return_response: true }));
+
+  const [s, day, fc, ev, hr] = await Promise.all([
+    stats(Date.now() - 864e5, SERIES.map((k) => E[k]), '5minute', ['mean'], { power: 'W' }),
+    stats(midnight.getTime(), [E.total, E.totImp, E.totExp], 'day', ['change'], { energy: 'kWh' }),
+    E.weather ? response<{ forecast?: typeof forecast }>('weather', 'get_forecasts', { type: 'daily' }, E.weather) : null,
+    E.cal ? response<{ events?: typeof events }>('calendar', 'get_events', { duration: { days: 45 } }, E.cal) : null,
+    E.weather ? response<{ forecast?: HourRow[] }>('weather', 'get_forecasts', { type: 'hourly' }, E.weather) : null,
+  ]);
+  hourly = hr?.response?.[E.weather]?.forecast || [];
+  history = { pts: s ? toPoints(s, origin) : [], day: day ? { label: L.common.today, pv: day[E.total]?.[0]?.change || 0, imp: day[E.totImp]?.[0]?.change || 0, exp: day[E.totExp]?.[0]?.change || 0 } : null };
+  forecast = fc?.response?.[E.weather]?.forecast || [];
+  events = ev?.response?.[E.cal]?.events || [];
+}
+
+/* ---------- HA-Zustände → Datensatz der Oberfläche ---------- */
+const st = (k: EntityKey) => states[E[k]];
+const num = (k: EntityKey) => { const v = parseFloat(st(k)?.state); return Number.isFinite(v) ? v : null; };
+const attr = <T = number>(k: EntityKey, a: string) => (st(k)?.attributes?.[a] ?? null) as T | null;
+const unit = (k: EntityKey) => attr<string>(k, 'unit_of_measurement');
+const watts = (k: EntityKey) => { const v = num(k); return v === null ? 0 : unit(k) === 'kW' ? v * 1000 : unit(k) === 'MW' ? v * 1e6 : v; };
+const kwh = (k: EntityKey) => { const v = num(k); return v === null ? 0 : unit(k) === 'MWh' ? v * 1000 : unit(k) === 'Wh' ? v / 1000 : v; };
+/** Tageswert einer Prognose in kWh */
+const energyOf = (id: string) => {
+  const s = states[id], v = parseFloat(s?.state ?? '');
+  return !Number.isFinite(v) ? 0 : s.attributes.unit_of_measurement === 'Wh' ? v / 1000 : s.attributes.unit_of_measurement === 'MWh' ? v * 1000 : v;
+};
+const speed = (v: number, u: string | null) => (u === 'm/s' ? v * 3.6 : u === 'mph' ? v * 1.609 : v);
+
+function thermo(k: 'water' | 'heat', modesAttr: string): Thermo {
+  return {
+    current: attr(k, 'current_temperature'), target: attr(k, 'temperature'), mode: st(k)?.state || 'unavailable',
+    modes: attr<string[]>(k, modesAttr) || [], min: attr(k, 'min_temp') ?? 7, max: attr(k, 'max_temp') ?? 35, step: attr(k, 'target_temp_step') ?? 1,
+  };
+}
+
+function vent(): Vent {
+  const on = st('fan')?.state === 'on', pause = st('ventPause')?.state;
+  const due = st('ventFilter')?.state;
+  return {
+    on, profile: attr<string>('fan', 'preset_mode') || '', profiles: attr<string[]>('fan', 'preset_modes') || [],
+    speed: on ? attr('fan', 'percentage') || 0 : 0,
+    speeds: { home: num('ventHome'), away: num('ventAway'), boost: num('ventBoost') },
+    paused: pause === 'on' ? true : pause === 'off' ? false : null,
+    autoTarget: num('ventTarget'), autoMode: st('ventModus')?.state ?? null,
+    co2: num('ventCo2'), hum: num('ventHum'), rpm: num('ventRpm'),
+    tOutdoor: num('ventOutdoor'), tSupply: num('ventSupply'), tExtract: num('ventExtract'), tExhaust: num('ventExhaust'),
+    filterDue: due && !isNaN(Date.parse(due)) ? due : null,
+  };
+}
+
+function extras(): Extras {
+  const flag = (k: EntityKey) => (st(k)?.state === 'on' ? true : st(k)?.state === 'off' ? false : null);
+  const run = st('dishState')?.state;
+  const done = run === 'finished' || st('dishDone')?.state === 'present';
+  const end = Date.parse(st('dishEnd')?.state);
+  const d = new Date(end);
+  // unbekannt zählt als daheim, sonst verschwindet die Figur bei jeder Störung
+  const atHome = (k: EntityKey) => ['home', 'unknown', 'unavailable'].includes(st(k)?.state ?? 'home');
+  const curve = [num('kCold'), num('kWarm'), num('kVlCold'), num('kVlWarm')];
+  return {
+    dish: run === 'run' ? 'run' : done ? 'done' : run && run !== 'unavailable' ? 'idle' : null,
+    dishProgress: num('dishProgress'), dishEnd: run === 'run' && !isNaN(end) ? d.getHours() + d.getMinutes() / 60 : null,
+    rinseLow: st('dishRinse')?.state === 'present',
+    dryerW: num('dryer'), fridgeW: num('fridge'),
+    wardrobe: flag('lampWardrobe'), socket: flag('lampSocket'),
+    home: atHome('me'), carHome: atHome('carTracker'),
+    machine: {
+      flow: num('mFlow'), ret: num('mReturn'), phe: num('mPhe'), evaIn: num('mEvaIn'), evaOut: num('mEvaOut'),
+      litres: num('mLitres'), cop: num('copLive'), copDay: num('copDay'), copAvg: num('copAvg'),
+      compressor: flag('compressor'), starts: num('starts'),
+      air: num('mAir'), hz: num('mHz'), discharge: num('mDischarge'), eev: num('mEev'), fanRpm: num('mFanRpm'),
+      pumpPct: num('mPumpPct'), pump: flag('mPump'), target: num('mTarget'), defrosts: num('mDefrosts'),
+      way: /tank|dhw/i.test(st('mWay')?.state ?? '') ? 'tank' : 'room',
+      defrost: !/^(no defrost|off|0|unknown|unavailable|$)/i.test(st('mDefrost')?.state ?? ''),
+      cooling: /cool/i.test(st('mMode')?.state ?? ''),
+      backup: !/^(off|0|unknown|unavailable|$)/i.test(st('mBackup')?.state ?? ''),
+      booster: flag('mBooster') === true,
+    },
+    curve: curve.every((v) => v !== null) ? { cold: curve[0]!, warm: curve[1]!, vCold: curve[2]!, vWarm: curve[3]! } : null,
+  };
+}
+
+/** Solcast liefert die Vorhersage für heute und morgen als Attribut */
+function forecastSlots(): [number, number, number][] {
+  return [0, 1].flatMap((day) =>
+    (states[FORECAST[day]]?.attributes?.detailedForecast || []).map((r: { period_start: string; pv_estimate: number }) => {
+      const d = new Date(r.period_start);
+      return [day, d.getHours() + d.getMinutes() / 60, r.pv_estimate] as [number, number, number];
+    }));
+}
+
+export function liveDataset(): Dataset {
+  const now = new Date(), h = now.getHours() + now.getMinutes() / 60 + 24;
+  const current: Point = {
+    h, pv: watts('pv'), imp: watts('imp'), exp: watts('exp'), chg: watts('chg'), dis: watts('dis'), soc: num('soc') ?? 0, tout: num('tout') ?? attr('weather', 'temperature'),
+    wp: watts('wp'), car: watts('car'), carSoc: num('carSoc'), dhw: num('dhw') ?? attr('water', 'current_temperature'), room: attr('heat', 'current_temperature'),
+  };
+  splitSigned(current, E.gridPower && num('gridPower') !== null ? watts('gridPower') : undefined, E.batteryPower && num('batteryPower') !== null ? watts('batteryPower') : undefined);
+  const clock = (k: EntityKey, fallback: number) => { const d = new Date(st(k)?.state); return isNaN(+d) ? fallback : d.getHours() + d.getMinutes() / 60; };
+  const condition = st('weather')?.state || 'cloudy';
+  const stationWind = num('wind');
+  const wind = stationWind === null ? speed(attr('weather', 'wind_speed') || 0, attr<string>('weather', 'wind_speed_unit')) : speed(stationWind, unit('wind'));
+  const bins = events.map((e) => [binName(e.summary), String(e.start).slice(0, 10)] as [string, string]);
+
+  return {
+    pts: [...history.pts.filter((p) => p.h < h - 0.05), current], from: h - 24, to: h, now: h,
+    rise: clock('rise', 7), set: clock('set', 18), base: now,
+    stamp: L.live.stamp(now.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' })),
+    wx: () => condition, hum: num('hum') ?? attr('weather', 'humidity'), wind, wdir: num('wdir') ?? attr('weather', 'wind_bearing'), rain: num('rain') || 0,
+    water: thermo('water', 'operation_list'), heat: thermo('heat', 'hvac_modes'),
+    vent: vent(), extras: extras(),
+    sg1: st('sg1')?.state === 'on', sg2: st('sg2')?.state === 'on', anlage: stateName(st('power')?.state), living: num('living'), carRest: num('carRest'),
+    day: history.day || { label: L.common.today, pv: 0, imp: 0, exp: 0 }, total: kwh('total'), rest: E.rest && num('rest') !== null ? kwh('rest') : null, in30: num('in30') === null ? null : watts('in30'), in60: num('in60') === null ? null : watts('in60'), meteo: num('meteo') === null ? null : kwh('meteo'),
+    fc: FORECAST.map((id, i) => [energyOf(id), forecast[i]?.temperature, forecast[i]?.templow, forecast[i]?.condition || 'cloudy']),
+    bins,
+    slots: forecastSlots(),
+  };
+}

@@ -1,2 +1,144 @@
-# itsapixelworld
-It's a dashboard for Home Assistant that comes in all its pixel glory
+# It's a Pixel World
+
+A dashboard for Home Assistant that shows your home as a pixel-art house with live values: solar, battery, grid, heat pump, heating and hot water, ventilation, electric car, weather and waste collection.
+
+*[Deutsche Anleitung](README.de.md)* · all screenshots show invented sample data
+
+> [!CAUTION]
+> ## NO SUPPORT
+> **This project is shared as it is. There is NO support: no help with installation or setup, no bug fixing on request and no feature requests.**
+> **If you want something changed or added, fork the repository and develop it yourself.**
+
+> [!WARNING]
+> The dashboard can switch things in your house (heating, hot water, ventilation, heating curve, lamps). Climate, ventilation and heating curve controls are locked until you unlock them; lamps switch with one click. Check your entity links carefully and use it at your own risk.
+
+![The house on a winter evening with Christmas lights](docs/screenshots/winter-night-en.png)
+
+> [!IMPORTANT]
+> ## Let your AI assistant do the setup
+> **You do not have to type in all the entities by hand.** If an AI assistant (for example Claude) is connected to your Home Assistant through MCP, it can write the whole setup file, and you just import it. Instructions and a ready-made prompt: **[AI_SETUP.md](AI_SETUP.md)**.
+>
+> The assistant needs a connection that returns **entity IDs**. With the official *Model Context Protocol Server* integration that is the **Home Assistant** set of tools (needs an administrator account) with **Read-only** switched on. **Device control** alone is not enough: it does not return entity IDs.
+
+## A tour of the house
+
+The dashboard is meant to be looked at, but also played with. Much of it only appears once the matching entities are linked, and some of it only in the right weather, season or time of day.
+
+### 🏡 A house that lives along
+- **Energy you can see:** light dots run through the cables from the roof to the house, battery, heat pump, car and grid, faster with more power. Solar panels shine, battery and car show their charge level, the hot water tank its layers, fans spin with their speed.
+- **Your weather:** sun, clouds, rain, snow, fog, storm and wind. Puddles stay after rain and dry slowly. When it snows a snowman grows, and it melts again when it gets warmer.
+- **A real night sky:** the moon in its actual phase, the Big Dipper, Orion in the winter months, and shooting stars, noticeably more during the Perseids and Geminids.
+- **The wall clock** in the living room shows the right time.
+
+![A summer day with full solar power](docs/screenshots/summer-en.png)
+
+### 🚶 The figure and the cat
+- Walk with **← →** (or A / D) or by clicking, jump with **↑**, W or space.
+- The figure dresses for the temperature, puts on sunglasses on sunny summer days, opens an umbrella in the rain, and its scarf flutters in the wind. With a presence entity it is only there when you are.
+- It **speaks up** when something matters: the bins have to go out tonight, the dishwasher is done, plenty of surplus for a load of laundry, the battery is full, the car is running low, rain or frost are on the way, and more. If nobody is home, the cat takes over.
+- **Pet the cat.** It sits on the fence, and in rain or snow it sleeps on the sofa.
+
+### ✨ Collect things
+- **Fireflies** appear in the dark when it is dry. Catch them and they light up in the jar above the trophy shelf (up to 10 a day).
+- **Finds** sparkle somewhere around the house (up to 3 a day). Some hang high up, so jump. There are ten: some only turn up in spring, summer, autumn or winter, one only in the rain, one only at night.
+- Your collection is kept in the **album** in the trophy window, in the browser of the device you play on.
+
+### 🏆 Trophies
+- Bronze, silver and gold for your own records: sunniest day and month, self-sufficiency, streaks, export, heat pump efficiency, total yield, money saved, the coldest day you got through. They come from your Home Assistant long-term statistics.
+- **Four secret achievements.** We won't tell.
+- The cups stand on the shelf next to the TV. A new record is celebrated with a trophy over the house and confetti.
+
+### 🖱️ Things to click
+| Click on … | … and you get |
+| --- | --- |
+| a sign | the history of that value, and controls for heating, hot water and ventilation |
+| the outside temperature | the weather station with history |
+| the sky or the dish on the roof | the weather room with forecast (and rain radar in Germany) |
+| the TV | statistics for day, week, month and year, in three chart styles |
+| the trophy shelf | trophies and album |
+| the mailbox | the daily report (the flag goes up in the evening) |
+| the heat pump | the plant room: a cutaway of the refrigerant cycle |
+| fridge, dryer, dishwasher | what they are doing right now |
+| the lamps at the wardrobe and above the door | **switches them** (in live mode) |
+
+![The plant room: cutaway of the heat pump](docs/screenshots/plantroom-en.png)
+
+### 🌱 Seasons, occasions and life underground
+- Flowers and butterflies, fireflies on summer nights, falling leaves in autumn.
+- A hedgehog on its rounds (asleep in a pile of leaves in winter), great tits at the bird feeder when it is cold.
+- Below ground: a mouse family and a mole with a different routine each season, and a worm under the carport.
+- **Christmas** lights, tree and Advent wreath, **Easter** eggs and a bunny, glowing **pumpkins** in autumn, **fireworks** on New Year's Eve.
+
+### 🧰 Useful too
+- **Waste collection:** the day before, the bin that has to go out glows and gets an arrow.
+- **Heating curve:** drag two points, nothing is sent before you confirm.
+- **Best time** for laundry or charging, from the solar forecast.
+- **Time travel:** pick a past day and watch the house as it was. Scrub through the day or let it play.
+- **Caretaker:** tells you once when a device the dashboard uses drops out, and lists weak batteries.
+- **Weather warnings** turn a beacon on the roof in the warning colour (German Weather Service).
+- **Wall tablet mode:** full screen, dimmed at night; the first tap only shows the values, so nothing gets switched by accident.
+
+![Statistics of one month](docs/screenshots/statistics-en.png)
+
+### 🧪 Try everything right away
+No need to wait for winter: two sample days work without Home Assistant, the **Test** button plays through occasions, seasons, warnings, devices and device failures, and the weather list lets you make it rain or snow. It only changes what you see, nothing is switched.
+
+## Requirements
+
+- Home Assistant
+- Node.js 20.19 or newer on any computer, only to build the dashboard
+
+## Installation
+
+1. Download or clone this repository.
+2. Build it:
+   ```bash
+   npm ci
+   npm run build
+   ```
+3. Copy the **contents** of `dist/` to `/config/www/itsapixelworld/` on your Home Assistant.
+   If the folder `www` did not exist before, restart Home Assistant once.
+4. Open `http://<your-home-assistant>:8123/local/itsapixelworld/index.html`.
+   To get it into the sidebar, add a dashboard of type “Webpage” with that address.
+5. Click **Live** and sign in. The setup opens on the first connection.
+
+After an update, copy the new files and reload with Ctrl+F5.
+
+For development: `npm run dev`, then connect with your Home Assistant address and a long-lived access token. Without a token the sign-in only works if Home Assistant allows the redirect.
+
+## Setup
+
+Press **⚙ Setup**. “Fill in suggestions” reads your energy dashboard and some common integrations (Solcast, Forecast.Solar, Ecowitt and similar stations, DWD, Vallox, Samsung EHS-Sentinel, Home Connect, cars with a location and charge level). It only fills empty fields. **Please check every suggestion**, then save.
+
+- An AI assistant connected through MCP can prepare the whole setup for you: see [AI_SETUP.md](AI_SETUP.md).
+- The setup is stored with your Home Assistant user and in the browser.
+- Use **Export** and **Import** to copy it to another user, for example a wall tablet.
+- The export file contains your entity IDs, car name and tariffs. Do not publish it.
+- Bin colours are guessed from the calendar entry names. If a local name is not recognised, choose the bin type in the setup under “Waste collection”.
+- Enter your own electricity price and feed-in tariff; the preset values are placeholders.
+
+## Languages
+
+English, German, Dutch, French, Spanish, Italian, Portuguese, Polish, Swedish, Danish, Norwegian, Czech, Finnish, Russian, Chinese (simplified).
+
+The dashboard follows the language of Home Assistant; you can fix one in the setup.
+
+**English and German are maintained. The other 13 are machine translations that no native speaker has checked.**
+
+The texts are JSON files in `public/lang/` (after the build: `lang/`). You can edit them directly on your server. To add a language, copy `en.json`, translate it and add one line to `index.json`. Missing texts appear in English.
+
+## Limits
+
+- Units are metric (°C, km/h, mm).
+- Weather warnings, weather report and rain radar need the German Weather Service integrations and cover Germany only; the texts come in German.
+- Suggestions for the plant room and the heating curve only exist for Samsung heat pumps with EHS-Sentinel. Other systems have to be linked by hand, and state texts (valve, defrost) may not be recognised.
+- The ventilation controls expect a `fan` entity with preset modes named Home, Away and Boost.
+- The best time for laundry uses half-hour values as provided by Solcast, otherwise only daily values.
+
+## Privacy
+
+The dashboard talks only to your Home Assistant. It sends nothing anywhere else. The browser keeps the sign-in of Home Assistant, the setup, trophies and finds in its local storage. A long-lived token is only kept in memory.
+
+## Your own graphics
+
+PNG files in `src/sprites/` replace the drawn objects, see `src/sprites/README.txt`. Code comments are in German.

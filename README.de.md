@@ -1,0 +1,144 @@
+# It's a Pixel World
+
+Ein Dashboard für Home Assistant, das dein Zuhause als Pixel-Haus mit Live-Werten zeigt: PV, Batterie, Netz, Wärmepumpe, Heizung und Warmwasser, Lüftung, E-Auto, Wetter und Müllabfuhr.
+
+*[English](README.md)* · alle Bilder zeigen ausgedachte Beispieldaten
+
+> [!CAUTION]
+> ## KEIN SUPPORT
+> **Das Projekt wird so weitergegeben, wie es ist. Es gibt KEINEN Support: keine Hilfe bei Installation oder Einrichtung, keine Fehlerbehebung auf Zuruf und keine Feature-Wünsche.**
+> **Wer etwas ändern oder ergänzen möchte, forkt das Repository und entwickelt es selbst weiter.**
+
+> [!WARNING]
+> Das Dashboard kann in deinem Haus schalten (Heizung, Warmwasser, Lüftung, Heizkurve, Lampen). Heizung, Lüftung und Heizkurve sind gesperrt, bis du sie entsperrst; Lampen schalten mit einem Klick. Prüfe die Verknüpfungen sorgfältig. Nutzung auf eigene Verantwortung.
+
+![Das Haus an einem Winterabend mit Weihnachtsbeleuchtung](docs/screenshots/winter-night-de.png)
+
+> [!IMPORTANT]
+> ## Die Einrichtung kann dein KI-Assistent übernehmen
+> **Du musst nicht alle Entitäten von Hand eintragen.** Ist ein KI-Assistent (zum Beispiel Claude) per MCP mit deinem Home Assistant verbunden, kann er die komplette Einrichtungsdatei erstellen, die du nur noch importierst. Anleitung und fertiger Prompt (englisch): **[AI_SETUP.md](AI_SETUP.md)**.
+>
+> Der Assistent braucht dafür eine Verbindung, die **Entitäts-IDs** liefert. Bei der offiziellen Integration *Model Context Protocol Server* ist das der Werkzeugsatz **Home Assistant** (braucht ein Administratorkonto) mit eingeschaltetem **Read-only** (nur lesen). **Device control** (Gerätesteuerung) allein reicht nicht: Sie liefert keine Entitäts-IDs.
+
+## Ein Rundgang durchs Haus
+
+Das Dashboard ist zum Anschauen da, aber auch zum Spielen. Vieles erscheint erst, wenn die passenden Entitäten verknüpft sind, manches nur bei passendem Wetter, zur richtigen Jahreszeit oder Tageszeit.
+
+### 🏡 Ein Haus, das mitlebt
+- **Energie zum Zusehen:** Lichtpunkte laufen durch die Leitungen vom Dach zu Haus, Batterie, Wärmepumpe, Auto und Netz, bei mehr Leistung schneller. Die Module glänzen, Batterie und Auto zeigen ihren Ladestand, der Speicher seine Warmwasserschichten, die Ventilatoren drehen mit ihrer Drehzahl.
+- **Dein Wetter:** Sonne, Wolken, Regen, Schnee, Nebel, Gewitter und Wind. Nach dem Regen bleiben Pfützen und trocknen langsam. Bei Schnee wächst ein Schneemann, der wieder wegtaut, wenn es wärmer wird.
+- **Ein echter Nachthimmel:** der Mond in seiner tatsächlichen Phase, der Große Wagen, in den Wintermonaten der Orion, dazu Sternschnuppen, deutlich mehr während der Perseiden und Geminiden.
+- **Die Wanduhr** im Wohnzimmer geht richtig.
+
+![Ein Sommertag mit voller Sonne](docs/screenshots/summer-de.png)
+
+### 🚶 Die Figur und die Katze
+- Laufen mit **← →** (oder A / D) oder per Klick, springen mit **↑**, W oder Leertaste.
+- Die Figur zieht sich passend zur Temperatur an, trägt an sonnigen Sommertagen Sonnenbrille, spannt bei Regen den Schirm auf, und ihr Schal weht im Wind. Mit verknüpfter Anwesenheit ist sie nur da, wenn du daheim bist.
+- Sie **meldet sich**, wenn etwas wichtig ist: Die Tonne muss heute Abend raus, der Geschirrspüler ist fertig, genug Überschuss für eine Waschladung, die Batterie ist voll, das Auto fast leer, Regen oder Frost sind im Anmarsch und mehr. Ist niemand daheim, übernimmt die Katze.
+- **Streichle die Katze.** Sie sitzt auf dem Zaun, bei Regen oder Schnee schläft sie auf dem Sofa.
+
+### ✨ Sammeln
+- **Glühwürmchen** tauchen im Dunkeln auf, wenn es trocken ist. Fang sie ein, dann leuchten sie im Glas über dem Pokalregal (bis zu 10 am Tag).
+- **Fundstücke** funkeln irgendwo rund ums Haus (bis zu 3 am Tag). Manche hängen weit oben, also springen. Es gibt zehn: einige nur im Frühling, Sommer, Herbst oder Winter, eines nur bei Regen, eines nur nachts.
+- Deine Sammlung steht im **Album** im Pokalfenster und wird im Browser des Geräts gespeichert, auf dem du spielst.
+
+### 🏆 Erfolge
+- Bronze, Silber und Gold für deine eigenen Rekorde: sonnigster Tag und Monat, Selbstversorger-Tag, Serien, Einspeisung, Arbeitszahl der Wärmepumpe, Gesamtertrag, gespartes Geld, der kälteste überstandene Tag. Die Werte kommen aus der Langzeitstatistik von Home Assistant.
+- **Vier geheime Erfolge.** Wir verraten nichts.
+- Die Pokale stehen im Regal neben dem Fernseher. Ein neuer Rekord wird mit Pokal über dem Haus und Konfetti gefeiert.
+
+### 🖱️ Anklickbares
+| Klick auf … | … und du bekommst |
+| --- | --- |
+| ein Schild | den Verlauf des Werts, dazu die Steuerung für Heizung, Warmwasser und Lüftung |
+| die Außentemperatur | die Wetterstation mit Verläufen |
+| den Himmel oder die Schüssel auf dem Dach | die Wetterwarte mit Vorhersage (in Deutschland auch Regenradar) |
+| den Fernseher | die Statistik für Tag, Woche, Monat und Jahr, in drei Diagrammstilen |
+| das Pokalregal | Erfolge und Album |
+| den Briefkasten | den Tagesrückblick (abends geht das Fähnchen hoch) |
+| die Wärmepumpe | den Maschinenraum: ein Schnittbild des Kältekreises |
+| Kühlschrank, Trockner, Geschirrspüler | was sie gerade tun |
+| die Lampen an der Garderobe und über der Tür | **sie werden geschaltet** (im Live-Modus) |
+
+![Der Maschinenraum: Schnittbild der Wärmepumpe](docs/screenshots/plantroom-de.png)
+
+### 🌱 Jahreszeiten, Anlässe und das Leben unter der Erde
+- Blumen und Schmetterlinge, Glühwürmchen in Sommernächten, fallendes Laub im Herbst.
+- Ein Igel auf Runde (im Winter schläft er im Laubhaufen), Meisen am Futterhaus, wenn es kalt ist.
+- Unter der Erde: eine Mäusefamilie und ein Maulwurf mit eigenem Alltag in jeder Jahreszeit, und ein Wurm unter dem Carport.
+- **Weihnachtsschmuck** mit Baum und Adventskranz, **Ostereier** samt Hase, leuchtende **Kürbisse** im Herbst, **Feuerwerk** an Silvester.
+
+### 🧰 Auch nützlich
+- **Müllabfuhr:** Am Tag vor der Abholung leuchtet die Tonne, die raus muss, und bekommt einen Pfeil.
+- **Heizkurve:** zwei Punkte ziehen, gesendet wird erst nach deiner Bestätigung.
+- **Beste Zeit** zum Waschen oder Laden aus der PV-Prognose.
+- **Zeitreise:** einen vergangenen Tag wählen und das Haus von damals sehen. Durch den Tag schieben oder abspielen.
+- **Hausmeister:** meldet einmal, wenn ein vom Dashboard genutztes Gerät ausfällt, und listet schwache Batterien.
+- **Wetterwarnungen** lassen eine Warnleuchte auf dem Dach in der Warnfarbe kreisen (Deutscher Wetterdienst).
+- **Wandtablet-Modus:** Vollbild, nachts gedimmt; das erste Antippen zeigt nur die Werte, damit nichts aus Versehen geschaltet wird.
+
+![Statistik eines Monats](docs/screenshots/statistics-de.png)
+
+### 🧪 Alles gleich ausprobieren
+Du musst nicht auf den Winter warten: Zwei Beispieltage laufen ohne Home Assistant, der Knopf **Test** spielt Anlässe, Jahreszeiten, Warnungen, Geräte und Geräteausfälle durch, und über die Wetterauswahl lässt du es regnen oder schneien. Dabei ändert sich nur die Anzeige, geschaltet wird nichts.
+
+## Voraussetzungen
+
+- Home Assistant
+- Node.js 20.19 oder neuer auf einem beliebigen Rechner, nur zum Bauen
+
+## Installation
+
+1. Repository herunterladen oder klonen.
+2. Bauen:
+   ```bash
+   npm ci
+   npm run build
+   ```
+3. Den **Inhalt** von `dist/` nach `/config/www/itsapixelworld/` auf deinem Home Assistant kopieren.
+   Gab es den Ordner `www` vorher nicht, Home Assistant einmal neu starten.
+4. `http://<dein-home-assistant>:8123/local/itsapixelworld/index.html` öffnen.
+   Für die Seitenleiste ein Dashboard vom Typ „Webseite“ mit dieser Adresse anlegen.
+5. **Live** anklicken und anmelden. Beim ersten Verbinden öffnet sich die Einrichtung.
+
+Nach einem Update die neuen Dateien kopieren und mit Strg+F5 neu laden.
+
+Zum Entwickeln: `npm run dev`, dann mit der Adresse deines Home Assistant und einem Long-Lived Access Token verbinden. Ohne Token klappt die Anmeldung nur, wenn Home Assistant die Weiterleitung zulässt.
+
+## Einrichtung
+
+**⚙ Einrichtung** öffnen. „Vorschläge eintragen“ liest das Energie-Dashboard und einige verbreitete Integrationen aus (Solcast, Forecast.Solar, Ecowitt und ähnliche Stationen, DWD, Vallox, Samsung EHS-Sentinel, Home Connect, Autos mit Standort und Ladestand). Es füllt nur leere Felder. **Bitte jeden Vorschlag prüfen**, dann speichern.
+
+- Ein per MCP verbundener KI-Assistent kann die ganze Einrichtung vorbereiten: siehe [AI_SETUP.md](AI_SETUP.md) (englisch).
+- Die Einrichtung wird in deinem Home-Assistant-Benutzer und im Browser gespeichert.
+- Mit **Exportieren** und **Importieren** überträgst du sie auf einen anderen Benutzer, etwa ein Wandtablet.
+- Die Exportdatei enthält deine Entitätsnamen, den Namen des Autos und deine Tarife. Nicht veröffentlichen.
+- Die Tonnenfarben werden aus den Namen im Abfallkalender geraten. Wird ein örtlicher Name nicht erkannt, wählst du die Tonnenart in der Einrichtung unter „Müllabfuhr“.
+- Trag deinen Strompreis und deine Einspeisevergütung ein; die voreingestellten Werte sind Platzhalter.
+
+## Sprachen
+
+Deutsch, Englisch, Niederländisch, Französisch, Spanisch, Italienisch, Portugiesisch, Polnisch, Schwedisch, Dänisch, Norwegisch, Tschechisch, Finnisch, Russisch, Chinesisch (vereinfacht).
+
+Das Dashboard übernimmt die Sprache von Home Assistant; in der Einrichtung lässt sie sich festlegen.
+
+**Gepflegt werden Deutsch und Englisch. Die übrigen 13 sind maschinelle Übersetzungen, die kein Muttersprachler geprüft hat.**
+
+Die Texte sind JSON-Dateien in `public/lang/` (nach dem Bauen: `lang/`). Du kannst sie direkt auf dem Server ändern. Für eine neue Sprache `en.json` kopieren, übersetzen und eine Zeile in `index.json` ergänzen. Fehlende Texte erscheinen auf Englisch.
+
+## Grenzen
+
+- Einheiten sind metrisch (°C, km/h, mm).
+- Wetterwarnungen, Wetterbericht und Regenradar brauchen die Integrationen des Deutschen Wetterdienstes und gelten nur für Deutschland.
+- Vorschläge für Maschinenraum und Heizkurve gibt es nur für Samsung-Wärmepumpen mit EHS-Sentinel. Andere Anlagen müssen von Hand verknüpft werden, und Zustandstexte (Ventil, Abtauen) werden eventuell nicht erkannt.
+- Die Lüftungssteuerung erwartet eine `fan`-Entität mit den Profilen Home, Away und Boost.
+- Die beste Zeit zum Waschen braucht Halbstundenwerte, wie Solcast sie liefert, sonst nur Tageswerte.
+
+## Datenschutz
+
+Das Dashboard spricht nur mit deinem Home Assistant und sendet nichts woanders hin. Der Browser behält die Anmeldung bei Home Assistant, die Einrichtung, Erfolge und Fundstücke in seinem lokalen Speicher. Ein Long-Lived Token bleibt nur im Arbeitsspeicher.
+
+## Eigene Grafiken
+
+PNG-Dateien in `src/sprites/` ersetzen die gezeichneten Objekte, siehe `src/sprites/README.txt`. Die Kommentare im Code sind deutsch.

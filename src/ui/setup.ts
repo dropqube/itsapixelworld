@@ -1,0 +1,198 @@
+/* Einrichtung: Entitäten verknüpfen, Sprache, Name des Autos, Tarife und Tonnenarten */
+import { BIN_KINDS, detectBinKind, type BinKind } from '../bins';
+import { GROUPS } from '../config/fields';
+import { STORAGE_KEY, config, emptyConfig, sanitize, setConfig, type Config } from '../config/store';
+import { allStates, calendarNames, isConnected, saveSetup, suggestSetup } from '../data/live';
+import type { State } from '../config/suggest';
+import { $, esc } from '../format';
+import { L, LANG_KEY, LANGUAGES } from '../i18n';
+
+/** Stand im Dialog, erst „Speichern“ macht ihn gültig */
+let draft: Config = emptyConfig();
+let states: State[] = [];
+/** Einträge des gewählten Abfallkalenders */
+let binNames: string[] = [];
+let saved: (languageChanged: boolean) => void = () => {};
+
+const dialog = () => $<HTMLDialogElement>('#setup');
+const listId = (domains: string) => 'dl-' + domains.replaceAll(' ', '-');
+const say = (text: string) => { $('#su-msg').textContent = text; };
+const S = L.setup;
+
+const hintFor = (id: string) => {
+  if (!id || !states.length) return '';
+  const s = states.find((x) => x.entity_id === id);
+  return s ? `${s.attributes.friendly_name ?? id}: ${s.state} ${s.attributes.unit_of_measurement ?? ''}`.trim() : S.unknown;
+};
+
+function fieldHtml(key: string, domains: string) {
+  const id = draft.entities[key] ?? '';
+  return `<label class="su-field"><span>${esc(S.fields[key] ?? key)}</span>
+    <input type="text" data-key="${key}" list="${listId(domains)}" value="${esc(id)}" placeholder="${domains.split(' ')[0]}.…" spellcheck="false" autocomplete="off">
+    <small>${esc(hintFor(id))}</small></label>`;
+}
+
+function datalists() {
+  const all = [...new Set(GROUPS.flatMap((g) => g.fields.map((f) => f[1])))];
+  return all.map((domains) => `<datalist id="${listId(domains)}">` + states
+    .filter((s) => domains.split(' ').includes(s.entity_id.split('.')[0]))
+    .map((s) => `<option value="${esc(s.entity_id)}">${esc(s.attributes.friendly_name ?? '')}</option>`).join('') + '</datalist>').join('');
+}
+
+function count(keys: string[]) {
+  return S.filled(keys.filter((k) => draft.entities[k]).length, keys.length);
+}
+
+const KIND_COLOR: Record<BinKind, string> = { organic: '#3fd16a', paper: '#3d8bff', packaging: '#ffd23f', residual: '#8b93a3' };
+
+function binTypes() {
+  const chosen = draft.options.binKinds;
+  const names = [...new Set([...binNames, ...Object.keys(chosen)])];
+  if (!names.length) return '';
+  return `<p class="hint">${esc(S.binHint)}</p><div class="su-grid">${names.map((name) => {
+    const own = Object.hasOwn(chosen, name) ? chosen[name] : '', kind = own || detectBinKind(name);
+    const options = [['', S.binAuto(L.bins[detectBinKind(name)])], ...BIN_KINDS.map((k) => [k, L.bins[k]])];
+    return `<label class="su-field"><span><i style="background:${KIND_COLOR[kind]}"></i> ${esc(name)}</span>
+      <select data-bin="${esc(name)}">${options.map(([v, t]) => `<option value="${v}" ${own === v ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select></label>`;
+  }).join('')}</div>`;
+}
+
+/** Kalendereinträge holen; ohne Verbindung bleibt nur, was schon gewählt ist */
+async function loadBins() {
+  const id = draft.entities.cal;
+  binNames = [];
+  if (id && isConnected()) {
+    try { binNames = await calendarNames(id); } catch { binNames = []; }
+  }
+  if (id === draft.entities.cal) render();
+}
+
+function render() {
+  const o = draft.options;
+  const open = new Set([...dialog().querySelectorAll<HTMLDetailsElement>('details[open]')].map((d) => d.dataset.g));
+  const check = (key: 'invertGrid' | 'invertBattery', label: string) => `<label class="su-check"><input type="checkbox" data-opt="${key}" ${o[key] ? 'checked' : ''}> ${label}</label>`;
+  const number = (key: 'priceImport' | 'priceExport', label: string) => `<label class="su-field"><span>${label}</span><input type="number" min="0" step="0.001" data-opt="${key}" value="${o[key]}"></label>`;
+  $('#su-body').innerHTML = `<details data-g="general" ${open.has('general') ? 'open' : ''}><summary>${S.general}</summary><div class="su-grid">
+      <label class="su-field"><span>${S.language}</span><select data-opt="language">${[['auto', S.automatic], ...LANGUAGES].map(([v, t]) => `<option value="${v}" ${o.language === v ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select></label>
+      <label class="su-field"><span>${S.carName}</span><input type="text" data-opt="carName" value="${esc(o.carName)}" maxlength="40"></label>
+      ${number('priceImport', S.priceImport)}${number('priceExport', S.priceExport)}
+    </div></details>` +
+    GROUPS.map((g) => {
+      const keys = g.fields.map((f) => f[0]);
+      return `<details data-g="${g.id}" ${open.has(g.id) ? 'open' : ''}><summary>${esc(S.groups[g.id as keyof typeof S.groups])} <small>${count(keys)}</small></summary>
+        ${S.hints[g.id] ? `<p class="hint">${esc(S.hints[g.id])}</p>` : ''}
+        <div class="su-grid">${g.fields.map(([k, d]) => fieldHtml(k, d)).join('')}</div>
+        ${g.id === 'bins' ? binTypes() : ''}
+        ${g.id === 'energy' ? check('invertGrid', S.invertGrid) : g.id === 'battery' ? check('invertBattery', S.invertBattery) : ''}</details>`;
+    }).join('') + datalists();
+}
+
+function download() {
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(new Blob([JSON.stringify(draft, null, 2)], { type: 'application/json' }));
+  link.download = 'itsapixelworld-setup.json';
+  link.click();
+  URL.revokeObjectURL(link.href);
+}
+
+async function store() {
+  const before = config.options.language;
+  const next = structuredClone(draft);
+  // die feste Sprachwahl gilt ab dem nächsten Laden
+  if (next.options.language === 'auto') localStorage.removeItem(LANG_KEY);
+  else localStorage.setItem(LANG_KEY, next.options.language);
+  if (isConnected()) say((await saveSetup(next)) ? S.saved : S.savedLocal);
+  else { setConfig(next); say(S.saved); }
+  saved(before !== next.options.language);
+}
+
+export async function openSetup() {
+  const dlg = dialog();
+  if (dlg.open) return;
+  // ohne Verbindung zählt, was zuletzt in diesem Browser gemerkt wurde
+  draft = structuredClone(localStorage.getItem(STORAGE_KEY) ? config : emptyConfig());
+  states = [];
+  binNames = [];
+  const online = isConnected();
+  $('#su-intro').textContent = online ? S.intro : S.offline;
+  $<HTMLButtonElement>('#su-suggest').disabled = !online;
+  say('');
+  render();
+  dlg.showModal();
+  if (!online) return;
+  try {
+    states = await allStates();
+    states.sort((a, b) => a.entity_id.localeCompare(b.entity_id));
+    render();
+    await loadBins();
+  } catch (err) {
+    say((err as { message?: string }).message || String(err));
+  }
+}
+
+export function bindSetup(onSaved: (languageChanged: boolean) => void) {
+  saved = onSaved;
+  const dlg = document.createElement('dialog');
+  dlg.id = 'setup';
+  dlg.className = 'wide';
+  dlg.innerHTML = `<div class="dlg-head"><h2>${S.title}</h2><button class="close" data-su="close" aria-label="${L.common.close}">×</button></div>
+    <p id="su-intro"></p>
+    <div class="su-actions">
+      <button id="su-suggest" data-su="suggest">${S.suggest}</button>
+      <button data-su="export">${S.export}</button>
+      <button data-su="import">${S.import}</button>
+      <input type="file" id="su-file" accept=".json,application/json" hidden>
+    </div>
+    <div id="su-body"></div>
+    <div class="su-foot"><p id="su-msg" role="status"></p><button data-su="save" class="primary">${S.save}</button></div>`;
+  document.body.appendChild(dlg);
+
+  dlg.addEventListener('click', async (e) => {
+    const action = (e.target as Element).closest<HTMLElement>('button')?.dataset.su;
+    if (action === 'close') dlg.close();
+    if (action === 'save') await store();
+    if (action === 'export') download();
+    if (action === 'import') $<HTMLInputElement>('#su-file').click();
+    if (action === 'suggest') {
+      try {
+        const result = await suggestSetup(draft);
+        draft = result.config;
+        render();
+        say(S.suggested(result.added));
+        await loadBins();
+      } catch (err) {
+        say((err as { message?: string }).message || String(err));
+      }
+    }
+  });
+  dlg.addEventListener('change', async (e) => {
+    const el = e.target as HTMLInputElement;
+    const key = el.dataset.key, opt = el.dataset.opt as keyof Config['options'] | undefined;
+    if (el.dataset.bin !== undefined) {
+      const kinds = { ...draft.options.binKinds };
+      if (el.value) kinds[el.dataset.bin] = el.value as BinKind;
+      else delete kinds[el.dataset.bin];
+      draft = { ...draft, options: { ...draft.options, binKinds: kinds } };
+      render();
+    } else if (key) {
+      const id = el.value.trim().toLowerCase();
+      if (id) draft.entities[key] = id;
+      else delete draft.entities[key];
+      el.value = id;
+      el.parentElement!.querySelector('small')!.textContent = hintFor(id);
+      if (key === 'cal') await loadBins();
+    } else if (opt) {
+      const value = el.type === 'checkbox' ? el.checked : el.type === 'number' ? Number(el.value) : el.value;
+      draft = { ...draft, options: { ...draft.options, [opt]: value } };
+    } else if (el.id === 'su-file' && el.files?.[0]) {
+      let next: Config | null = null;
+      try { next = el.files[0].size < 1e6 ? sanitize(JSON.parse(await el.files[0].text())) : null; } catch { next = null; }
+      el.value = '';
+      if (!next) return say(S.importFailed);
+      draft = next;
+      render();
+      say(S.imported);
+      await loadBins();
+    }
+  });
+}
