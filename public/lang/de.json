@@ -327,7 +327,7 @@
     "from": " · ab {t}",
     "until": " · bis {t}",
     "calm": "✔ Keine Warnungen",
-    "wind": ", Wind {v} km/h",
+    "wind": ", Wind {v}",
     "noHours": "Keine Stundenwerte vorhanden.",
     "radarAlt": "Niederschlagsradar",
     "radarFailed": "Das Radarbild lädt gerade nicht.",
@@ -377,7 +377,7 @@
     "gustMax": "Böen (max.)",
     "windMean": "Wind (Mittel)",
     "sunMean": "Sonne (Mittel)",
-    "sum": "zusammen {v} mm",
+    "sum": "zusammen {v}",
     "loadFailed": "Die Wetterdaten konnten nicht geladen werden.",
     "sample": "Beispielwerte (ausgedacht) – deine Messwerte gibt es im Modus Live"
   },

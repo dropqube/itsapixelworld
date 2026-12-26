@@ -327,7 +327,7 @@
     "from": " · från {t}",
     "until": " · till {t}",
     "calm": "✔ Inga varningar",
-    "wind": ", vind {v} km/h",
+    "wind": ", vind {v}",
     "noHours": "Inga timvärden finns.",
     "radarAlt": "Nederbördsradar",
     "radarFailed": "Radarbilden laddas inte just nu.",
@@ -377,7 +377,7 @@
     "gustMax": "Vindbyar (max)",
     "windMean": "Vind (medel)",
     "sunMean": "Sol (medel)",
-    "sum": "{v} mm totalt",
+    "sum": "{v} totalt",
     "loadFailed": "Väderdata kunde inte laddas.",
     "sample": "Exempelvärden (påhittade) – dina mätvärden visas i liveläget"
   },

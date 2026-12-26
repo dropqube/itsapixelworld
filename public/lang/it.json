@@ -327,7 +327,7 @@
     "from": " · dalle {t}",
     "until": " · fino a {t}",
     "calm": "✔ Nessun avviso",
-    "wind": ", vento {v} km/h",
+    "wind": ", vento {v}",
     "noHours": "Nessun valore orario disponibile.",
     "radarAlt": "Radar delle precipitazioni",
     "radarFailed": "L’immagine radar non si carica al momento.",
@@ -377,7 +377,7 @@
     "gustMax": "Raffiche (max)",
     "windMean": "Vento (media)",
     "sunMean": "Sole (media)",
-    "sum": "{v} mm in totale",
+    "sum": "totale {v}",
     "loadFailed": "Impossibile caricare i dati meteo.",
     "sample": "Valori di esempio (inventati): le tue misure appaiono in modalità live"
   },

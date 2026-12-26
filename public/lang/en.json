@@ -327,7 +327,7 @@
     "from": " · from {t}",
     "until": " · until {t}",
     "calm": "✔ No warnings",
-    "wind": ", wind {v} km/h",
+    "wind": ", wind {v}",
     "noHours": "No hourly values available.",
     "radarAlt": "Precipitation radar",
     "radarFailed": "The radar image is not loading right now.",
@@ -377,7 +377,7 @@
     "gustMax": "Gusts (max.)",
     "windMean": "Wind (mean)",
     "sunMean": "Sun (mean)",
-    "sum": "{v} mm in total",
+    "sum": "total {v}",
     "loadFailed": "The weather data could not be loaded.",
     "sample": "Sample values (made up) – your measurements appear in live mode"
   },

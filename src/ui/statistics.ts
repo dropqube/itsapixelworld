@@ -9,6 +9,7 @@ import { autarky, cop, liveStats, range, sampleStats, selfUse, split, totals, ty
 import { barChart, clearChart, gridChart, type ChartStyle } from './statsCharts';
 import { chartStyle, setChartStyle } from './chartStyle';
 import { theme } from './theme';
+import { tempValue, units } from '../units';
 
 let period: Period = 'month';
 let offset = 0;
@@ -119,19 +120,19 @@ function draw() {
 
   // 4 – Außentemperatur: Spanne und Mittel
   barChart($('#st-temp'), style, {
-    labels: x, titles: t, unit: '°C', decimals: 1, zero: false,
-    bars: [{ name: S2.fromTo, color: S.tempRange, data: b.map((v) => (v.tMin === null || v.tMax === null ? null : [v.tMin, v.tMax])) }],
-    lines: [{ name: S2.mean, color: theme.ink, data: b.map((v) => v.tMean) }],
+    labels: x, titles: t, unit: units.temp, decimals: 1, zero: false,
+    bars: [{ name: S2.fromTo, color: S.tempRange, data: b.map((v) => (v.tMin === null || v.tMax === null ? null : [tempValue(v.tMin), tempValue(v.tMax)])) }],
+    lines: [{ name: S2.mean, color: theme.ink, data: b.map((v) => tempValue(v.tMean)) }],
   });
 }
 
 function table(b: Bucket[], t: string[]) {
   const cell = (v: number | null) => `<td>${nf(v, 1)}</td>`;
   $('#st-table').innerHTML =
-    `<table><thead><tr><th></th>${S2.columns.map((c) => `<th>${c}</th>`).join('')}</tr></thead><tbody>` +
+    `<table><thead><tr><th></th>${S2.columns.map((c) => `<th>${c.replace('°C', units.temp)}</th>`).join('')}</tr></thead><tbody>` +
     b.map((v, i) => {
       const s = v.pv === null && v.imp === null ? null : split(v);
-      return `<tr><th>${esc(t[i])}</th>${cell(v.pv)}${cell(s ? s.use : null)}${cell(v.imp)}${cell(v.exp)}${cell(v.chg)}${cell(v.dis)}${cell(v.wp)}${cell(v.heat)}${cell(v.tMean)}</tr>`;
+      return `<tr><th>${esc(t[i])}</th>${cell(v.pv)}${cell(s ? s.use : null)}${cell(v.imp)}${cell(v.exp)}${cell(v.chg)}${cell(v.dis)}${cell(v.wp)}${cell(v.heat)}${cell(tempValue(v.tMean))}</tr>`;
     }).join('') + `</tbody></table><p>${S2.inKwh}</p>`;
 }
 

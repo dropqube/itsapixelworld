@@ -4,6 +4,7 @@ import { mode } from '../state';
 import { L, locale } from '../i18n';
 import { has, realData } from '../config/features';
 import { $, WXNAME, esc, nf } from '../format';
+import { fmtRain, fmtSpeed, tempValue } from '../units';
 
 let timer = 0;
 const dialog = () => $<HTMLDialogElement>('#outlook');
@@ -55,10 +56,10 @@ function draw() {
     </article>`).join('') || (mode === 'past' || (live && !has('warnings')) ? '' : `<p class="ol-calm">${O.calm}</p>`);
 
   const most = Math.max(2, ...list.map((h) => h.rain));
-  $('#ol-hours').innerHTML = list.map((h) => `<div title="${esc(WXNAME[h.condition] || h.condition)}${h.wind === null ? '' : O.wind(nf(h.wind))}">
-      <small>${new Date(h.t).getHours()} h</small><canvas width="24" height="24"></canvas><b>${h.temp === null ? '–' : nf(h.temp) + '°'}</b>
+  $('#ol-hours').innerHTML = list.map((h) => `<div title="${esc(WXNAME[h.condition] || h.condition)}${h.wind === null ? '' : O.wind(fmtSpeed(h.wind))}">
+      <small>${new Date(h.t).getHours()} h</small><canvas width="24" height="24"></canvas><b>${h.temp === null ? '–' : nf(tempValue(h.temp)) + '°'}</b>
       <i><u style="height:${h.rain ? Math.max(8, (h.rain / most) * 100) : 0}%"></u></i>
-      <small>${h.rain ? nf(h.rain, 1) + ' mm' : ''}</small><small class="prob">${h.prob === null ? '' : nf(h.prob) + ' %'}</small>
+      <small>${h.rain ? fmtRain(h.rain) : ''}</small><small class="prob">${h.prob === null ? '' : nf(h.prob) + ' %'}</small>
     </div>`).join('') || `<p>${O.noHours}</p>`;
   $('#ol-hours').querySelectorAll('canvas').forEach((c, i) => sky(c, list[i]));
 

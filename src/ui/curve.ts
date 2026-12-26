@@ -6,14 +6,27 @@ import { L } from '../i18n';
 import { E } from '../entities';
 import { rawState } from '../data/live';
 import { applyCurve, canSwitch, message, setUnlocked, unlocked } from '../data/control';
+import { tempValue, toC, units } from '../units';
 
 /** Grenzen der vier Einstellwerte: was die number-Entität erlaubt, sonst übliche Werte */
 const FALLBACK = { kCold: [-20, 5], kWarm: [10, 20], kVlCold: [17, 65], kVlWarm: [17, 65] };
+const round = (v: number) => Math.round(v * 10) / 10;
+/** angezeigter Wert, ohne die Reste der Umrechnung */
+const shown = (celsius: number) => round(tempValue(celsius));
+const convert = (c: Curve, f: (v: number) => number): Curve => ({ cold: f(c.cold), warm: f(c.warm), vCold: f(c.vCold), vWarm: f(c.vWarm) });
 function limit(key: keyof typeof FALLBACK): number[] {
-  const a = rawState(E[key])?.attributes, [lo, hi] = FALLBACK[key];
-  return [typeof a?.min === 'number' ? a.min : lo, typeof a?.max === 'number' ? a.max : hi];
+  const a = rawState(E[key])?.attributes as { min?: number; max?: number; unit_of_measurement?: string } | undefined;
+  return FALLBACK[key].map((fallback, i) => {
+    const own = i ? a?.max : a?.min;
+    return typeof own === 'number' ? shown(toC(own, a?.unit_of_measurement ?? units.temp)) : shown(fallback);
+  });
 }
-const X = [-22, 22], Y = [15, 55], W = 760, Hgt = 380, PL = 46, B = 30;
+/** Ausschnitt und Rasterlinien je Einheit */
+const scale = () => (units.temp === '°F'
+  ? { x: [-8, 72], y: [59, 131], tx: [0, 10, 20, 30, 40, 50, 60, 70], ty: [70, 80, 90, 100, 110, 120, 130] }
+  : { x: [-22, 22], y: [15, 55], tx: [-20, -15, -10, -5, 0, 5, 10, 15, 20], ty: [20, 25, 30, 35, 40, 45, 50, 55] });
+let X = scale().x, Y = scale().y;
+const W = 760, Hgt = 380, PL = 46, B = 30;
 const px = (t: number) => PL + ((t - X[0]) / (X[1] - X[0])) * (W - PL - 10);
 const py = (v: number) => Hgt - B - ((v - Y[0]) / (Y[1] - Y[0])) * (Hgt - B - 14);
 const clamp = (v: number, [a, b]: number[]) => Math.max(a, Math.min(b, v));
@@ -33,16 +46,19 @@ const path = (c: Curve) => `M${px(X[0])} ${py(c.vCold)} L${px(c.cold)} ${py(c.vC
 export function renderCurve() {
   const dlg = $<HTMLDialogElement>('#curve');
   if (!dlg.open) return;
-  const real = ext().curve;
-  if (!real) {
+  const metric = ext().curve;
+  if (!metric) {
     $('#k-body').innerHTML = `<p>${L.curve.gone}</p>`;
     return;
   }
+  const real = convert(metric, shown), { tx, ty } = scale();
+  X = scale().x;
+  Y = scale().y;
   const c = draft || real;
   const changed = !!draft && (Object.keys(real) as (keyof Curve)[]).some((k) => real[k] !== draft![k]);
-  const out = at(H).tout;
-  const grid = [-20, -15, -10, -5, 0, 5, 10, 15, 20].map((t) => `<line class="grid" x1="${px(t)}" y1="${py(Y[1])}" x2="${px(t)}" y2="${py(Y[0])}"/><text x="${px(t)}" y="${Hgt - 10}">${t}°</text>`).join('') +
-    [20, 25, 30, 35, 40, 45, 50, 55].map((v) => `<line class="grid" x1="${PL}" y1="${py(v)}" x2="${W - 10}" y2="${py(v)}"/><text x="${PL - 8}" y="${py(v) + 4}" class="end">${v}°</text>`).join('');
+  const outside = at(H).tout, out = outside === null ? null : tempValue(outside);
+  const grid = tx.map((t) => `<line class="grid" x1="${px(t)}" y1="${py(Y[1])}" x2="${px(t)}" y2="${py(Y[0])}"/><text x="${px(t)}" y="${Hgt - 10}">${t}°</text>`).join('') +
+    ty.map((v) => `<line class="grid" x1="${PL}" y1="${py(v)}" x2="${W - 10}" y2="${py(v)}"/><text x="${PL - 8}" y="${py(v) + 4}" class="end">${v}°</text>`).join('');
   const handle = (k: 'cold' | 'warm', t: number, v: number) =>
     `<g class="handle" data-h="${k}" transform="translate(${px(t)} ${py(v)})"><circle r="18" class="hit"/><rect x="-7" y="-7" width="14" height="14"/><text y="-14">${t}° → ${v}°</text></g>`;
   const marker = out === null ? '' : `<line class="now" x1="${px(clamp(out, X))}" y1="${py(Y[1])}" x2="${px(clamp(out, X))}" y2="${py(Y[0])}"/>
@@ -87,7 +103,7 @@ export function bindCurve() {
     const h = (e.target as Element).closest<SVGElement>('[data-h]');
     if (!h || !ext().curve) return;
     dragging = h.dataset.h as 'cold' | 'warm';
-    draft = draft || { ...ext().curve! };
+    draft = draft || convert(ext().curve!, shown);
     dlg.setPointerCapture(e.pointerId);
     e.preventDefault();
   });
@@ -110,7 +126,7 @@ export function bindCurve() {
     if (action === 'unlock') { setUnlocked(true); renderCurve(); }
     if (action === 'lock') { setUnlocked(false); renderCurve(); }
     if (action === 'apply' && draft) {
-      if (await applyCurve(draft)) draft = null;
+      if (await applyCurve(convert(draft, (v) => toC(v, units.temp)))) draft = null;
       renderCurve();
     }
   });

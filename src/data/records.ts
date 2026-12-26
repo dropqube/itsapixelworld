@@ -6,6 +6,7 @@ import { revision } from '../config/store';
 import { D } from '../state';
 import { money as price, currencySign, savings } from '../config/money';
 import { isConnected, queryStatistics } from './live';
+import { fmtTemp, tempValue, units } from '../units';
 import { range, sampleStats } from './stats';
 
 export interface Day {
@@ -38,7 +39,7 @@ async function liveDays(now: Date): Promise<Day[]> {
   const ids = [E.total, E.totImp, E.totExp, E.chgTot, E.disTot, E.wpTot, E.heatTot];
   const [sums, temps] = await Promise.all([
     queryStatistics<Rows>({ start_time: start, statistic_ids: ids, period: 'day', types: ['change'], units: { energy: 'kWh' } }),
-    queryStatistics<Rows>({ start_time: start, statistic_ids: [E.tout], period: 'day', types: ['min'] }),
+    queryStatistics<Rows>({ start_time: start, statistic_ids: [E.tout], period: 'day', types: ['min'], units: { temperature: '°C' } }),
   ]);
   const days = new Map<number, Day>();
   const day = (t: number) => days.get(t) || days.set(t, { t, pv: 0, imp: 0, exp: 0, chg: 0, dis: 0, wp: null, heat: null, tMin: null }).get(t)!;
@@ -96,12 +97,12 @@ const month = (t: number) => new Date(t).toLocaleDateString(locale, { month: 'lo
 const METAL = L.trophies.metals;
 
 /** Stufe und Fortschritt; bei „lower“ ist kleiner besser */
-function rank(v: number | null, goals: number[], unit: string, lower = false) {
-  if (v === null) return { level: 0, progress: 0, next: L.trophies.from(METAL[0], String(goals[0]), unit) };
+function rank(v: number | null, goals: number[], unit: string, lower = false, shown = (g: number) => g) {
+  if (v === null) return { level: 0, progress: 0, next: L.trophies.from(METAL[0], String(shown(goals[0])), unit) };
   const level = goals.filter((g) => (lower ? v <= g : v >= g)).length;
   if (level === goals.length) return { level, progress: 1, next: L.trophies.top };
   const from = level ? goals[level - 1] : lower ? 10 : 0;
-  return { level, progress: Math.max(0, Math.min(1, (v - from) / (goals[level] - from))), next: (lower ? L.trophies.at : L.trophies.from)(METAL[level], nf(goals[level]), unit) };
+  return { level, progress: Math.max(0, Math.min(1, (v - from) / (goals[level] - from))), next: (lower ? L.trophies.at : L.trophies.from)(METAL[level], nf(shown(goals[level])), unit) };
 }
 
 /** längste Kette aufeinanderfolgender Tage, die die Bedingung erfüllen */
@@ -126,8 +127,8 @@ export function trophies(days: Day[], total: number): Trophy[] {
     months.set(key, m);
   }
   const list: Trophy[] = [];
-  const add = (id: string, icon: string, title: string, v: number | null, value: string, detail: string, goals: number[], unit: string, record = false, lower = false) =>
-    list.push({ id, icon, title, value: v === null ? '–' : value, detail: v === null ? L.trophies.noValues : detail, ...rank(v, goals, unit, lower), record: record ? v : null });
+  const add = (id: string, icon: string, title: string, v: number | null, value: string, detail: string, goals: number[], unit: string, record = false, lower = false, shown?: (g: number) => number) =>
+    list.push({ id, icon, title, value: v === null ? '–' : value, detail: v === null ? L.trophies.noValues : detail, ...rank(v, goals, unit, lower, shown), record: record ? v : null });
 
   const T = L.trophies;
   const sun = best(days, (d) => d.pv);
@@ -151,7 +152,7 @@ export function trophies(days: Day[], total: number): Trophy[] {
   const money = days.reduce((s, d) => s + daySaved(d), 0);
   add('money', '💶', T.money, days.length ? money : null, price(money, 0), T.sinceRecords, [250, 1000, 2500], currencySign());
   const cold = best(days.filter((d) => d.tMin !== null), (d) => -d.tMin!);
-  add('cold', '🥶', T.cold, cold?.tMin ?? null, nf(cold?.tMin ?? 0, 1) + ' °C', cold ? date(cold.t) : '', [0, -5, -10], '°C', false, true);
+  add('cold', '🥶', T.cold, cold?.tMin ?? null, fmtTemp(cold?.tMin ?? 0), cold ? date(cold.t) : '', [0, -5, -10], units.temp, false, true, tempValue);
 
   // Geheimnisse: erst sichtbar, wenn erreicht
   const s = secrets();

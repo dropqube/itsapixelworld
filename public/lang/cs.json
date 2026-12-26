@@ -327,7 +327,7 @@
     "from": " · od {t}",
     "until": " · do {t}",
     "calm": "✔ Žádné výstrahy",
-    "wind": ", vítr {v} km/h",
+    "wind": ", vítr {v}",
     "noHours": "Hodinové hodnoty nejsou k dispozici.",
     "radarAlt": "Radar srážek",
     "radarFailed": "Radarový snímek se právě nenačítá.",
@@ -377,7 +377,7 @@
     "gustMax": "Nárazy (max.)",
     "windMean": "Vítr (prům.)",
     "sunMean": "Slunce (prům.)",
-    "sum": "celkem {v} mm",
+    "sum": "celkem {v}",
     "loadFailed": "Data o počasí se nepodařilo načíst.",
     "sample": "Ukázkové hodnoty (vymyšlené) – vaše měření se zobrazí v režimu Živě"
   },

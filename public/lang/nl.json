@@ -377,7 +377,7 @@
     "gustMax": "Windstoten (max.)",
     "windMean": "Wind (gem.)",
     "sunMean": "Zon (gem.)",
-    "sum": "{v} mm in totaal",
+    "sum": "totaal {v}",
     "loadFailed": "De weergegevens konden niet worden geladen.",
     "sample": "Voorbeeldwaarden (verzonnen) – je metingen verschijnen in de live-modus"
   },

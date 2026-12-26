@@ -7,8 +7,9 @@ import { has } from '../config/features';
 import { WX } from '../scene/weather';
 import { PH, PW, drawPlant, type Phase, type PlantState } from '../scene/machineArt';
 import { openCurve } from './curve';
+import { deltaValue, flowValue, fmtTemp, tempValue, units } from '../units';
 
-const t = (v: number | null | undefined) => (v === null || v === undefined ? '–' : nf(v, 1) + ' °C');
+const t = (v: number | null | undefined) => fmtTemp(v);
 const num = (v: number | null | undefined, unit: string, digits = 0) => (v === null || v === undefined ? '–' : nf(v, digits) + unit);
 
 /** Messschilder: Mitte in Bildpunkten der Zeichnung */
@@ -73,13 +74,13 @@ export function updateMachine() {
     valve4: state.phase === 'defrost' || state.phase === 'cool' ? M.switched : M.heating,
     gas: t(m.evaOut),
     liquid: t(m.evaIn),
-    hx: m.phe !== null && m.ret !== null && state.pump ? `ΔT ${nf(m.phe - m.ret, 1)} K` : 'ΔT –',
+    hx: m.phe !== null && m.ret !== null && state.pump ? `ΔT ${nf(deltaValue(m.phe - m.ret), 1)} ${units.temp === '°F' ? '°F' : 'K'}` : 'ΔT –',
     rod: state.backup ? M.rodOn : M.rodOff,
     phe: t(m.phe),
-    water: `${t(m.ret)} · ${num(state.pump ? m.litres : 0, ' l/min', 1)}${m.pumpPct === undefined || m.pumpPct === null ? '' : ` · ${nf(m.pumpPct)} %`}`,
+    water: `${t(m.ret)} · ${num(flowValue(state.pump ? m.litres : 0), ' ' + units.flow, 1)}${m.pumpPct === undefined || m.pumpPct === null ? '' : ` · ${nf(m.pumpPct)} %`}`,
     valve3: state.way === 'tank' ? M.toTank : M.toHeating,
     tank: t(p.dhw) + (state.booster ? M.booster : ''),
-    floor: M.flow(t(m.flow)) + (m.target === undefined || m.target === null ? '' : M.setpoint(nf(m.target))),
+    floor: M.flow(t(m.flow)) + (m.target === undefined || m.target === null ? '' : M.setpoint(nf(tempValue(m.target)))),
   };
   for (const k of Object.keys(SIGNS) as (keyof typeof SIGNS)[]) $('#ms-' + k).innerHTML = `<small>${M.signs[k]}</small><b>${value[k]}</b>`;
 

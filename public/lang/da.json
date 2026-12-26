@@ -377,7 +377,7 @@
     "gustMax": "Vindstød (maks.)",
     "windMean": "Vind (middel)",
     "sunMean": "Sol (middel)",
-    "sum": "{v} mm i alt",
+    "sum": "{v} i alt",
     "loadFailed": "Vejrdata kunne ikke indlæses.",
     "sample": "Eksempelværdier (opdigtede) – dine målinger vises i livetilstand"
   },

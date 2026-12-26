@@ -46,15 +46,16 @@ async function fromHomeAssistant(date: Date, rise: number, set: number): Promise
   // Fünf-Minuten-Werte hebt Home Assistant nur kurz auf, Stundenwerte dauerhaft
   let period = Date.now() - +date < 9 * 864e5 ? '5minute' : 'hour';
   const ids = SERIES.map((k) => E[k]);
-  let s = await stats(date, end, ids, period, ['mean'], { power: 'W' });
-  if (period === '5minute' && !Object.values(s).some((r) => r.length)) { period = 'hour'; s = await stats(date, end, ids, period, ['mean'], { power: 'W' }); }
+  const scale = { power: 'W', temperature: '°C' };
+  let s = await stats(date, end, ids, period, ['mean'], scale);
+  if (period === '5minute' && !Object.values(s).some((r) => r.length)) { period = 'hour'; s = await stats(date, end, ids, period, ['mean'], scale); }
 
   const pts = toPoints(s, +date, period === 'hour' ? 0.5 : 0);
   if (!pts.length) throw new Error(L.travel.noRecords);
 
   const [week, temps, air, history] = await Promise.all([
     stats(date, nextDay(date, 7), [E.total, E.totImp, E.totExp], 'day', ['change'], { energy: 'kWh' }),
-    stats(date, nextDay(date, 7), [E.tout], 'day', ['min', 'max']),
+    stats(date, nextDay(date, 7), [E.tout], 'day', ['min', 'max'], { temperature: '°C' }),
     stats(date, end, [E.hum, E.wind], 'hour', ['mean'], { speed: 'km/h' }),
     // der Wetterverlauf ist nur etwa zehn Tage lang vorhanden
     queryHistory<Record<string, { s: string; lu: number }[]>>({ start_time: iso(date), end_time: iso(end), entity_ids: [E.weather], minimal_response: true, no_attributes: true }).catch(() => null),

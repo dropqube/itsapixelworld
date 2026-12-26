@@ -6,6 +6,7 @@ import { L, locale } from '../i18n';
 import { has, type Feature } from '../config/features';
 import { dayAutarky, daySaved, dayUse, loadDays, midnight, type Day } from '../data/records';
 import { reportRead } from '../data/party';
+import { tempValue, units } from '../units';
 
 type Row = [label: string, get: (d: Day) => number | null, unit: string, digits: number, moreIsGood: boolean | null, needs: Feature];
 const R = L.report;
@@ -19,7 +20,7 @@ const rows = (): Row[] => [
   [R.cost, (d) => d.imp * priceImport(), currencySign(), 2, false, 'grid'],
   [R.wp, (d) => d.wp, 'kWh', 1, null, 'heatStats'],
   [R.cop, (d) => (d.wp && d.heat ? d.heat / d.wp : null), '', 1, true, 'heatStats'],
-  [R.low, (d) => d.tMin, '°C', 1, null, 'temp'],
+  [R.low, (d) => tempValue(d.tMin), units.temp, 1, null, 'temp'],
 ];
 
 /** ein, zwei Sätze zum Tag */

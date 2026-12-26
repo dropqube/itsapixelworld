@@ -327,7 +327,7 @@
     "from": " · od {t}",
     "until": " · do {t}",
     "calm": "✔ Brak ostrzeżeń",
-    "wind": ", wiatr {v} km/h",
+    "wind": ", wiatr {v}",
     "noHours": "Brak wartości godzinowych.",
     "radarAlt": "Radar opadów",
     "radarFailed": "Obraz radaru teraz się nie wczytuje.",
@@ -377,7 +377,7 @@
     "gustMax": "Porywy (maks.)",
     "windMean": "Wiatr (śr.)",
     "sunMean": "Słońce (śr.)",
-    "sum": "razem {v} mm",
+    "sum": "razem {v}",
     "loadFailed": "Nie udało się wczytać danych pogodowych.",
     "sample": "Wartości przykładowe (zmyślone) – twoje pomiary pojawią się w trybie Na żywo"
   },

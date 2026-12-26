@@ -61,7 +61,7 @@ export async function liveStats(period: Period, r: Range): Promise<StatsData> {
     queryStatistics<Rows>({ start_time: start.toISOString(), end_time: end.toISOString(), statistic_ids: ids, period: step, types, units });
   const [meters, values, hours] = await Promise.all([
     query(r.prevStart, r.end, Object.values(meterIds()), r.step, ['change'], { energy: 'kWh' }),
-    query(r.start, r.end, [E.tout, E.soc], r.step, ['mean', 'min', 'max']),
+    query(r.start, r.end, [E.tout, E.soc], r.step, ['mean', 'min', 'max'], { temperature: '°C' }),
     period === 'day' ? null : query(r.start, r.end, [E.total], 'hour', ['change'], { energy: 'kWh' }),
   ]);
 

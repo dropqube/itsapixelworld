@@ -8,6 +8,7 @@ import { $, nf } from '../format';
 import { barChart } from './statsCharts';
 import { chartStyle, setChartStyle, type ChartStyle } from './chartStyle';
 import { theme } from './theme';
+import { fmtPressure, fmtRain, fmtRainRate, fmtSpeed, fmtTemp, pressureDigits, pressureValue, rainDigits, rainValue, speedValue, tempValue, toC, toHpa, toKmh, toMm, units } from '../units';
 
 type Span = '24h' | '7d' | '30d' | 'year';
 const S = L.station;
@@ -20,6 +21,7 @@ interface Bucket {
   wind: number | null; gust: number | null; press: number | null; hum: number | null; sun: number | null;
 }
 type Now = Partial<Record<keyof typeof W | 'temp', number | null>>;
+type Convert = (v: number, unit: string | undefined) => number;
 
 let span: Span = '24h', run = 0, timer = 0;
 let buckets: Bucket[] = [], now: Now = {}, problem = '';
@@ -47,6 +49,7 @@ async function loadLive(list: Bucket[], end: Date) {
     queryStatistics<Record<string, Row[]>>({
       start_time: new Date(list[0].start).toISOString(), end_time: end.toISOString(), statistic_ids: ids,
       period: span === '24h' ? 'hour' : span === 'year' ? 'month' : 'day', types: ['mean', 'min', 'max', 'change'],
+      units: { temperature: '°C', speed: 'km/h', distance: 'mm', pressure: 'hPa' },
     }),
     queryStates([E.tout, ...Object.values(W)]),
   ]);
@@ -65,9 +68,17 @@ async function loadLive(list: Bucket[], end: Date) {
   put(W.hum, (b, r) => { b.hum = r.mean ?? null; });
   put(W.sun, (b, r) => { b.sun = r.mean ?? null; });
 
-  const value = (id: string) => { const v = parseFloat(states[id]); return Number.isFinite(v) ? v : null; };
-  now = { temp: value(E.tout) };
-  for (const [key, id] of Object.entries(W) as [keyof typeof W, string][]) now[key] = value(id);
+  const value = (id: string, to: Convert = (v) => v) => {
+    const v = parseFloat(states[id]?.state);
+    return Number.isFinite(v) ? to(v, states[id].unit) : null;
+  };
+  const celsius: Convert = (v, u) => toC(v, u ?? units.temp);
+  const convert: Partial<Record<keyof typeof W, Convert>> = {
+    feels: celsius, dew: celsius, press: toHpa, wind: toKmh, gust: toKmh, gustMax: toKmh,
+    rate: toMm, rainDay: toMm, rainWeek: toMm, rainMonth: toMm, rainYear: toMm,
+  };
+  now = { temp: value(E.tout, celsius) };
+  for (const [key, id] of Object.entries(W) as [keyof typeof W, string][]) now[key] = value(id, convert[key]);
 }
 
 /* ---------- Beispieldaten (ohne Verbindung) ---------- */
@@ -114,12 +125,12 @@ function drawNow() {
   const tile = (label: string, value: string, note = '') => `<div class="tile"><span>${label}</span><b>${value}</b><small>${note}</small></div>`;
   const dir = now.dir ?? null;
   $('#wx-now').innerHTML =
-    tile(S.outside, val(now.temp, '°C', 1), S.feels(val(now.feels, '°C', 1))) +
-    tile(S.humidity, val(now.hum, '%'), S.dew(val(now.dew, '°C', 1))) +
-    `<div class="tile wind"><i class="compass"><u style="transform:rotate(${(dir ?? 0) + 180}deg)">${dir === null ? '' : '↑'}</u></i><div><span>${dir === null ? S.wind : S.windFrom(COMPASS[Math.round(dir / 45) % 8])}</span><b>${val(now.wind, 'km/h', 1)}</b><small>${S.gusts(val(now.gust, 'km/h'), val(now.gustMax, 'km/h'))}</small></div></div>` +
-    tile(S.rainToday, val(now.rainDay, 'mm', 1), now.rate ? S.raining(val(now.rate, 'mm/h', 1)) : S.dry) +
-    tile(S.rainWeek, val(now.rainWeek, 'mm', 1), S.rainMore(val(now.rainMonth, 'mm'), val(now.rainYear, 'mm'))) +
-    tile(S.pressure, val(now.press, 'hPa'), S.seaLevel) +
+    tile(S.outside, fmtTemp(now.temp), S.feels(fmtTemp(now.feels))) +
+    tile(S.humidity, val(now.hum, '%'), S.dew(fmtTemp(now.dew))) +
+    `<div class="tile wind"><i class="compass"><u style="transform:rotate(${(dir ?? 0) + 180}deg)">${dir === null ? '' : '↑'}</u></i><div><span>${dir === null ? S.wind : S.windFrom(COMPASS[Math.round(dir / 45) % 8])}</span><b>${fmtSpeed(now.wind, 1)}</b><small>${S.gusts(fmtSpeed(now.gust), fmtSpeed(now.gustMax))}</small></div></div>` +
+    tile(S.rainToday, fmtRain(now.rainDay), now.rate ? S.raining(fmtRainRate(now.rate)) : S.dry) +
+    tile(S.rainWeek, fmtRain(now.rainWeek), S.rainMore(fmtRain(now.rainMonth, 0), fmtRain(now.rainYear, 0))) +
+    tile(S.pressure, fmtPressure(now.press), S.seaLevel) +
     tile(S.sun, val(now.sun, 'W/m²'), S.uv(now.uv ?? '–'));
 }
 
@@ -130,19 +141,20 @@ function drawCharts() {
   const labels = buckets.map((b) => span === '24h' ? `${new Date(b.start).getHours()}h` : span === 'year' ? date(b.start, { month: 'short' }) : date(b.start, { day: 'numeric', month: 'numeric' }));
   const titles = buckets.map((b) => span === '24h' ? `${date(b.start, { weekday: 'short' })}, ${L.common.hourOfDay(new Date(b.start).getHours())}` : span === 'year' ? date(b.start, { month: 'long', year: 'numeric' }) : date(b.start, { weekday: 'long', day: 'numeric', month: 'numeric' }));
   const chart = (id: string, o: Omit<Parameters<typeof barChart>[2], 'labels' | 'titles'>) => barChart($(id), style, { labels, titles, ...o });
-  const column = (name: string, color: string, k: 'rain' | 'sun' | 'gust') => ({ name, color, data: buckets.map((b) => (b[k] === null ? null : [0, b[k]] as [number, number])) });
-  const line = (name: string, color: string, k: 'tMean' | 'wind' | 'press' | 'hum') => ({ name, color, data: buckets.map((b) => b[k]) });
+  const shown = { rain: rainValue, sun: (v: number) => v, gust: speedValue, tMean: tempValue, wind: speedValue, press: pressureValue, hum: (v: number) => v };
+  const column = (name: string, color: string, k: 'rain' | 'sun' | 'gust') => ({ name, color, data: buckets.map((b) => (b[k] === null ? null : [0, shown[k](b[k]!)] as [number, number])) });
+  const line = (name: string, color: string, k: 'tMean' | 'wind' | 'press' | 'hum') => ({ name, color, data: buckets.map((b) => (b[k] === null ? null : (shown[k](b[k]!) as number))) });
 
-  chart('#wx-temp', { unit: '°C', decimals: 1, zero: false, bars: [{ name: S.range, color: theme.series.temp, data: buckets.map((b) => (b.tMin === null || b.tMax === null ? null : [b.tMin, b.tMax])) }], lines: [line(S.mean, theme.ink, 'tMean')] });
-  chart('#wx-rain', { unit: 'mm', decimals: 1, bars: [column(S.rain, '#3987e5', 'rain')] });
-  chart('#wx-wind', { unit: 'km/h', decimals: 1, bars: [column(S.gustMax, '#2a9d8f', 'gust')], lines: [line(S.windMean, theme.ink, 'wind')] });
-  chart('#wx-press', { unit: 'hPa', decimals: 0, zero: false, bars: [], lines: [line(S.pressure, '#b48cff', 'press')] });
+  chart('#wx-temp', { unit: units.temp, decimals: 1, zero: false, bars: [{ name: S.range, color: theme.series.temp, data: buckets.map((b) => (b.tMin === null || b.tMax === null ? null : [tempValue(b.tMin), tempValue(b.tMax)])) }], lines: [line(S.mean, theme.ink, 'tMean')] });
+  chart('#wx-rain', { unit: units.rain, decimals: rainDigits(), bars: [column(S.rain, '#3987e5', 'rain')] });
+  chart('#wx-wind', { unit: units.speed, decimals: 1, bars: [column(S.gustMax, '#2a9d8f', 'gust')], lines: [line(S.windMean, theme.ink, 'wind')] });
+  chart('#wx-press', { unit: units.pressure, decimals: pressureDigits(), zero: false, bars: [], lines: [line(S.pressure, '#b48cff', 'press')] });
   chart('#wx-hum', { unit: '%', decimals: 0, zero: false, bars: [], lines: [line(S.humidity, '#4cc9f0', 'hum')] });
   chart('#wx-sun', { unit: 'W/m²', decimals: 0, bars: [column(S.sunMean, '#c98500', 'sun')] });
 
   const lows = buckets.flatMap((b) => (b.tMin === null ? [] : [b.tMin])), highs = buckets.flatMap((b) => (b.tMax === null ? [] : [b.tMax]));
-  $('#wx-range').textContent = lows.length ? `${nf(Math.min(...lows), 1)} … ${nf(Math.max(...highs), 1)} °C` : '';
-  $('#wx-sum').textContent = S.sum(nf(buckets.reduce((s, b) => s + (b.rain ?? 0), 0), 1));
+  $('#wx-range').textContent = lows.length ? `${nf(tempValue(Math.min(...lows)), 1)} … ${fmtTemp(Math.max(...highs))}` : '';
+  $('#wx-sum').textContent = S.sum(fmtRain(buckets.reduce((s, b) => s + (b.rain ?? 0), 0)));
 }
 
 async function load() {

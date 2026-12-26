@@ -86,7 +86,7 @@ No need to wait for winter: two sample days work without Home Assistant, the **T
 ## Requirements
 
 - Home Assistant
-- Node.js 20.19 or newer on any computer, only to build the dashboard
+- [Node.js](https://nodejs.org) 20.19 or newer on any computer, only to build the dashboard
 
 ## Installation
 
@@ -129,7 +129,7 @@ The texts are JSON files in `public/lang/` (after the build: `lang/`). You can e
 
 ## Limits
 
-- Units are metric (°C, km/h, mm).
+- Units follow your Home Assistant unit system: °C, km/h, mm, hPa and l/min, or °F, mph, inches, inHg and gal/min. The sample days are metric until you connect.
 - Weather warnings, weather report and rain radar need the German Weather Service integrations and cover Germany only; the texts come in German.
 - Suggestions for the plant room and the heating curve only exist for Samsung heat pumps with EHS-Sentinel. Other systems have to be linked by hand, and state texts (valve, defrost) may not be recognised.
 - The ventilation controls expect a `fan` entity with preset modes named Home, Away and Boost.
@@ -142,3 +142,7 @@ The dashboard talks only to your Home Assistant. It sends nothing anywhere else.
 ## Your own graphics
 
 PNG files in `src/sprites/` replace the drawn objects, see `src/sprites/README.txt`. Code comments are in German.
+
+## License
+
+[MIT](LICENSE). You may use, change and pass on the code as long as the license notice stays in. It comes without any warranty.

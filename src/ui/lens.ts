@@ -8,6 +8,7 @@ import { theme } from './theme';
 import { showChart } from './charts';
 import { openMachine } from './machine';
 import { openCurve } from './curve';
+import { fmtTemp, tempValue, units } from '../units';
 
 type Def = { title: string; get?: (p: Point) => number | null; unit?: string; dec?: number; zero?: boolean; control?: Target | 'vent' };
 
@@ -39,10 +40,10 @@ function thermoControls(t: Target) {
   const th = D[t], target = shownTarget(t), off = canSwitch() ? '' : 'disabled';
   const dec = th.step < 1 ? 1 : 0;
   return `<div class="thermo">
-      <div class="now"><small>${L.lens.current}</small><b>${th.current === null ? '–' : nf(th.current, 1)} °C</b></div>
+      <div class="now"><small>${L.lens.current}</small><b>${th.current === null ? '–' : nf(tempValue(th.current), 1)} ${units.temp}</b></div>
       <div class="set"><small>${L.lens.target}</small>
         <button data-act="down" ${off} aria-label="${L.lens.lower}">−</button>
-        <b>${target === null ? '–' : nf(target, dec)} °C</b>
+        <b>${target === null ? '–' : nf(tempValue(target), dec)} ${units.temp}</b>
         <button data-act="up" ${off} aria-label="${L.lens.raise}">+</button>
       </div>
     </div>
@@ -64,9 +65,8 @@ function ventControls() {
       ? T.autoPaused
       : `${T.autoHolds} <b>${v.autoTarget === null ? '–' : nf(v.autoTarget) + ' %'}</b>${v.autoMode ? ` · ${esc(v.autoMode)}` : ''}`}</span>
     <button data-act="${v.paused ? 'resume' : 'pause'}" ${off}>${v.paused ? T.resume : T.pause}</button></div>`;
-  const temp = (x: number | null) => (x === null ? '–' : nf(x, 1) + ' °C');
   const due = v.filterDue ? new Date(v.filterDue).toLocaleDateString(locale) : null;
-  const pair = (label: string, a: number | null, b: number | null) => (a === null && b === null ? '' : `<div><dt>${label}</dt><dd>${temp(a)} → ${temp(b)}</dd></div>`);
+  const pair = (label: string, a: number | null, b: number | null) => (a === null && b === null ? '' : `<div><dt>${label}</dt><dd>${fmtTemp(a)} → ${fmtTemp(b)}</dd></div>`);
   return `<div class="modes">${v.profiles.map((m) => `<button data-profile="${esc(m)}" class="${v.on && m === v.profile ? 'on' : ''}" ${off}>${esc(stateName(m))}</button>`).join('')}
       <button data-act="${v.on ? 'fanoff' : 'fanon'}" class="power" ${off}>${v.on ? T.switchOff : T.switchOn}</button></div>
     ${speeds ? `<h3>${T.speedPerProfile}</h3>${speeds}` : ''}${auto}
@@ -89,8 +89,9 @@ export function renderLens() {
   const extra = $('#lensNote');
   ctrl.dataset.target = def.control || '';
 
+  const temperature = def.unit === '°C';
   const data = def.get
-    ? D.pts.map((p) => [p.h, def.get!(p)] as [number, number | null]).filter((d): d is [number, number] => d[1] !== null)
+    ? D.pts.map((p) => [p.h, temperature ? tempValue(def.get!(p)) : def.get!(p)] as [number, number | null]).filter((d): d is [number, number] => d[1] !== null)
     : [];
   const el = $('#chart'), hasChart = data.length > 1;
   el.style.display = hasChart ? 'block' : 'none';
@@ -100,7 +101,7 @@ export function renderLens() {
   if (extra.innerHTML !== note) extra.innerHTML = note;
   if (hasChart)
     showChart(el, {
-      data, color: theme.series[sel as keyof typeof theme.series], unit: def.unit!, decimals: def.dec ?? 0,
+      data, color: theme.series[sel as keyof typeof theme.series], unit: temperature ? units.temp : def.unit!, decimals: def.dec ?? 0,
       from: D.from, to: D.to, cursor: H, zero: def.zero !== false,
     });
 }

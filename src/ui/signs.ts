@@ -10,6 +10,7 @@ import { K, OY, W, cam } from '../scene/view';
 import { WX } from '../scene/weather';
 import { ch } from '../scene/actors';
 import { theme } from './theme';
+import { fmtSpeed, fmtTemp, tempValue, units } from '../units';
 
 /** Schlüssel: [x, y, Figur-Position] in Szenen-Pixeln */
 export const SIGN: Record<keyof typeof theme.series, [number, number, number]> = {
@@ -33,11 +34,11 @@ function content(k: keyof typeof SIGN) {
       `<div><i style="background:${binColor(n)}"></i><span>${esc(n)}</span><span>${new Date(d + 'T00:00:00').toLocaleDateString(locale, { weekday: 'short' })} ${shortDate(d)} · ${L.signs.days(daysTo(d))}</span></div>`).join('');
   const thermo = (now: number | null, t: 'water' | 'heat') => {
     const target = shownTarget(t);
-    return now === null ? '–' : `${nf(now, 1)} → ${target === null ? '–' : nf(target, D[t].step < 1 ? 1 : 0)} °C`;
+    return now === null ? '–' : `${nf(tempValue(now), 1)} → ${target === null ? '–' : nf(tempValue(target), D[t].step < 1 ? 1 : 0)} ${units.temp}`;
   };
   const S = L.signs, name = esc(carName());
   const t: Record<string, [string, string, string?]> = {
-    temp: [S.outside, nf(p.tout, 1) + ' °C', Math.abs(H - D.now) < 1 ? `${nf(D.hum)} % · ${nf(WX.kmh)} km/h` : WXNAME[WX.cond]],
+    temp: [S.outside, fmtTemp(p.tout), Math.abs(H - D.now) < 1 ? `${nf(D.hum)} % · ${fmtSpeed(WX.kmh)}` : WXNAME[WX.cond]],
     pv: [S.pv, power(p.pv)],
     grid: [p.exp > p.imp ? S.gridExport : S.gridImport, power(Math.max(p.imp, p.exp))],
     batt: [p.chg > 50 ? S.battCharge : p.dis > 50 ? S.battDischarge : S.battIdle, nf(p.soc) + ' %'],
@@ -53,9 +54,8 @@ function content(k: keyof typeof SIGN) {
   };
   if (mode === 'past') {
     // Sollwerte und Lüftung werden nicht aufgezeichnet
-    const only = (v: number | null) => (v === null ? '–' : nf(v, 1) + ' °C');
-    t.dhw = [S.water, only(p.dhw)];
-    t.room = [S.heating, only(p.room)];
+    t.dhw = [S.water, fmtTemp(p.dhw)];
+    t.room = [S.heating, fmtTemp(p.room)];
     t.vent = [S.vent, '–'];
   }
   const [label, value, extra] = t[k];

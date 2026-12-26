@@ -8,6 +8,7 @@ import { theme } from './theme';
 import { money as price } from '../config/money';
 import { daySaved, history, midnight } from '../data/records';
 import { bestText } from '../data/besttime';
+import { fmtTemp, tempValue } from '../units';
 
 export function updateHud() {
   const p = at(H), surplus = Math.min(p.exp, p.pv);
@@ -19,7 +20,7 @@ export function updateHud() {
       : p.imp < 50
         ? surplus > 50 ? S.allSunExport(power(surplus)) : S.allSun
         : S.mixed(power(p.pv), power(p.imp));
-  $('#otemp').innerHTML = `<small>${WXNAME[WX.cond] || esc(WX.cond)}</small>${nf(p.tout, 1)} °C`;
+  $('#otemp').innerHTML = `<small>${WXNAME[WX.cond] || esc(WX.cond)}</small>${fmtTemp(p.tout)}`;
   $('#clock').textContent = clockS(H);
   forecast();
   facts();
@@ -34,7 +35,7 @@ function forecast() {
   $('#fc').innerHTML = D.fc.map(([v, hi, lo, w], i) => {
     const day = i || past ? new Date(D.base.getTime() + i * 864e5).toLocaleDateString(locale, { weekday: 'short' }) : L.common.today;
     const bar = pv ? `<b>${nf(v, v < 10 ? 1 : 0)}</b><i style="height:${Math.max(3, ((v || 0) / max) * 55)}px"></i>` : '';
-    return `<div class="day">${bar}<span>${day}</span><span title="${WXNAME[w] || ''}">${WXICON[w] || '☁'}</span><span>${nf(hi)}°/${nf(lo)}°</span></div>`;
+    return `<div class="day">${bar}<span>${day}</span><span title="${WXNAME[w] || ''}">${WXICON[w] || '☁'}</span><span>${nf(tempValue(hi))}°/${nf(tempValue(lo))}°</span></div>`;
   }).join('');
 }
 
@@ -59,7 +60,7 @@ function facts() {
     fact(F.soon, power(D.in30) + ' / ' + power(D.in60), given(D.in30) || given(D.in60)) + fact(F.second, nf(D.meteo, 1) + ' kWh', given(D.meteo)) +
     fact(F.sg, (D.sg1 ? L.common.on : L.common.off) + ' / ' + (D.sg2 ? L.common.on : L.common.off), has('sg')) + fact(F.system, esc(stateName(D.anlage)), has('system')) +
     fact(F.heating, esc(stateName(D.heat.mode)), has('heat')) + fact(F.water, esc(stateName(D.water.mode)), has('tank')) +
-    fact(F.living, D.living === null ? L.common.unavailable : nf(D.living, 1) + ' °C', has('living')) + fact(F.chargeTime, F.minutes(nf(D.carRest)), has('car') && given(D.carRest)) +
+    fact(F.living, D.living === null ? L.common.unavailable : fmtTemp(D.living), has('living')) + fact(F.chargeTime, F.minutes(nf(D.carRest)), has('car') && given(D.carRest)) +
     fact(F.stand, esc(D.stamp));
 }
 

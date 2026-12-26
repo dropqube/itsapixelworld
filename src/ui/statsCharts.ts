@@ -42,6 +42,8 @@ function fresh(el: HTMLElement) {
 export const clearChart = (el: HTMLElement) => charts.get(el)?.clear();
 
 const text = () => ({ color: theme.dim, fontFamily: theme.font, fontSize: 11 });
+/** so viele Nachkommastellen, wie eine Achsenmarke braucht (höchstens zwei) */
+const places = (v: number) => [0, 1].find((n) => Math.abs(v * 10 ** n - Math.round(v * 10 ** n)) < 1e-6) ?? 2;
 const tooltip = (formatter: (p: never) => string, trigger: 'axis' | 'item' = 'axis') => ({
   trigger, confine: true, backgroundColor: theme.panel, borderColor: theme.accent, borderRadius: 0,
   textStyle: { ...text(), color: theme.ink }, formatter,
@@ -100,7 +102,7 @@ export function barChart(
     yAxis: {
       type: 'value', scale: o.zero === false, name: o.unit, nameTextStyle: text(),
       // in der Bilanz ist "unter null" nur die Richtung, bei Temperaturen zählt das Minus
-      axisLabel: { ...text(), formatter: (v: number) => nf(o.zero === false ? v : Math.abs(v), Number.isInteger(v) ? 0 : 1) },
+      axisLabel: { ...text(), formatter: (v: number) => nf(o.zero === false ? v : Math.abs(v), places(v)) },
       splitLine: { lineStyle: { color: theme.grid } },
     },
     series: [

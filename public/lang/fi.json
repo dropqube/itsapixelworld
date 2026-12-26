@@ -327,7 +327,7 @@
     "from": " · alkaen {t}",
     "until": " · {t} asti",
     "calm": "✔ Ei varoituksia",
-    "wind": ", tuuli {v} km/h",
+    "wind": ", tuuli {v}",
     "noHours": "Tuntiarvoja ei ole.",
     "radarAlt": "Sadetutkakuva",
     "radarFailed": "Tutkakuva ei juuri nyt lataudu.",
@@ -377,7 +377,7 @@
     "gustMax": "Puuskat (maks.)",
     "windMean": "Tuuli (ka.)",
     "sunMean": "Aurinko (ka.)",
-    "sum": "yhteensä {v} mm",
+    "sum": "yhteensä {v}",
     "loadFailed": "Säätietoja ei voitu ladata.",
     "sample": "Esimerkkiarvot (keksittyjä) – omat mittauksesi näkyvät Live-tilassa"
   },

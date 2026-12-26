@@ -327,7 +327,7 @@
     "from": " · desde {t}",
     "until": " · até {t}",
     "calm": "✔ Sem avisos",
-    "wind": ", vento {v} km/h",
+    "wind": ", vento {v}",
     "noHours": "Não há valores horários.",
     "radarAlt": "Radar de precipitação",
     "radarFailed": "A imagem de radar não está a carregar.",
@@ -377,7 +377,7 @@
     "gustMax": "Rajadas (máx.)",
     "windMean": "Vento (média)",
     "sunMean": "Sol (média)",
-    "sum": "{v} mm no total",
+    "sum": "{v} no total",
     "loadFailed": "Não foi possível carregar os dados meteorológicos.",
     "sample": "Valores de exemplo (inventados) – as tuas medições aparecem no modo ao vivo"
   },

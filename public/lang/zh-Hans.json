@@ -327,7 +327,7 @@
     "from": " · {t} 起",
     "until": " · 至 {t}",
     "calm": "✔ 无预警",
-    "wind": "，风速 {v} km/h",
+    "wind": "，风速 {v}",
     "noHours": "没有逐小时数据。",
     "radarAlt": "降水雷达",
     "radarFailed": "雷达图暂时无法加载。",
@@ -377,7 +377,7 @@
     "gustMax": "阵风（最大）",
     "windMean": "风（平均）",
     "sunMean": "阳光（平均）",
-    "sum": "合计 {v} mm",
+    "sum": "合计 {v}",
     "loadFailed": "无法加载天气数据。",
     "sample": "示例数值（虚构） – 实时模式下显示你的实测数据"
   },

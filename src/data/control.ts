@@ -6,6 +6,7 @@ import { D, mode, type Profile } from '../state';
 import { stateName } from '../format';
 import { callService, rawState } from './live';
 import { ext, manual, type Curve, type Lamp } from './extras';
+import { tempValue, toC, units } from '../units';
 
 export type Target = 'water' | 'heat';
 const RELOCK_MS = 120_000, SEND_DELAY = 900, CONFIRM_MS = 6000, SPEED_STEP = 5;
@@ -69,10 +70,13 @@ function sendLater(key: Target | Profile, value: number, run: () => Promise<bool
 export function changeTemp(t: Target, direction: -1 | 1) {
   const th = D[t], from = shownTarget(t);
   if (!canSwitch() || from === null) return;
-  const next = Math.min(th.max, Math.max(th.min, Math.round((from + direction * th.step) / th.step) * th.step));
-  if (next === from) return;
-  if (mode !== 'live') { th.target = next; changed(); return; }
-  sendLater(t, next, () => send(t === 'water' ? 'water_heater' : 'climate', 'set_temperature', { temperature: next }, t));
+  // Schrittweite und gesendeter Wert gelten in der Einheit von Home Assistant
+  const round = (v: number) => Math.round(v * 100) / 100, now = round(tempValue(from));
+  const next = round(Math.min(tempValue(th.max), Math.max(tempValue(th.min), Math.round((now + direction * th.step) / th.step) * th.step)));
+  if (next === now) return;
+  const celsius = toC(next, units.temp);
+  if (mode !== 'live') { th.target = celsius; changed(); return; }
+  sendLater(t, celsius, () => send(t === 'water' ? 'water_heater' : 'climate', 'set_temperature', { temperature: next }, t));
 }
 
 export function changeMode(t: Target, value: string) {
@@ -132,7 +136,11 @@ export async function applyCurve(next: Curve) {
   if (mode !== 'live') { D.extras.curve = { ...next }; message = L.control.appliedSample; changed(); return true; }
   keepOpen();
   for (const k of Object.keys(CURVE_ENTITY) as (keyof Curve)[]) {
-    if (next[k] !== now[k] && !(await send('number', 'set_value', { value: next[k] }, CURVE_ENTITY[k]))) return false;
+    if (Math.abs(next[k] - now[k]) < 0.05) continue;
+    // in der Einheit der number-Entität senden
+    const own = (rawState(E[CURVE_ENTITY[k]])?.attributes as { unit_of_measurement?: string } | undefined)?.unit_of_measurement ?? units.temp;
+    const value = Math.round((own === '°F' ? next[k] * 1.8 + 32 : next[k]) * 10) / 10;
+    if (!(await send('number', 'set_value', { value }, CURVE_ENTITY[k]))) return false;
   }
   message = L.control.curveSent;
   changed();

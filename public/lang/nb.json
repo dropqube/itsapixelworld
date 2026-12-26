@@ -377,7 +377,7 @@
     "gustMax": "Vindkast (maks)",
     "windMean": "Vind (snitt)",
     "sunMean": "Sol (snitt)",
-    "sum": "{v} mm totalt",
+    "sum": "{v} totalt",
     "loadFailed": "Værdataene kunne ikke lastes.",
     "sample": "Eksempelverdier (oppdiktede) – målingene dine vises i livemodus"
   },

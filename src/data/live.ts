@@ -8,6 +8,7 @@ import {
 import { DWD, E, FORECAST, usedIds, type EntityKey } from '../entities';
 import { stateName } from '../format';
 import { L, LANG_KEY, lang, locale, toLang } from '../i18n';
+import { setUnitSystem, toC, toKmh, toLmin, toMm, units } from '../units';
 import { USER_DATA_KEY, config, sanitize, setConfig, site } from '../config/store';
 import { suggest, type Device, type EnergySource, type RegistryEntry, type State } from '../config/suggest';
 import type { Dataset, Point, Thermo, Vent } from '../state';
@@ -112,13 +113,14 @@ const optional = <T>(message: { type: string; [k: string]: unknown }, fallback: 
 async function loadSetup(tokenLogin: boolean) {
   const [stored, core, language] = await Promise.all([
     optional<{ value?: unknown }>({ type: 'frontend/get_user_data', key: USER_DATA_KEY }, {}),
-    optional<{ latitude?: number; currency?: string; language?: string }>({ type: 'get_config' }, {}),
+    optional<{ latitude?: number; currency?: string; language?: string; unit_system?: Parameters<typeof setUnitSystem>[0] }>({ type: 'get_config' }, {}),
     optional<{ value?: { language?: string } }>({ type: 'frontend/get_user_data', key: 'language' }, {}),
   ]);
   const saved = sanitize(stored.value);
   if (saved) setConfig(saved);
   if (typeof core.latitude === 'number') site.latitude = core.latitude;
   if (core.currency) site.currency = core.currency;
+  setUnitSystem(core.unit_system);
   const wanted = config.options.language === 'auto' ? toLang(language.value?.language ?? core.language) : config.options.language;
   if (wanted) {
     localStorage.setItem(LANG_KEY, wanted);
@@ -176,10 +178,10 @@ export function queryStatistics<T>(query: { statistic_ids: string[]; [k: string]
 }
 
 /** aktuelle Zustände einzelner Entitäten */
-export async function queryStates(ids: string[]): Promise<Record<string, string>> {
+export async function queryStates(ids: string[]): Promise<Record<string, { state: string; unit?: string }>> {
   if (!conn) throw new Error(L.live.noConnection);
-  const all = await conn.sendMessagePromise<{ entity_id: string; state: string }[]>({ type: 'get_states' });
-  return Object.fromEntries(all.filter((s) => ids.includes(s.entity_id)).map((s) => [s.entity_id, s.state]));
+  const all = await conn.sendMessagePromise<{ entity_id: string; state: string; attributes: { unit_of_measurement?: string } }[]>({ type: 'get_states' });
+  return Object.fromEntries(all.filter((s) => ids.includes(s.entity_id)).map((s) => [s.entity_id, { state: s.state, unit: s.attributes.unit_of_measurement }]));
 }
 
 export interface RawState { entity_id: string; state: string; last_changed: string; attributes: { friendly_name?: string; device_class?: string } }
@@ -243,15 +245,19 @@ async function loadHistory() {
     safe(c.sendMessagePromise<{ response?: Record<string, T> }>({ type: 'call_service', domain, service, service_data: data, target: { entity_id }, return_response: true }));
 
   const [s, day, fc, ev, hr] = await Promise.all([
-    stats(Date.now() - 864e5, SERIES.map((k) => E[k]), '5minute', ['mean'], { power: 'W' }),
+    stats(Date.now() - 864e5, SERIES.map((k) => E[k]), '5minute', ['mean'], { power: 'W', temperature: '°C' }),
     stats(midnight.getTime(), [E.total, E.totImp, E.totExp], 'day', ['change'], { energy: 'kWh' }),
     E.weather ? response<{ forecast?: typeof forecast }>('weather', 'get_forecasts', { type: 'daily' }, E.weather) : null,
     E.cal ? response<{ events?: typeof events }>('calendar', 'get_events', { duration: { days: 45 } }, E.cal) : null,
     E.weather ? response<{ forecast?: HourRow[] }>('weather', 'get_forecasts', { type: 'hourly' }, E.weather) : null,
   ]);
-  hourly = hr?.response?.[E.weather]?.forecast || [];
+  const tu = weatherUnit('temperature_unit');
+  hourly = (hr?.response?.[E.weather]?.forecast || []).map((h) => ({
+    ...h, temperature: toC(h.temperature, tu),
+    precipitation: toMm(h.precipitation, weatherUnit('precipitation_unit')), wind_speed: toKmh(h.wind_speed, weatherUnit('wind_speed_unit')),
+  }));
   history = { pts: s ? toPoints(s, origin) : [], day: day ? { label: L.common.today, pv: day[E.total]?.[0]?.change || 0, imp: day[E.totImp]?.[0]?.change || 0, exp: day[E.totExp]?.[0]?.change || 0 } : null };
-  forecast = fc?.response?.[E.weather]?.forecast || [];
+  forecast = (fc?.response?.[E.weather]?.forecast || []).map((f) => ({ ...f, temperature: toC(f.temperature, tu), templow: toC(f.templow, tu) }));
   events = ev?.response?.[E.cal]?.events || [];
 }
 
@@ -267,12 +273,16 @@ const energyOf = (id: string) => {
   const s = states[id], v = parseFloat(s?.state ?? '');
   return !Number.isFinite(v) ? 0 : s.attributes.unit_of_measurement === 'Wh' ? v / 1000 : s.attributes.unit_of_measurement === 'MWh' ? v * 1000 : v;
 };
-const speed = (v: number, u: string | null) => (u === 'm/s' ? v * 3.6 : u === 'mph' ? v * 1.609 : v);
+/** Messwert als °C; ohne Einheit gilt die von Home Assistant */
+const celsius = (k: EntityKey) => toC(num(k), unit(k) ?? units.temp);
+/** Klima- und Warmwassergeräte melden in der Einheit von Home Assistant */
+const climate = (k: 'water' | 'heat', a: string) => toC(attr(k, a), units.temp);
+const weatherUnit = (a: string) => attr<string>('weather', a);
 
 function thermo(k: 'water' | 'heat', modesAttr: string): Thermo {
   return {
-    current: attr(k, 'current_temperature'), target: attr(k, 'temperature'), mode: st(k)?.state || 'unavailable',
-    modes: attr<string[]>(k, modesAttr) || [], min: attr(k, 'min_temp') ?? 7, max: attr(k, 'max_temp') ?? 35, step: attr(k, 'target_temp_step') ?? 1,
+    current: climate(k, 'current_temperature'), target: climate(k, 'temperature'), mode: st(k)?.state || 'unavailable',
+    modes: attr<string[]>(k, modesAttr) || [], min: climate(k, 'min_temp') ?? 7, max: climate(k, 'max_temp') ?? 35, step: attr(k, 'target_temp_step') ?? 1,
   };
 }
 
@@ -286,7 +296,7 @@ function vent(): Vent {
     paused: pause === 'on' ? true : pause === 'off' ? false : null,
     autoTarget: num('ventTarget'), autoMode: st('ventModus')?.state ?? null,
     co2: num('ventCo2'), hum: num('ventHum'), rpm: num('ventRpm'),
-    tOutdoor: num('ventOutdoor'), tSupply: num('ventSupply'), tExtract: num('ventExtract'), tExhaust: num('ventExhaust'),
+    tOutdoor: celsius('ventOutdoor'), tSupply: celsius('ventSupply'), tExtract: celsius('ventExtract'), tExhaust: celsius('ventExhaust'),
     filterDue: due && !isNaN(Date.parse(due)) ? due : null,
   };
 }
@@ -299,7 +309,7 @@ function extras(): Extras {
   const d = new Date(end);
   // unbekannt zählt als daheim, sonst verschwindet die Figur bei jeder Störung
   const atHome = (k: EntityKey) => ['home', 'unknown', 'unavailable'].includes(st(k)?.state ?? 'home');
-  const curve = [num('kCold'), num('kWarm'), num('kVlCold'), num('kVlWarm')];
+  const curve = [celsius('kCold'), celsius('kWarm'), celsius('kVlCold'), celsius('kVlWarm')];
   return {
     dish: run === 'run' ? 'run' : done ? 'done' : run && run !== 'unavailable' ? 'idle' : null,
     dishProgress: num('dishProgress'), dishEnd: run === 'run' && !isNaN(end) ? d.getHours() + d.getMinutes() / 60 : null,
@@ -308,11 +318,11 @@ function extras(): Extras {
     wardrobe: flag('lampWardrobe'), socket: flag('lampSocket'),
     home: atHome('me'), carHome: atHome('carTracker'),
     machine: {
-      flow: num('mFlow'), ret: num('mReturn'), phe: num('mPhe'), evaIn: num('mEvaIn'), evaOut: num('mEvaOut'),
-      litres: num('mLitres'), cop: num('copLive'), copDay: num('copDay'), copAvg: num('copAvg'),
+      flow: celsius('mFlow'), ret: celsius('mReturn'), phe: celsius('mPhe'), evaIn: celsius('mEvaIn'), evaOut: celsius('mEvaOut'),
+      litres: toLmin(num('mLitres'), unit('mLitres')), cop: num('copLive'), copDay: num('copDay'), copAvg: num('copAvg'),
       compressor: flag('compressor'), starts: num('starts'),
-      air: num('mAir'), hz: num('mHz'), discharge: num('mDischarge'), eev: num('mEev'), fanRpm: num('mFanRpm'),
-      pumpPct: num('mPumpPct'), pump: flag('mPump'), target: num('mTarget'), defrosts: num('mDefrosts'),
+      air: celsius('mAir'), hz: num('mHz'), discharge: celsius('mDischarge'), eev: num('mEev'), fanRpm: num('mFanRpm'),
+      pumpPct: num('mPumpPct'), pump: flag('mPump'), target: celsius('mTarget'), defrosts: num('mDefrosts'),
       way: /tank|dhw/i.test(st('mWay')?.state ?? '') ? 'tank' : 'room',
       defrost: !/^(no defrost|off|0|unknown|unavailable|$)/i.test(st('mDefrost')?.state ?? ''),
       cooling: /cool/i.test(st('mMode')?.state ?? ''),
@@ -335,24 +345,24 @@ function forecastSlots(): [number, number, number][] {
 export function liveDataset(): Dataset {
   const now = new Date(), h = now.getHours() + now.getMinutes() / 60 + 24;
   const current: Point = {
-    h, pv: watts('pv'), imp: watts('imp'), exp: watts('exp'), chg: watts('chg'), dis: watts('dis'), soc: num('soc') ?? 0, tout: num('tout') ?? attr('weather', 'temperature'),
-    wp: watts('wp'), car: watts('car'), carSoc: num('carSoc'), dhw: num('dhw') ?? attr('water', 'current_temperature'), room: attr('heat', 'current_temperature'),
+    h, pv: watts('pv'), imp: watts('imp'), exp: watts('exp'), chg: watts('chg'), dis: watts('dis'), soc: num('soc') ?? 0, tout: celsius('tout') ?? toC(attr('weather', 'temperature'), weatherUnit('temperature_unit')),
+    wp: watts('wp'), car: watts('car'), carSoc: num('carSoc'), dhw: celsius('dhw') ?? climate('water', 'current_temperature'), room: climate('heat', 'current_temperature'),
   };
   splitSigned(current, E.gridPower && num('gridPower') !== null ? watts('gridPower') : undefined, E.batteryPower && num('batteryPower') !== null ? watts('batteryPower') : undefined);
   const clock = (k: EntityKey, fallback: number) => { const d = new Date(st(k)?.state); return isNaN(+d) ? fallback : d.getHours() + d.getMinutes() / 60; };
   const condition = st('weather')?.state || 'cloudy';
   const stationWind = num('wind');
-  const wind = stationWind === null ? speed(attr('weather', 'wind_speed') || 0, attr<string>('weather', 'wind_speed_unit')) : speed(stationWind, unit('wind'));
+  const wind = stationWind === null ? toKmh(attr('weather', 'wind_speed') || 0, weatherUnit('wind_speed_unit')) : toKmh(stationWind, unit('wind'));
   const bins = events.map((e) => [binName(e.summary), String(e.start).slice(0, 10)] as [string, string]);
 
   return {
     pts: [...history.pts.filter((p) => p.h < h - 0.05), current], from: h - 24, to: h, now: h,
     rise: clock('rise', 7), set: clock('set', 18), base: now,
     stamp: L.live.stamp(now.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' })),
-    wx: () => condition, hum: num('hum') ?? attr('weather', 'humidity'), wind, wdir: num('wdir') ?? attr('weather', 'wind_bearing'), rain: num('rain') || 0,
+    wx: () => condition, hum: num('hum') ?? attr('weather', 'humidity'), wind, wdir: num('wdir') ?? attr('weather', 'wind_bearing'), rain: toMm(num('rain'), unit('rain')) || 0,
     water: thermo('water', 'operation_list'), heat: thermo('heat', 'hvac_modes'),
     vent: vent(), extras: extras(),
-    sg1: st('sg1')?.state === 'on', sg2: st('sg2')?.state === 'on', anlage: stateName(st('power')?.state), living: num('living'), carRest: num('carRest'),
+    sg1: st('sg1')?.state === 'on', sg2: st('sg2')?.state === 'on', anlage: stateName(st('power')?.state), living: celsius('living'), carRest: num('carRest'),
     day: history.day || { label: L.common.today, pv: 0, imp: 0, exp: 0 }, total: kwh('total'), rest: E.rest && num('rest') !== null ? kwh('rest') : null, in30: num('in30') === null ? null : watts('in30'), in60: num('in60') === null ? null : watts('in60'), meteo: num('meteo') === null ? null : kwh('meteo'),
     fc: FORECAST.map((id, i) => [energyOf(id), forecast[i]?.temperature, forecast[i]?.templow, forecast[i]?.condition || 'cloudy']),
     bins,

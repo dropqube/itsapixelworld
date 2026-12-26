@@ -86,7 +86,7 @@ Du musst nicht auf den Winter warten: Zwei Beispieltage laufen ohne Home Assista
 ## Voraussetzungen
 
 - Home Assistant
-- Node.js 20.19 oder neuer auf einem beliebigen Rechner, nur zum Bauen
+- [Node.js](https://nodejs.org) 20.19 oder neuer auf einem beliebigen Rechner, nur zum Bauen
 
 ## Installation
 
@@ -129,7 +129,7 @@ Die Texte sind JSON-Dateien in `public/lang/` (nach dem Bauen: `lang/`). Du kann
 
 ## Grenzen
 
-- Einheiten sind metrisch (°C, km/h, mm).
+- Die Einheiten folgen dem Einheitensystem deines Home Assistant: °C, km/h, mm, hPa und l/min oder °F, mph, Zoll, inHg und gal/min. Die Beispieltage sind bis zur Verbindung metrisch.
 - Wetterwarnungen, Wetterbericht und Regenradar brauchen die Integrationen des Deutschen Wetterdienstes und gelten nur für Deutschland.
 - Vorschläge für Maschinenraum und Heizkurve gibt es nur für Samsung-Wärmepumpen mit EHS-Sentinel. Andere Anlagen müssen von Hand verknüpft werden, und Zustandstexte (Ventil, Abtauen) werden eventuell nicht erkannt.
 - Die Lüftungssteuerung erwartet eine `fan`-Entität mit den Profilen Home, Away und Boost.
@@ -142,3 +142,7 @@ Das Dashboard spricht nur mit deinem Home Assistant und sendet nichts woanders h
 ## Eigene Grafiken
 
 PNG-Dateien in `src/sprites/` ersetzen die gezeichneten Objekte, siehe `src/sprites/README.txt`. Die Kommentare im Code sind deutsch.
+
+## Lizenz
+
+[MIT](LICENSE). Du darfst den Code nutzen, ändern und weitergeben, solange der Lizenzhinweis erhalten bleibt. Es gibt keinerlei Gewährleistung.
