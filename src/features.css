@@ -195,3 +195,6 @@ dialog#outlook{width:min(980px,96vw)}
 .su-foot { position: sticky; bottom: -14px; display: flex; gap: 12px; align-items: center; justify-content: flex-end; background: var(--panel); padding: 8px 0 14px; }
 #su-msg { margin-right: auto; color: var(--dim); }
 .su-field i{display:inline-block;width:8px;height:8px}
+/* ohne Wetter und Prognose teilen sich die beiden anderen Felder die Breite */
+@media(min-width:1001px){footer:has(>.panel[hidden]){grid-template-columns:1.3fr 1.1fr}}
+.panel[hidden]{display:none}

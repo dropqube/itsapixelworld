@@ -165,8 +165,9 @@ export function trophies(days: Day[], total: number): Trophy[] {
   hidden('travel', '⏳', T.traveller, T.travellerDetail, s.travel);
   if (!realData()) return list;
   // ohne den passenden Zähler wäre der Erfolg geschenkt oder leer
+  const balance = E.total && E.totImp && E.totExp;
   const needs: Record<string, string> = {
-    sunday: E.total, month: E.total, yield: E.total, autarky: E.totImp, streak: E.totImp, money: E.totImp, feed: E.totExp,
+    sunday: E.total, month: E.total, yield: E.total, autarky: balance, streak: balance, money: balance, feed: E.totExp,
     plus: E.totImp && E.totExp, cop: E.wpTot && E.heatTot, frost: E.wpTot && E.heatTot, cold: E.tout,
   };
   return list.filter((t) => !(t.id in needs) || needs[t.id]);

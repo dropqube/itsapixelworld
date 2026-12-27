@@ -11,6 +11,7 @@ import { WX } from '../scene/weather';
 import { ch } from '../scene/actors';
 import { theme } from './theme';
 import { fmtSpeed, fmtTemp, tempValue, units } from '../units';
+import { E } from '../entities';
 
 /** Schlüssel: [x, y, Figur-Position] in Szenen-Pixeln */
 export const SIGN: Record<keyof typeof theme.series, [number, number, number]> = {
@@ -38,7 +39,9 @@ function content(k: keyof typeof SIGN) {
   };
   const S = L.signs, name = esc(carName());
   const t: Record<string, [string, string, string?]> = {
-    temp: [S.outside, fmtTemp(p.tout), Math.abs(H - D.now) < 1 ? `${nf(D.hum)} % · ${fmtSpeed(WX.kmh)}` : WXNAME[WX.cond]],
+    temp: [S.outside, fmtTemp(p.tout), Math.abs(H - D.now) < 1
+      ? [D.hum === null ? '' : `${nf(D.hum)} %`, has('weather') || E.wind ? fmtSpeed(WX.kmh) : ''].filter(Boolean).join(' · ') || undefined
+      : has('weather') ? WXNAME[WX.cond] : undefined],
     pv: [S.pv, power(p.pv)],
     grid: [p.exp > p.imp ? S.gridExport : S.gridImport, power(Math.max(p.imp, p.exp))],
     batt: [p.chg > 50 ? S.battCharge : p.dis > 50 ? S.battDischarge : S.battIdle, nf(p.soc) + ' %'],

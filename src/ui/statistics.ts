@@ -43,14 +43,16 @@ function tiles(now: Totals, before: Totals, hasBefore: boolean) {
     `<div class="tile"><span>${color ? `<i style="background:${color}"></i>` : ''}${label}</span><b>${value}<em>${unit}</em></b><small>${hasBefore ? `${PREVIOUS[period]}: ${old}` : '&nbsp;'}</small></div>`;
   const amount = (label: string, k: keyof Totals, color?: string) => tile(label, ...(energy(now[k]) as [string, string]), energy(before[k]).join(' '), color);
   const share = (label: string, f: (t: Totals) => number | null) => tile(label, nf(f(now)), '%', nf(f(before)) + ' %');
-  const pv = has('pv'), grid = has('grid');
+  const imported = has('imported'), balance = has('balance');
   $('#st-tiles').innerHTML =
-    (pv ? amount(S2.pv, 'pv', theme.stats.solar) : '') +
-    (grid ? amount(S2.used, 'use') + amount(S2.imported, 'imp', theme.stats.grid) + amount(S2.exported, 'exp') + share(S2.autarky, autarky) : '') +
-    (pv && grid ? share(S2.selfUse, selfUse) : '') +
+    (has('yield') ? amount(S2.pv, 'pv', theme.stats.solar) : '') +
+    (has('consumption') ? amount(S2.used, 'use') : '') +
+    (imported ? amount(S2.imported, 'imp', theme.stats.grid) : '') +
+    (has('exported') ? amount(S2.exported, 'exp') : '') +
+    (balance ? share(S2.autarky, autarky) + share(S2.selfUse, selfUse) : '') +
     (has('heatStats') ? tile(S2.cop, nf(cop(now), 1), '', nf(cop(before), 1), theme.stats.heat) : '') +
-    (grid ? tile(S2.saved, money(savings(now.use - now.imp, now.exp)), '', money(savings(before.use - before.imp, before.exp))) +
-      tile(S2.cost, money(now.imp * priceImport()), '', money(before.imp * priceImport())) : '');
+    (balance ? tile(S2.saved, money(savings(now.use - now.imp, now.exp)), '', money(savings(before.use - before.imp, before.exp))) : '') +
+    (imported ? tile(S2.cost, money(now.imp * priceImport()), '', money(before.imp * priceImport())) : '');
 }
 
 const legend = (items: [string, string][]) => items.map(([c, n]) => `<span><i style="background:${c}"></i>${n}</span>`).join('');
@@ -70,10 +72,10 @@ function draw() {
 
   // was es im Haus nicht gibt, bekommt keinen Graphen
   const show = (id: string, visible: boolean) => { $(id).closest('section')!.hidden = !visible; };
-  show('#st-balance', has('pv') || has('grid'));
-  show('#st-sun', period === 'day' ? has('batt') : has('pv'));
+  show('#st-balance', has('consumption'));
+  show('#st-sun', period === 'day' ? has('batt') : has('yield'));
   show('#st-heat', has('heatStats'));
-  show('#st-temp', has('temp'));
+  show('#st-temp', has('outdoor'));
 
   // 1 – Energiebilanz: oben woher, unten wohin
   const parts = b.map((v) => (known(v) ? split(v) : null));
@@ -132,7 +134,7 @@ function table(b: Bucket[], t: string[]) {
     `<table><thead><tr><th></th>${S2.columns.map((c) => `<th>${c.replace('°C', units.temp)}</th>`).join('')}</tr></thead><tbody>` +
     b.map((v, i) => {
       const s = v.pv === null && v.imp === null ? null : split(v);
-      return `<tr><th>${esc(t[i])}</th>${cell(v.pv)}${cell(s ? s.use : null)}${cell(v.imp)}${cell(v.exp)}${cell(v.chg)}${cell(v.dis)}${cell(v.wp)}${cell(v.heat)}${cell(tempValue(v.tMean))}</tr>`;
+      return `<tr><th>${esc(t[i])}</th>${cell(v.pv)}${cell(s && has('consumption') ? s.use : null)}${cell(v.imp)}${cell(v.exp)}${cell(v.chg)}${cell(v.dis)}${cell(v.wp)}${cell(v.heat)}${cell(tempValue(v.tMean))}</tr>`;
     }).join('') + `</tbody></table><p>${S2.inKwh}</p>`;
 }
 

@@ -9,7 +9,15 @@ const RULES = {
   pv: () => !!E.pv,
   grid: () => !!(E.imp || E.exp || E.gridPower),
   batt: () => !!E.soc,
-  house: () => !!(E.pv || E.imp || E.gridPower),
+  // Der Hausverbrauch ergibt sich erst mit Netzzähler, mit PV auch für die Einspeisung
+  house: () => !!(E.gridPower || (E.imp && (E.exp || !E.pv))),
+  // Zählerstände: ohne sie gibt es keine Mengen, nur Momentanwerte
+  yield: () => !!E.total,
+  imported: () => !!E.totImp,
+  exported: () => !!E.totExp,
+  consumption: () => !!(E.totImp && ((!E.pv && !E.total) || (E.total && E.totExp))),
+  balance: () => !!(E.total && E.totImp && E.totExp),
+  outdoor: () => !!E.tout,
   wp: () => !!E.wp,
   tank: () => !!(E.water || E.dhw),
   heat: () => !!E.heat,

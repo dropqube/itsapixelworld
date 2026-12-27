@@ -11,16 +11,16 @@ import { tempValue, units } from '../units';
 type Row = [label: string, get: (d: Day) => number | null, unit: string, digits: number, moreIsGood: boolean | null, needs: Feature];
 const R = L.report;
 const rows = (): Row[] => [
-  [R.pv, (d) => d.pv, 'kWh', 1, true, 'pv'],
-  [R.used, (d) => dayUse(d), 'kWh', 1, null, 'grid'],
-  [R.imported, (d) => d.imp, 'kWh', 1, false, 'grid'],
-  [R.exported, (d) => d.exp, 'kWh', 1, true, 'grid'],
-  [R.autarky, dayAutarky, '%', 0, true, 'grid'],
-  [R.saved, daySaved, currencySign(), 2, true, 'grid'],
-  [R.cost, (d) => d.imp * priceImport(), currencySign(), 2, false, 'grid'],
+  [R.pv, (d) => d.pv, 'kWh', 1, true, 'yield'],
+  [R.used, (d) => dayUse(d), 'kWh', 1, null, 'consumption'],
+  [R.imported, (d) => d.imp, 'kWh', 1, false, 'imported'],
+  [R.exported, (d) => d.exp, 'kWh', 1, true, 'exported'],
+  [R.autarky, dayAutarky, '%', 0, true, 'balance'],
+  [R.saved, daySaved, currencySign(), 2, true, 'balance'],
+  [R.cost, (d) => d.imp * priceImport(), currencySign(), 2, false, 'imported'],
   [R.wp, (d) => d.wp, 'kWh', 1, null, 'heatStats'],
   [R.cop, (d) => (d.wp && d.heat ? d.heat / d.wp : null), '', 1, true, 'heatStats'],
-  [R.low, (d) => tempValue(d.tMin), units.temp, 1, null, 'temp'],
+  [R.low, (d) => tempValue(d.tMin), units.temp, 1, null, 'outdoor'],
 ];
 
 /** ein, zwei Sätze zum Tag */
@@ -47,7 +47,7 @@ export async function openReport() {
     const before = days.find((d) => d.t === midnight(new Date(day.getFullYear(), day.getMonth(), day.getDate() - 1)));
     $('#rp-title').textContent = '📬 ' + day.toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long' });
     if (!today) { body.textContent = R.none; return; }
-    body.innerHTML = `<p class="rp-text">${esc(summary(today, before))}</p>` +
+    body.innerHTML = (has('balance') ? `<p class="rp-text">${esc(summary(today, before))}</p>` : '') +
       `<table><thead><tr><th></th><th>${past ? R.thisDay : L.common.today}</th><th>${R.previous}</th><th></th></tr></thead><tbody>` +
       rows().filter((r) => has(r[5])).map(([label, get, unit, digits, good]) => {
         const a = get(today), b = before ? get(before) : null;
