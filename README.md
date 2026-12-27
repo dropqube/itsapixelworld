@@ -33,10 +33,15 @@ The dashboard is meant to be looked at, but also played with. Much of it only ap
 ![A summer day with full solar power](docs/screenshots/summer-en.png)
 
 ### 🚶 The figure and the cat
+![The figure sits on the sofa, climbs the ladder, sleeps and takes a bath](docs/screenshots/figure-en.gif)
+
 - Walk with **← →** (or A / D) or by clicking, jump with **↑**, W or space.
+- **Ladder:** press **↑** in front of it to climb upstairs, **↓** (or S) to come back down.
+- **Take a break** with **↓**: in front of the sofa it sits down, in front of the bed it falls asleep (ZzZzZ), in front of the bathtub it takes a foam bath with soap bubbles. Any other arrow key gets it up again.
+- With a mouse or finger, just click the sofa, bed or tub. The figure finds its own way.
 - The figure dresses for the temperature, puts on sunglasses on sunny summer days, opens an umbrella in the rain, and its scarf flutters in the wind. With a presence entity it is only there when you are.
-- It **speaks up** when something matters: the bins have to go out tonight, the dishwasher is done, plenty of surplus for a load of laundry, the battery is full, the car is running low, rain or frost are on the way, and more. If nobody is home, the cat takes over.
-- **Pet the cat.** It sits on the fence, and in rain or snow it sleeps on the sofa.
+- It **speaks up** when something matters: the bins have to go out tonight, the dishwasher is done, plenty of surplus for a load of laundry, the battery is full, the car is running low, rain or frost are on the way, and more. If nobody is home or the figure is asleep, the cat takes over.
+- **Pet the cat.** It sits on the fence, and in rain or snow it sleeps on the sofa, and the figure sits down next to it.
 
 ### ✨ Collect things
 - **Fireflies** appear in the dark when it is dry. Catch them and they light up in the jar above the trophy shelf (up to 10 a day).
@@ -59,6 +64,7 @@ The dashboard is meant to be looked at, but also played with. Much of it only ap
 | the mailbox | the daily report (the flag goes up in the evening) |
 | the heat pump | the plant room: a cutaway of the refrigerant cycle |
 | fridge, dryer, dishwasher | what they are doing right now |
+| sofa, bed, bathtub, ladder | the figure goes there and sits, sleeps, bathes or climbs |
 | the lamps at the wardrobe and above the door | **switches them** (in live mode) |
 
 ![The plant room: cutaway of the heat pump](docs/screenshots/plantroom-en.png)

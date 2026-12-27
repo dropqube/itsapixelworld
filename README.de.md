@@ -33,10 +33,15 @@ Das Dashboard ist zum Anschauen da, aber auch zum Spielen. Vieles erscheint erst
 ![Ein Sommertag mit voller Sonne](docs/screenshots/summer-de.png)
 
 ### 🚶 Die Figur und die Katze
+![Die Figur setzt sich aufs Sofa, klettert die Leiter hoch, schläft und badet](docs/screenshots/figure-de.gif)
+
 - Laufen mit **← →** (oder A / D) oder per Klick, springen mit **↑**, W oder Leertaste.
+- **Leiter:** davor **↑** drücken, und sie klettert ins Obergeschoss, mit **↓** (oder S) wieder herunter.
+- **Ausruhen** mit **↓**: vor dem Sofa setzt sie sich hin, vor dem Bett schläft sie ein (ZzZzZ), vor der Badewanne nimmt sie ein Schaumbad mit Seifenblasen. Jede andere Pfeiltaste holt sie wieder heraus.
+- Mit Maus oder Finger genügt ein Klick auf Sofa, Bett oder Wanne, den Weg findet sie allein.
 - Die Figur zieht sich passend zur Temperatur an, trägt an sonnigen Sommertagen Sonnenbrille, spannt bei Regen den Schirm auf, und ihr Schal weht im Wind. Mit verknüpfter Anwesenheit ist sie nur da, wenn du daheim bist.
-- Sie **meldet sich**, wenn etwas wichtig ist: Die Tonne muss heute Abend raus, der Geschirrspüler ist fertig, genug Überschuss für eine Waschladung, die Batterie ist voll, das Auto fast leer, Regen oder Frost sind im Anmarsch und mehr. Ist niemand daheim, übernimmt die Katze.
-- **Streichle die Katze.** Sie sitzt auf dem Zaun, bei Regen oder Schnee schläft sie auf dem Sofa.
+- Sie **meldet sich**, wenn etwas wichtig ist: Die Tonne muss heute Abend raus, der Geschirrspüler ist fertig, genug Überschuss für eine Waschladung, die Batterie ist voll, das Auto fast leer, Regen oder Frost sind im Anmarsch und mehr. Ist niemand daheim oder schläft die Figur, übernimmt die Katze.
+- **Streichle die Katze.** Sie sitzt auf dem Zaun, bei Regen oder Schnee schläft sie auf dem Sofa, und die Figur setzt sich daneben.
 
 ### ✨ Sammeln
 - **Glühwürmchen** tauchen im Dunkeln auf, wenn es trocken ist. Fang sie ein, dann leuchten sie im Glas über dem Pokalregal (bis zu 10 am Tag).
@@ -59,6 +64,7 @@ Das Dashboard ist zum Anschauen da, aber auch zum Spielen. Vieles erscheint erst
 | den Briefkasten | den Tagesrückblick (abends geht das Fähnchen hoch) |
 | die Wärmepumpe | den Maschinenraum: ein Schnittbild des Kältekreises |
 | Kühlschrank, Trockner, Geschirrspüler | was sie gerade tun |
+| Sofa, Bett, Badewanne, Leiter | die Figur geht hin und setzt sich, schläft, badet oder klettert |
 | die Lampen an der Garderobe und über der Tür | **sie werden geschaltet** (im Live-Modus) |
 
 ![Der Maschinenraum: Schnittbild der Wärmepumpe](docs/screenshots/plantroom-de.png)
