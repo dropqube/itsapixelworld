@@ -35,7 +35,7 @@
     "logout": "Logga ut",
     "play": "▶ spela upp",
     "pause": "❚❚ paus",
-    "hint": "← → / klick: gå · ↑: hoppa · samla det som glittrar · skylt: historik, ⚙ styrning · tv, troféer, brevlåda och enheter går att klicka på",
+    "hint": "← → / klick: gå · ↑: hoppa · ↑ ↓: stege, soffa, säng, badkar · samla det som glittrar · skylt: historik, ⚙ styrning · tv, troféer, brevlåda och enheter går att klicka på",
     "forecast": "Solprognos",
     "forecastAfter": "Sol därefter",
     "weatherOnly": "Väderprognos",

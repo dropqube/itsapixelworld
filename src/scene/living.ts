@@ -23,11 +23,17 @@ export const HOTSPOTS = {
   wardrobe: [HX + 360, 312, 34, 42],
   socket: [HX + 396, 310, 22, 26],
   shelf: [HX + 226, 318, 34, 32],
+  sofa: [HX + 74, 342, 114, 36],
+  bed: [HX + 28, 246, 90, 40],
+  bath: [HX + 306, 246, 74, 38],
+  ladder: [HX + 207, 262, 17, 128],
   mailbox: [1064, GY - 62, 34, 62],
 };
 export const hotspot = (x: number, y: number) => {
   // die Katze wechselt je nach Wetter ihren Platz
-  const spots = { ...HOTSPOTS, cat: WX.rain || WX.snow ? [HX + 106, 340, 34, 20] : [1134, GY - 52, 28, 24] };
+  const cat = WX.rain || WX.snow ? [HX + 106, 340, 34, 20] : [1134, GY - 52, 28, 24];
+  // zuerst die Katze: bei Regen liegt sie auf dem Sofa
+  const spots = { cat, ...HOTSPOTS };
   // was es im Haus nicht gibt, ist auch nicht anklickbar
   const needs = { heatpump: 'wp', fridge: 'fridge', dryer: 'dryer', dish: 'dish', wardrobe: 'wardrobe', socket: 'socket' };
   const all = Object.fromEntries(Object.entries({ ...spots, ...roofSpots() }).filter(([k]) => !needs[k] || has(needs[k])));

@@ -105,7 +105,7 @@ function livingRoom(s){
     r(HX+204,360,1,1,'#ffd24a');r(HX+211,360,1,1,'#ffd24a');
   }else{solid(HX+204,355,6,7,'#6ab0e8');for(const [dx,c] of [[-2,'#ff6a8a'],[2,'#ffd23f'],[5,'#ffffff']]){line(HX+207,355,HX+205+dx,347,'#3fa066');disc(HX+205+dx,346,2,c)}}
   // Thermostat
-  solid(HX+210,318,13,17,'#f4f1ea');r(HX+213,321,7,5,'#ff8a5b');r(HX+215,329,3,3,'#8b97b8');
+  solid(HX+192,318,13,17,'#f4f1ea');r(HX+195,321,7,5,'#ff8a5b');r(HX+197,329,3,3,'#8b97b8');
   // TV-Möbel mit Schubladen, Konsole und Lautsprechern
   solid(HX+246,366,78,13,'#9a6a48',6);r(HX+272,367,1,11,'#6a4030');r(HX+298,367,1,11,'#6a4030');for(const x of [HX+256,HX+282,HX+308])r(x,371,8,2,'#e8c48a');r(HX+250,379,4,2,'#5a3a30');r(HX+316,379,4,2,'#5a3a30');
   solid(HX+246,352,8,13,'#2c3048');disc(HX+250,360,2,'#8b97b8');r(HX+249,354,2,2,'#8b97b8');
@@ -184,6 +184,13 @@ function cellar(){
   for(let i=0;i<7;i++)line(HX+22,408,HX+22+Math.cos(i*.26)*22,408+Math.sin(i*.26)*22,'#ffffff30');
 }
 
+/** Leiter vom Wohnzimmer ins Obergeschoss, mit Luke in der Decke */
+function ladder(){
+  r(HX+205,292,20,8,'#2a1c2c');r(HX+205,292,20,1,'#c9a46a');r(HX+204,292,1,8,'#a8886e');r(HX+225,292,1,8,'#a8886e');
+  for(let y=270;y<388;y+=8){r(HX+210,y,10,2,'#d9a466');r(HX+210,y+2,10,1,'#6a4030')}
+  for(const x of [HX+207,HX+220]){r(x-1,262,5,130,'#4a2c28');r(x,263,3,128,'#b97c4e');r(x+2,263,1,128,'#e8b87a');r(x-1,391,5,1,'#3a2420')}
+}
+
 export function house(s,snow){
   // Fundament und Keller
   wallpaper(HX-12,GY,HW+24,WH-GY,'#6d6778','brick');
@@ -215,6 +222,7 @@ export function house(s,snow){
   livingRoom(s);
   // Treppe
   for(let i=0;i<9;i++)r(HX+292+i*3,380-i*9,3,i?3:1,'#00000022');
+  ladder();
   attic();
   cellar();
 }

@@ -35,7 +35,7 @@
     "logout": "Esci",
     "play": "▶ avvia",
     "pause": "❚❚ pausa",
-    "hint": "← → / clic: cammina · ↑: salta · raccogli ciò che luccica · cartello: storico, ⚙ comandi · TV, trofei, cassetta della posta e apparecchi sono cliccabili",
+    "hint": "← → / clic: cammina · ↑: salta · ↑ ↓: scala, divano, letto, vasca · raccogli ciò che luccica · cartello: storico, ⚙ comandi · TV, trofei, cassetta della posta e apparecchi sono cliccabili",
     "forecast": "Previsione FV",
     "forecastAfter": "FV dopo",
     "weatherOnly": "Previsioni meteo",

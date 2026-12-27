@@ -7,7 +7,9 @@ import { W, Ht, OY, cam, camT, T, mouse, light, dusk, still, setView } from './v
 import { WX } from './weather';
 import { L, bake } from './landscape';
 import { paintSky, sky } from './sky';
-import { ch, figure, cat, meadow } from './actors';
+import { figure, cat, meadow } from './actors';
+import { advance, ch, goTo } from './moves';
+import { cozyAir } from './cozy';
 import { lightmap } from './light';
 import { dynamic, emissive, precipitation, reflections } from './effects';
 import { deco, ext } from '../data/extras';
@@ -24,7 +26,7 @@ export const hooks = { tick() {}, moved() {}, camera() {}, ended() {} };
 
 let prev = 0, acc = 0, lastCam = 1e9, bakeKey = '', skyKey = '';
 export const redrawSigns = () => { lastCam = 1e9; };
-export const walkTo = (x: number) => { ch.t = Math.max(10, Math.min(WW - 10, x)); };
+export const walkTo = (x: number) => goTo(x);
 
 function frame(ts: number) {
   requestAnimationFrame(frame);
@@ -38,10 +40,7 @@ function frame(ts: number) {
     if (H >= D.to) { setH(D.to); setPlaying(false); hooks.ended(); hooks.tick(); }
     else if (acc > 0.12) { acc = 0; hooks.tick(); }
   }
-  const d = ch.t - ch.x;
-  if (Math.abs(d) > 1) {
-    ch.dir = Math.sign(d);
-    ch.x += Math.sign(d) * Math.min(Math.abs(d), dt * 140);
+  if (advance(dt)) {
     hooks.moved();
     if (W < WW) setView({ camT: Math.max(0, Math.min(WW - W, ch.x - W / 2)) });
   }
@@ -124,6 +123,7 @@ function frame(ts: number) {
   gv.globalCompositeOperation = 'destination-out';
   gv.drawImage(ac, 0, 0);
   gv.globalCompositeOperation = 'source-over';
+  cozyAir();
   precipitation(dt);
   if (cam !== lastCam) { lastCam = cam; hooks.camera(); }
 }

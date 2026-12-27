@@ -11,10 +11,10 @@ import { L, locale } from '../i18n';
 import { carName, has } from '../config/features';
 import { GY, HX } from '../scene/constants';
 import { K, OY, cam } from '../scene/view';
-import { ch } from '../scene/actors';
+import { headPos, resting } from '../scene/moves';
 import { WX } from '../scene/weather';
 
-const SHOW_MS = 7000, PAUSE_MS = 9000, FIG_HEIGHT = 46;
+const SHOW_MS = 7000, PAUSE_MS = 9000;
 const REPORT_TEXT = L.bubble.report;
 const el = () => $('#bubble');
 let queue: string[] = [];
@@ -102,9 +102,9 @@ export function playAllHints() {
 function place() {
   const b = el();
   if (!b.classList.contains('on')) return;
-  const away = !ext().home;
-  // ohne Figur spricht die Katze: auf dem Zaun, bei Regen auf dem Sofa
-  const [x, y] = !away ? [ch.x, GY - FIG_HEIGHT] : WX.rain || WX.snow ? [HX + 134, 342] : [1148, GY - 50];
+  const away = !ext().home || resting() === 'bed';
+  // ohne Figur (oder wenn sie schläft) spricht die Katze: auf dem Zaun, bei Regen auf dem Sofa
+  const [x, y] = !away ? headPos() : WX.rain || WX.snow ? [HX + 134, 342] : [1148, GY - 50];
   const width = $('#view').clientWidth, half = b.offsetWidth / 2;
   const px = (x - cam) * K, left = Math.max(half + 4, Math.min(width - half - 4, px));
   let top = Math.max(b.offsetHeight + 4, (y + OY) * K - 8);

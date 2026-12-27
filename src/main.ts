@@ -13,10 +13,10 @@ import { translatePage } from './ui/page';
 import { real, demo } from './data/snapshot';
 import { connectLive, disconnectLive, hasSession, hasStoredLogin, liveDataset, logout, onHomeAssistant } from './data/live';
 import { onControlChange, setUnlocked, toggleLamp } from './data/control';
-import { WW } from './scene/constants';
+import { HW, HX, WW } from './scene/constants';
 import { weather } from './scene/weather';
 import { W, K, OY, cam, camT, still, setView } from './scene/view';
-import { ch, jump } from './scene/actors';
+import { goTo, pressDown, pressUp, relax, step, useLadder } from './scene/moves';
 import { aimAt, onFind } from './scene/game';
 import { bindCaretaker, checkHouse } from './ui/caretaker';
 import { loadSprites } from './scene/sprites';
@@ -222,7 +222,9 @@ function pet() {
 /** anklickbare Dinge in der Szene */
 function use(spot: string) {
   const x = ext();
-  if (spot === 'tv') openStats();
+  if (spot === 'sofa' || spot === 'bed' || spot === 'bath') { if (x.home) relax(spot); }
+  else if (spot === 'ladder') useLadder();
+  else if (spot === 'tv') openStats();
   else if (spot === 'shelf') openTrophies();
   else if (spot === 'mailbox') { openReport(); update(); }
   else if (spot === 'cat') pet();
@@ -261,7 +263,8 @@ view.addEventListener('pointerup', (e) => {
     const item = aimAt(x, y);
     if (item !== null) walkTo(item);
     else if (spot) use(spot);
-    else walkTo(x);
+    // im Haus oben: über die Leiter ins Obergeschoss
+    else goTo(x, x > HX + 14 && x < HX + HW - 14 && y > 206 && y < 296);
   }
   drag = null;
 });
@@ -285,8 +288,9 @@ $('#signs').addEventListener('click', (e) => {
 addEventListener('keydown', (e) => {
   if ((e.target as Element).matches('input, select') || (e.target as Element).closest('dialog')) return;
   const dir = ({ ArrowLeft: -1, a: -1, ArrowRight: 1, d: 1 } as Record<string, number>)[e.key];
-  if (dir) { e.preventDefault(); walkTo(ch.x + dir * 46); }
-  if (['ArrowUp', 'w', ' '].includes(e.key) && !(e.target as Element).matches('button')) { e.preventDefault(); jump(); }
+  if (dir) { e.preventDefault(); step(dir); }
+  if (['ArrowUp', 'w', ' '].includes(e.key) && !(e.target as Element).matches('button')) { e.preventDefault(); pressUp(); }
+  if (['ArrowDown', 's'].includes(e.key)) { e.preventDefault(); pressDown(); }
   if (e.key === 'Escape') { setSel(null); update(); }
 });
 // Nicht nur beim Fenster: auch wenn die Kopfzeile umbricht, ändert sich die Höhe der Szene.

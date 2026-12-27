@@ -35,7 +35,7 @@
     "logout": "Wyloguj",
     "play": "▶ odtwórz",
     "pause": "❚❚ pauza",
-    "hint": "← → / klik: chodzenie · ↑: skok · zbieraj to, co błyszczy · tabliczka: historia, ⚙ sterowanie · TV, puchary, skrzynka i urządzenia są klikalne",
+    "hint": "← → / klik: chodzenie · ↑: skok · ↑ ↓: drabina, sofa, łóżko, wanna · zbieraj to, co błyszczy · tabliczka: historia, ⚙ sterowanie · TV, puchary, skrzynka i urządzenia są klikalne",
     "forecast": "Prognoza PV",
     "forecastAfter": "PV potem",
     "weatherOnly": "Prognoza pogody",

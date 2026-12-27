@@ -8,7 +8,7 @@ import { dueBins, ext } from '../data/extras';
 import { BINX, GY, HX, MID } from '../scene/constants';
 import { K, OY, W, cam } from '../scene/view';
 import { WX } from '../scene/weather';
-import { ch } from '../scene/actors';
+import { ch, lift } from '../scene/moves';
 import { theme } from './theme';
 import { fmtSpeed, fmtTemp, tempValue, units } from '../units';
 import { E } from '../entities';
@@ -16,7 +16,7 @@ import { E } from '../entities';
 /** Schlüssel: [x, y, Figur-Position] in Szenen-Pixeln */
 export const SIGN: Record<keyof typeof theme.series, [number, number, number]> = {
   temp: [104, 184, 104], bins: [222, 330, 222], wp: [334, 316, 330], pv: [MID, 72, 590], vent: [MID, 148, 590],
-  room: [HX + 216, 312, 588], home: [HX + 318, 304, 700], batt: [HX + 63, 424, 440], dhw: [HX + 372, 416, 740],
+  room: [HX + 146, 312, 518], home: [HX + 318, 304, 700], batt: [HX + 63, 424, 440], dhw: [HX + 372, 416, 740],
   car: [934, 268, 934], grid: [1112, 126, 1100],
 };
 const keys = Object.keys(SIGN) as (keyof typeof SIGN)[];
@@ -109,4 +109,9 @@ export function highlightNear() {
     if (d < dist) { dist = d; best = k; }
   }
   document.querySelectorAll<HTMLElement>('.sign').forEach((e) => e.classList.toggle('near', e.dataset.k === best));
+  // auf der Leiter und im Obergeschoss: Schilder vor der Figur werden durchsichtig
+  for (const k of keys) {
+    const e = $('#s-' + k), [x, y] = SIGN[k], feet = GY - lift;
+    e.classList.toggle('behind', lift > 0 && Math.abs(ch.x - x) < e.offsetWidth / 2 / K + 12 && y > feet - 48 && y - e.offsetHeight / K < feet);
+  }
 }

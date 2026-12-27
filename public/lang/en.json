@@ -35,7 +35,7 @@
     "logout": "Sign out",
     "play": "▶ play",
     "pause": "❚❚ pause",
-    "hint": "← → / click: walk · ↑: jump · collect sparkling things · sign: history, ⚙ controls · TV, trophies, mailbox and devices are clickable",
+    "hint": "← → / click: walk · ↑: jump · ↑ ↓: ladder, sofa, bed, bath · collect sparkling things · sign: history, ⚙ controls · TV, trophies, mailbox and devices are clickable",
     "forecast": "PV forecast",
     "forecastAfter": "PV afterwards",
     "weatherOnly": "Weather forecast",

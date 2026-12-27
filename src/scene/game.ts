@@ -8,7 +8,7 @@ import { g, r, disc } from './draw';
 import { gv } from './surfaces';
 import { OY, cam, T, light } from './view';
 import { WX } from './weather';
-import { ch, hopHeight, jump } from './actors';
+import { ch, hopHeight, jump, onGround } from './moves';
 
 interface Item { x: number; y: number; seed: number; test: boolean; treasure: Treasure | null }
 let items: Item[] = [];
@@ -79,7 +79,7 @@ function caught(i: Item) {
 export function loot() {
   if (mode === 'past') return;
   if (T > nextAt) { nextAt = T + 25 + Math.random() * 35; spawn(); }
-  const inside = ext().home;
+  const inside = ext().home && onGround();
   for (const i of [...items]) {
     const [x, y] = position(i), sx = x - cam, sy = y + OY;
     const [a, b] = i.treasure ? i.treasure.colors : ['#d8ff70', '#ffffff'];

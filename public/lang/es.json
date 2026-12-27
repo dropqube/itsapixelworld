@@ -35,7 +35,7 @@
     "logout": "Cerrar sesión",
     "play": "▶ reproducir",
     "pause": "❚❚ pausa",
-    "hint": "← → / clic: caminar · ↑: saltar · recoge lo que brilla · cartel: historial, ⚙ controles · tele, trofeos, buzón y aparatos se pueden pulsar",
+    "hint": "← → / clic: caminar · ↑: saltar · ↑ ↓: escalera, sofá, cama, bañera · recoge lo que brilla · cartel: historial, ⚙ controles · tele, trofeos, buzón y aparatos se pueden pulsar",
     "forecast": "Previsión FV",
     "forecastAfter": "FV después",
     "weatherOnly": "Previsión del tiempo",

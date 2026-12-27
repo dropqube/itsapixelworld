@@ -25,6 +25,9 @@ select{border:1px solid var(--edge);padding:3px 6px;background:var(--panel)}
 .sign small{display:block;color:var(--dim);font-size:.82em}
 .sign b{font-size:1.25em;font-weight:400}
 .sign.sel,.sign:hover,.sign.near{border-color:var(--c,var(--cy));box-shadow:0 0 14px var(--c,var(--cy));z-index:2}
+.sign{transition:opacity .25s}
+.sign.behind{opacity:.16}
+.sign.behind:hover{opacity:1}
 .sign.board{text-align:left}
 .sign.board div{display:grid;grid-template-columns:8px auto auto;gap:6px;align-items:center}
 .sign.board i{width:8px;height:8px}

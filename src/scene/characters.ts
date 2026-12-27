@@ -2,7 +2,7 @@
    Zum Weiterentwickeln einfach Buchstaben ändern – oder die Vorlage als PNG übermalen. */
 import { r } from './draw';
 
-const PAL: Record<string, string> = {
+export const PAL: Record<string, string> = {
   o: '#241830', w: '#f4fbff', t: '#2fc4c8', T: '#1f8a94', l: '#8af4ec', h: '#7a4434', H: '#4e2a28',
   s: '#f6caa6', S: '#d99478', e: '#1c1830', b: '#ee8a80', R: '#ac2a54', r: '#ea4a6c', j: '#f59c3c', J: '#c66a2a',
   k: '#ffc470', y: '#6a9a54', Y: '#436c3a', z: '#ffe27a', N: '#5a3a30', p: '#454a86', P: '#2e3060', f: '#53302c', F: '#8a5844', Q: '#96624a',
@@ -10,7 +10,7 @@ const PAL: Record<string, string> = {
 const CAT_PAL: Record<string, string> = { o: '#1a1222', k: '#3e2e42', K: '#5e4866', w: '#ecdccc', n: '#ee90a0', e: '#c8f070' };
 
 /** zeichnet eine Pixelkarte; flip spiegelt innerhalb der Rahmenbreite */
-function map(rows: string[], x: number, y: number, pal: Record<string, string>, ox = 0, flip = 0) {
+export function map(rows: string[], x: number, y: number, pal: Record<string, string>, ox = 0, flip = 0) {
   rows.forEach((row, j) => {
     for (let i = 0; i < row.length; ) {
       const c = row[i];
@@ -104,7 +104,7 @@ const CAP = [
   '...ohDDDDDDDDDDDDDDDo',
   ...HEAD.slice(8),
 ];
-const BARE = [
+export const BARE = [
   '', '', '',
   '.......ooooooo',
   '.....ooQQQQQhhoo',
@@ -113,14 +113,14 @@ const BARE = [
   '...ohhhhhhhhhhhhhho',
   ...HEAD.slice(8),
 ];
-const closed = (head: string[]) => head.map((row, j) => (j === 9 ? row.replace('e', 's') : j === 10 ? row.replace('sse', 'ooo') : row));
+export const closed = (head: string[]) => head.map((row, j) => (j === 9 ? row.replace('e', 's') : j === 10 ? row.replace('sse', 'ooo') : row));
 const shaded = (head: string[]) => head.map((row, j) => (j === 9 ? '...ohhhhhoooGMGGGo' : j === 10 ? '...oHhhhSssssGGGso' : row));
 const NECK_HOOD = ['....ojjjjossso', '...oJjjjjjjjjjo', '..oooJjjjjjjjjoo'];
 const NECK_TEE = ['........osssso', '......ooJssssjo', '..ooojjjJjssjjjoo'];
 const SHORT_ARM = ['.oooo', 'ojjjjo', 'ojjkjo', 'oJJJJo', '.osso', '.osso', '.osso', '.osso', '.osso', '.osso', '.oSso', '..oo'];
 const bareShins = (rows: string[]) => rows.map((row, j) => (j >= 6 && j < 13 ? row.replace(/p/g, 's').replace(/P/g, 'S') : row));
 
-const LOOKS: Record<Outfit, { head: string[]; torso: string[]; arm: string[]; legs: (rows: string[]) => string[]; pal: Record<string, string> }> = {
+export const LOOKS: Record<Outfit, { head: string[]; torso: string[]; arm: string[]; legs: (rows: string[]) => string[]; pal: Record<string, string> }> = {
   winter: { head: HEAD, torso: TORSO, arm: ARM, legs: (rows) => rows, pal: PAL },
   mild: {
     head: BARE, torso: [...NECK_HOOD, ...TORSO.slice(3)], arm: ARM, legs: (rows) => rows,

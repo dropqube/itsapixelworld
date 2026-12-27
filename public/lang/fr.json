@@ -35,7 +35,7 @@
     "logout": "Déconnexion",
     "play": "▶ lecture",
     "pause": "❚❚ pause",
-    "hint": "← → / clic : marcher · ↑ : sauter · ramasse ce qui brille · panneau : historique, ⚙ commandes · télé, trophées, boîte aux lettres et appareils sont cliquables",
+    "hint": "← → / clic : marcher · ↑ : sauter · ↑ ↓ : échelle, canapé, lit, bain · ramasse ce qui brille · panneau : historique, ⚙ commandes · télé, trophées, boîte aux lettres et appareils sont cliquables",
     "forecast": "Prévision PV",
     "forecastAfter": "PV ensuite",
     "weatherOnly": "Prévisions météo",

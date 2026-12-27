@@ -35,7 +35,7 @@
     "logout": "Kirjaudu ulos",
     "play": "▶ toista",
     "pause": "❚❚ tauko",
-    "hint": "← → / klikkaus: kävele · ↑: hyppää · kerää kimaltavat · kyltti: historia, ⚙ ohjaus · TV, pokaalit, postilaatikko ja laitteet ovat klikattavia",
+    "hint": "← → / klikkaus: kävele · ↑: hyppää · ↑ ↓: tikkaat, sohva, sänky, kylpyamme · kerää kimaltavat · kyltti: historia, ⚙ ohjaus · TV, pokaalit, postilaatikko ja laitteet ovat klikattavia",
     "forecast": "Aurinkoennuste",
     "forecastAfter": "Aurinko sen jälkeen",
     "weatherOnly": "Sääennuste",

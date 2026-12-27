@@ -1,5 +1,7 @@
 /* Bewegliche Bewohner: Spielfigur, Katze – und das Gras, das auf sie reagiert */
 import { WW, GY, HX, HW } from './constants';
+import { ch, climbing, hopHeight, lift, resting, restTime } from './moves';
+import { drawBathing, drawClimbing, drawSitting, drawSleeping } from './cozy';
 import { g, rnd, r } from './draw';
 import { T, light } from './view';
 import { WX } from './weather';
@@ -7,14 +9,6 @@ import { sprite } from './sprites';
 import { ext } from '../data/extras';
 import { partying } from '../data/party';
 import { CAT_H, CAT_W, FIG_FRAMES, FIG_H, FIG_W, drawCatFrame, drawFigureFrame, drawSleepingCat, type Outfit } from './characters';
-
-export const ch = { x: 128, t: 128, dir: 1 };
-
-const HOP_S = 0.6, HOP_PX = 40;
-let hopStart = -9;
-export const jump = () => { if (T - hopStart > HOP_S) hopStart = T; };
-/** wie hoch die Figur gerade über dem Boden ist */
-export const hopHeight = () => { const u = (T - hopStart) / HOP_S; return u >= 0 && u < 1 ? Math.round(Math.sin(u * Math.PI) * HOP_PX) : 0; };
 
 /** unter einem Dach braucht man keinen Schirm */
 const underRoof = (x: number) => (x > HX - 14 && x < HX + HW + 14) || (x > 826 && x < 1050);
@@ -40,9 +34,14 @@ export function outfit(): Outfit {
 export function figure() {
   if (!ext().home) return;
   // bei einer Siegerehrung hüpft die Figur
-  const lift = partying() ? Math.round(Math.abs(Math.sin(T * 7)) * 12) : hopHeight();
+  const at = resting(), look = outfit();
+  if (at === 'sofa') return drawSitting(ch.x, look);
+  if (at === 'bed') return drawSleeping(restTime());
+  if (at === 'bath') return drawBathing(restTime(), look);
+  if (climbing()) return drawClimbing(ch.x, GY - lift, look);
+  const hop = partying() ? Math.round(Math.abs(Math.sin(T * 7)) * 12) : hopHeight();
   g.save();
-  g.translate(0, -lift);
+  g.translate(0, -hop - Math.round(lift));
   drawFigure();
   g.restore();
 }
