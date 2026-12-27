@@ -148,6 +148,19 @@ Das Dashboard spricht nur mit deinem Home Assistant und sendet nichts woanders h
 
 PNG-Dateien in `src/sprites/` ersetzen die gezeichneten Objekte, siehe `src/sprites/README.txt`. Die Kommentare im Code sind deutsch.
 
+### 🚗 Dein eigenes Auto unter dem Carport
+
+Das grüne Auto ist nur ein Platzhalter. So parkt dort deins:
+
+1. Den Quellcode holen (Repository klonen oder „Source code“ aus dem Release). Das fertige ZIP reicht hier nicht, weil die Bilder beim Bauen fest eingebaut werden.
+2. `vorlagen/auto.png` als Vorlage nehmen: **210 × 70 Pixel, transparenter Hintergrund, Front nach links, Räder am unteren Rand.** Übermalen oder ein eigenes Pixel-Bild in dieser Größe zeichnen, ohne Kantenglättung.
+3. Das Bild als `src/sprites/auto.png` speichern. Der Name muss genau so lauten.
+4. Bauen und kopieren wie unter [Selbst bauen](#selbst-bauen), dann mit Strg+F5 neu laden.
+
+Die Ladeanzeige zeichnet das Dashboard an einer festen Stelle über die Türen. Das Auto erscheint, sobald eines verknüpft ist, und ohne Home Assistant an den Beispieltagen. Bei einem Update muss das Bild vor dem Bauen wieder in `src/sprites/` liegen, heb es also gut auf.
+
+Mit den anderen Bildern aus `vorlagen/` geht es genauso, zum Beispiel mit Sofa, Bett oder Katze. Wenn du deinen Fork veröffentlichst, nimm nur Bilder, die du weitergeben darfst.
+
 ## Lizenz
 
 [MIT](LICENSE). Du darfst den Code nutzen, ändern und weitergeben, solange der Lizenzhinweis erhalten bleibt. Es gibt keinerlei Gewährleistung.

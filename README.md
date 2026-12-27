@@ -148,6 +148,19 @@ The dashboard talks only to your Home Assistant. It sends nothing anywhere else.
 
 PNG files in `src/sprites/` replace the drawn objects, see `src/sprites/README.txt`. Code comments are in German.
 
+### 🚗 Your own car under the carport
+
+The green car is only a placeholder. To park yours there:
+
+1. Get the source code (clone the repository or take “Source code” from the release). The ready-to-use ZIP is not enough here, because the images are built in.
+2. Use `vorlagen/auto.png` as a template: **210 × 70 pixels, transparent background, front facing left, wheels at the bottom edge.** Paint over it or draw your own pixel art in that size, without anti-aliasing.
+3. Save the image as `src/sprites/auto.png`. The name has to be exactly that.
+4. Build and copy as described in [Build it yourself](#build-it-yourself), then reload with Ctrl+F5.
+
+The dashboard draws the charging lights at a fixed place across the doors. The car appears once one is linked, and on the sample days without Home Assistant. For an update the image has to be in `src/sprites/` again before you build, so keep a copy.
+
+The other images in `vorlagen/` work the same way, for example the sofa, the bed or the cat. If you publish your fork, only use images you are allowed to share.
+
 ## License
 
 [MIT](LICENSE). You may use, change and pass on the code as long as the license notice stays in. It comes without any warranty.
