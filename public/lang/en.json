@@ -35,7 +35,7 @@
     "logout": "Sign out",
     "play": "▶ play",
     "pause": "❚❚ pause",
-    "hint": "← → / click: walk · ↑: jump · ↑ ↓: ladder, sofa, bed, bath · collect sparkling things · sign: history, ⚙ controls · TV, trophies, mailbox and devices are clickable",
+    "hint": "← → / click: walk · ↑: jump · ↑ ↓: ladder, sofa, bed, bath, swing · click a person or 1–6: switch · collect sparkling things · sign: history, ⚙ controls · TV, trophies, mailbox and devices are clickable",
     "forecast": "PV forecast",
     "forecastAfter": "PV afterwards",
     "weatherOnly": "Weather forecast",
@@ -118,7 +118,8 @@
     "dishIdle": "The dishwasher is ready.",
     "dishRunning": "Running",
     "dishPercent": ", {percent} %",
-    "dishUntil": " – done at {end}"
+    "dishUntil": " – done at {end}",
+    "woof": "Woof!"
   },
   "sun": {
     "nightBattery": "The sun is asleep. The battery carries the house.",
@@ -281,7 +282,8 @@
       "Brr, it is freezing outside.",
       "Meow. Nobody is home."
     ],
-    "warningUntil": "⚠ {title} (until {until}) – tap me!"
+    "warningUntil": "⚠ {title} (until {until}) – tap me!",
+    "nobodyDog": "Woof. Nobody is home."
   },
   "best": {
     "today": "today",
@@ -715,7 +717,6 @@
     "dish": "Dishwasher",
     "dryer": "Dryer",
     "lamps": "Lamps",
-    "me": "Me",
     "byDate": "by date",
     "xmas": "Christmas",
     "newyear": "New Year’s Eve",
@@ -748,7 +749,11 @@
     "on": "on",
     "off": "off",
     "atHome": "at home",
-    "away": "out"
+    "away": "out",
+    "family": "Family",
+    "allHome": "everyone home",
+    "kidsOnly": "children only",
+    "nobodyHome": "nobody home"
   },
   "bins": {
     "organic": "Organic waste",
@@ -795,15 +800,17 @@
       "curve": "Heat pump: heating curve",
       "vent": "Ventilation system",
       "car": "Car",
-      "home": "Appliances, lamps, presence",
-      "bins": "Waste collection"
+      "home": "Appliances and lamps",
+      "bins": "Waste collection",
+      "family": "Family and pets"
     },
     "hints": {
       "energy": "Grid either as two sensors (import and export) or as one signed sensor.",
       "battery": "Power either as two sensors (charge and discharge) or as one signed sensor.",
       "forecast": "Daily values in kWh, e.g. from Solcast or Forecast.Solar.",
       "meters": "Ever-increasing meters in kWh, as in the energy dashboard.",
-      "curve": "Two points: cold/mild outdoor temperature and the matching flow temperature, as number entities."
+      "curve": "Two points: cold/mild outdoor temperature and the matching flow temperature, as number entities.",
+      "family": "You see whoever is at home according to Home Assistant. Without a linked person the first figure always stays."
     },
     "fields": {
       "pv": "Solar power",
@@ -924,10 +931,47 @@
       "fridge": "Fridge power",
       "lampWardrobe": "Wardrobe lamp",
       "lampSocket": "Lamp or socket by the door",
-      "me": "Person (figure in the house)",
-      "cal": "Waste calendar"
+      "me": "Person 1 (first figure)",
+      "cal": "Waste calendar",
+      "carPlug": "Charging cable plugged in (if there is no location)",
+      "p2": "Person 2",
+      "p3": "Person 3",
+      "p4": "Person 4",
+      "p5": "Person 5",
+      "p6": "Person 6"
     },
     "binAuto": "Automatic ({kind})",
-    "binHint": "Bin colour per calendar entry. Names that are not recognised count as residual waste – choose the right type here."
+    "binHint": "Bin colour per calendar entry. Names that are not recognised count as residual waste – choose the right type here.",
+    "family": {
+      "figure": "Figure",
+      "hair": "Hair",
+      "kinds": {
+        "classic": "Backpack figure",
+        "man": "Man",
+        "woman": "Woman",
+        "boy": "Boy",
+        "girl": "Girl"
+      },
+      "hairs": {
+        "brown": "brown",
+        "black": "black",
+        "blond": "blond",
+        "red": "red",
+        "grey": "grey"
+      },
+      "pet": "Pet",
+      "pets": {
+        "cat": "Cat",
+        "dog": "Dog",
+        "both": "Cat and dog"
+      },
+      "playground": "Swing in the garden",
+      "playgrounds": {
+        "auto": "automatic (with children)",
+        "on": "yes",
+        "off": "no"
+      },
+      "showNames": "Show names above the figures"
+    }
   }
 }

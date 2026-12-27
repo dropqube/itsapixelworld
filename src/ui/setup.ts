@@ -1,10 +1,11 @@
 /* Einrichtung: Entitäten verknüpfen, Sprache, Name des Autos, Tarife und Tonnenarten */
 import { BIN_KINDS, detectBinKind, type BinKind } from '../bins';
 import { GROUPS } from '../config/fields';
-import { STORAGE_KEY, config, emptyConfig, sanitize, setConfig, type Config } from '../config/store';
+import { HAIRS, KINDS, PETS, PLAYGROUND, STORAGE_KEY, config, emptyConfig, sanitize, setConfig, type Config } from '../config/store';
 import { allStates, calendarNames, isConnected, saveSetup, suggestSetup } from '../data/live';
 import type { State } from '../config/suggest';
 import { $, esc } from '../format';
+import { PEOPLE } from '../data/family';
 import { L, LANG_KEY, LANGUAGES } from '../i18n';
 
 /** Stand im Dialog, erst „Speichern“ macht ihn gültig */
@@ -30,6 +31,17 @@ function fieldHtml(key: string, domains: string) {
   return `<label class="su-field"><span>${esc(S.fields[key] ?? key)}</span>
     <input type="text" data-key="${key}" list="${listId(domains)}" value="${esc(id)}" placeholder="${domains.split(' ')[0]}.…" spellcheck="false" autocomplete="off">
     <small>${esc(hintFor(id))}</small></label>`;
+}
+
+const select = (attr: string, label: string, options: readonly string[], names: Record<string, string>, value: string) =>
+  `<label class="su-field"><span>${esc(label)}</span><select ${attr}>${options.map((v) => `<option value="${v}" ${v === value ? 'selected' : ''}>${esc(names[v])}</option>`).join('')}</select></label>`;
+/** je Person: Entität, Figur und Haarfarbe; dazu immer eine freie Zeile */
+function familyHtml() {
+  const F = S.family, o = draft.options, used = PEOPLE.map((k, i) => i === 0 || !!draft.entities[k]), free = used.indexOf(false);
+  return PEOPLE.map((key, i) => (used[i] || i === free ? `<div class="su-grid su-person">${fieldHtml(key, 'person')}${used[i]
+    ? select(`data-person="${i}" data-part="kind"`, F.figure, KINDS, F.kinds, o.people[i].kind) + select(`data-person="${i}" data-part="hair"`, F.hair, HAIRS, F.hairs, o.people[i].hair) : ''}</div>` : '')).join('') +
+    `<div class="su-grid">${select('data-opt="pet"', F.pet, PETS, F.pets, o.pet)}${select('data-opt="playground"', F.playground, PLAYGROUND, F.playgrounds, o.playground)}</div>
+    <label class="su-check"><input type="checkbox" data-opt="showNames" ${o.showNames ? 'checked' : ''}> ${esc(F.showNames)}</label>`;
 }
 
 function datalists() {
@@ -98,7 +110,7 @@ function build() {
       const keys = g.fields.map((f) => f[0]);
       return `<details data-g="${g.id}" ${open.has(g.id) ? 'open' : ''}><summary>${esc(S.groups[g.id as keyof typeof S.groups])} <small>${count(keys)}</small></summary>
         ${S.hints[g.id] ? `<p class="hint">${esc(S.hints[g.id])}</p>` : ''}
-        <div class="su-grid">${g.fields.map(([k, d]) => fieldHtml(k, d)).join('')}</div>
+        ${g.id === 'family' ? familyHtml() : `<div class="su-grid">${g.fields.map(([k, d]) => fieldHtml(k, d)).join('')}</div>`}
         ${g.id === 'bins' ? binTypes() : ''}
         ${g.id === 'energy' ? check('invertGrid', S.invertGrid) : g.id === 'battery' ? check('invertBattery', S.invertBattery) : ''}</details>`;
     }).join('') + datalists();
@@ -191,6 +203,9 @@ export function bindSetup(onSaved: (languageChanged: boolean) => void) {
       else delete kinds[el.dataset.bin];
       draft = { ...draft, options: { ...draft.options, binKinds: kinds } };
       render();
+    } else if (el.dataset.person !== undefined) {
+      const people = draft.options.people.map((p, i) => (i === Number(el.dataset.person) ? { ...p, [el.dataset.part!]: el.value } : p));
+      draft = { ...draft, options: { ...draft.options, people } };
     } else if (key) {
       const id = el.value.trim().toLowerCase();
       if (id) draft.entities[key] = id;
@@ -198,6 +213,7 @@ export function bindSetup(onSaved: (languageChanged: boolean) => void) {
       el.value = id;
       el.parentElement!.querySelector('small')!.textContent = hintFor(id);
       if (key === 'cal') await loadBins();
+      if ((PEOPLE as readonly string[]).includes(key)) render();
     } else if (opt) {
       const value = el.type === 'checkbox' ? el.checked : el.type === 'number' ? Number(el.value) : el.value;
       draft = { ...draft, options: { ...draft.options, [opt]: value } };

@@ -1,4 +1,5 @@
 // @ts-nocheck – Zeichencode 1:1 aus dem Prototyp, noch ohne Typen
+import { carLights, carParked } from './car';
 import { D, H, at, home, season } from '../state';
 import { WW, GY, HX, HW, MID, roofY } from './constants';
 import { g, rnd, r, poly, disc, line, hex, mix, css } from './draw';
@@ -57,7 +58,7 @@ export function dynamic(s){ // bewegliche Teile, werden mit beleuchtet
   r(HX+87,323,1,1,'#2a2030');
   movingThings();
   // Ladebalken Auto
-  if(has('car')&&p.carSoc!==null&&ext().carHome)for(let i=0;i<5;i++){const on=i<Math.round(p.carSoc/20);r(918+i*11,366,8,3,on?'#ffd1e6':'#7c2450')}
+  if(has('car')&&p.carSoc!==null&&carParked())for(let i=0;i<5;i++){const on=i<Math.round(p.carSoc/20);r(918+i*11,366,8,3,on?'#ffd1e6':'#7c2450')}
   // Batterie
   const full=Math.round(p.soc/10);if(has('batt'))for(let i=0;i<10;i++){const y=470-i*5;r(HX+34,y,58,3,i<full?'#2be3a7':'#3a4266')}
   // Warmwasser-Schichtung
@@ -68,7 +69,7 @@ export function emissive(dt,sun){
   const p=at(H),night=1-light,h=home(p),wet=Math.max(WX.rain,0);
   const n=Math.max(night,wet*.5);
   if(n>.25)for(const x of [HX+128,HX+362]){g.globalAlpha=Math.min(.85,n);r(x-cam+4,228+OY,32,28,'#ffd98a');r(x-cam+19,228+OY,2,28,'#b98a6a');r(x-cam+4,241+OY,32,2,'#b98a6a');g.globalAlpha=1;glow(x+10,234,20,16,'#ffc060',n*.35,6)}
-  if(n>.25){for(const x of [28,1054])glow(x,GY-117,7,9,'#fff0b8',1,7);glow(HX+331,319,18,9,'#fff0b8',n,6);glow(HX+192,240,10,6,'#ffe2a0',n,5);if(has('car')&&ext().carHome){glow(840,358,5,2,'#eef8ff',n,4);glow(1025,349,6,2,'#ff4a5a',n*.9,3)}}
+  if(n>.25){for(const x of [28,1054])glow(x,GY-117,7,9,'#fff0b8',1,7);glow(HX+331,319,18,9,'#fff0b8',n,6);glow(HX+192,240,10,6,'#ffe2a0',n,5);if(has('car')&&carParked()){glow(840,358,5,2,'#eef8ff',n,4);glow(1025,349,6,2,'#ff4a5a',n*.9,3)}}
   glow(MID+37,415,7,7,'#fff0b8',.9,6);
   // Fernseher
   const tv=Math.floor(T*1.3)%3;g.globalAlpha=.9;r(HX+260-cam,334+OY,50,26,['#2c5a9a','#3a7ab0','#4a4a9a'][tv]);r(HX+260-cam,350+OY,50,10,['#3f8a5a','#5a6ab0','#8a5a8a'][tv]);disc(HX+272-cam+Math.sin(T)*6,344+OY,4,'#ffd86a');g.globalAlpha=1;
@@ -81,7 +82,7 @@ export function emissive(dt,sun){
   const full=Math.round(p.soc/10);for(let i=0;i<full;i++)glow(HX+34,470-i*5,58,3,'#2be3a7',.55,1);
   if(p.chg>50&&full<10&&Math.sin(T*6)>0)glow(HX+34,470-full*5,58,3,'#9affe0',1,3);
   if(has('car'))glow(818,344,4,4,p.car>50?'#ff5fa8':'#2be3a7',1,3);
-  if(has('car')&&p.car>50&&p.carSoc!==null&&ext().carHome)glow(918+(Math.floor(T*5)%5)*11,366,8,3,'#ffffff',.9,3);
+  if(has('car')&&p.car>50&&p.carSoc!==null&&carParked())glow(918+(Math.floor(T*5)%5)*11,366,8,3,'#ffffff',.9,3);
   if(has('vent'))glow(MID+12,161,12,3,'#2be3a7',1,2);
   // PV-Module
   const k=Math.min(1,p.pv/10000);
@@ -96,7 +97,7 @@ export function emissive(dt,sun){
   }
   // Lichterkette im Winter
   if(deco()==='xmas')for(let x=HX-24,i=0;x<=HX+HW+24;x+=17,i++){const c=['#ff5a5a','#ffd24a','#4affa0','#5ab4ff','#ff7ad0'][i%5];glow(x,roofY(x)+9+(i%2)*2,3,3,c,.55+.45*Math.max(0,Math.sin(T*2.4+i*1.9)),2)}
-  lights();
+  lights();carLights(glow);
   // Luft, Dampf, Wärme
   for(let i=0;i<14&&D.vent.speed>0;i++){const u=(i/14+T*D.vent.speed/320)%1;g.globalAlpha=.55*(1-u);r(MID-36-u*84-cam,188+Math.sin(u*9+i)*3+OY,4,2,'#9ff5e0');r(MID+40+u*84-cam,188+Math.cos(u*9+i)*3+OY,4,2,'#9ff5e0')}
   if((p.wp||0)>80){for(let i=0;i<10;i++){const u=(i/10+T*.4)%1;g.globalAlpha=.4*(1-u);disc(304-u*34-cam,GY-46-u*30+OY,2+u*4,'#cfe4ff')}g.globalAlpha=1;glow(350,GY-62,4,4,'#b18cff',1,3)}

@@ -35,7 +35,7 @@
     "logout": "Uitloggen",
     "play": "▶ afspelen",
     "pause": "❚❚ pauze",
-    "hint": "← → / klik: lopen · ↑: springen · ↑ ↓: ladder, bank, bed, bad · verzamel wat glinstert · bord: verloop, ⚙ bediening · tv, trofeeën, brievenbus en apparaten zijn aanklikbaar",
+    "hint": "← → / klik: lopen · ↑: springen · ↑ ↓: ladder, bank, bed, bad, schommel · klik op persoon of 1–6: wisselen · verzamel wat glinstert · bord: verloop, ⚙ bediening · tv, trofeeën, brievenbus en apparaten zijn aanklikbaar",
     "forecast": "PV-verwachting",
     "forecastAfter": "PV daarna",
     "weatherOnly": "Weersverwachting",
@@ -118,7 +118,8 @@
     "dishIdle": "De vaatwasser staat klaar.",
     "dishRunning": "Bezig",
     "dishPercent": ", {percent}%",
-    "dishUntil": " – klaar om {end}"
+    "dishUntil": " – klaar om {end}",
+    "woof": "Woef!"
   },
   "sun": {
     "nightBattery": "De zon slaapt. De accu draagt het huis.",
@@ -281,7 +282,8 @@
       "Brr, het vriest buiten.",
       "Miauw. Er is niemand thuis."
     ],
-    "warningUntil": "⚠ {title} (tot {until}) – tik op mij!"
+    "warningUntil": "⚠ {title} (tot {until}) – tik op mij!",
+    "nobodyDog": "Woef. Er is niemand thuis."
   },
   "best": {
     "today": "vandaag",
@@ -715,7 +717,6 @@
     "dish": "Vaatwasser",
     "dryer": "Droger",
     "lamps": "Lampen",
-    "me": "Ik",
     "byDate": "op datum",
     "xmas": "Kerstmis",
     "newyear": "Oudjaar",
@@ -748,7 +749,11 @@
     "on": "aan",
     "off": "uit",
     "atHome": "thuis",
-    "away": "weg"
+    "away": "weg",
+    "family": "Gezin",
+    "allHome": "iedereen thuis",
+    "kidsOnly": "alleen de kinderen",
+    "nobodyHome": "niemand thuis"
   },
   "bins": {
     "organic": "GFT",
@@ -795,15 +800,17 @@
       "curve": "Warmtepomp: stooklijn",
       "vent": "Ventilatiesysteem",
       "car": "Auto",
-      "home": "Huishoudapparaten, lampen, aanwezigheid",
-      "bins": "Afvalophaling"
+      "home": "Huishoudapparaten en lampen",
+      "bins": "Afvalophaling",
+      "family": "Gezin en huisdieren"
     },
     "hints": {
       "energy": "Net als twee sensoren (afname en teruglevering) of als één sensor met plus/min.",
       "battery": "Vermogen als twee sensoren (laden en ontladen) of als één sensor met plus/min.",
       "forecast": "Dagwaarden in kWh, bijv. van Solcast of Forecast.Solar.",
       "meters": "Oplopende meters in kWh, zoals in het energiedashboard.",
-      "curve": "Twee punten: koude/milde buitentemperatuur en de bijbehorende aanvoertemperatuur, als number-entiteiten."
+      "curve": "Twee punten: koude/milde buitentemperatuur en de bijbehorende aanvoertemperatuur, als number-entiteiten.",
+      "family": "Je ziet wie volgens Home Assistant thuis is. Zonder gekoppelde persoon blijft de eerste figuur altijd staan."
     },
     "fields": {
       "pv": "Zonnevermogen",
@@ -924,10 +931,47 @@
       "fridge": "Vermogen koelkast",
       "lampWardrobe": "Garderobelamp",
       "lampSocket": "Lamp of stopcontact bij de deur",
-      "me": "Persoon (figuur in het huis)",
-      "cal": "Afvalkalender"
+      "me": "Persoon 1 (eerste figuur)",
+      "cal": "Afvalkalender",
+      "p2": "Persoon 2",
+      "p3": "Persoon 3",
+      "p4": "Persoon 4",
+      "p5": "Persoon 5",
+      "p6": "Persoon 6",
+      "carPlug": "Laadkabel aangesloten (als er geen locatie is)"
     },
     "binAuto": "Automatisch ({kind})",
-    "binHint": "Soort bak per agenda-item. Onbekende namen tellen als restafval – kies hier de juiste soort."
+    "binHint": "Soort bak per agenda-item. Onbekende namen tellen als restafval – kies hier de juiste soort.",
+    "family": {
+      "figure": "Figuur",
+      "hair": "Haar",
+      "kinds": {
+        "classic": "Figuur met rugzak",
+        "man": "Man",
+        "woman": "Vrouw",
+        "boy": "Jongen",
+        "girl": "Meisje"
+      },
+      "hairs": {
+        "brown": "bruin",
+        "black": "zwart",
+        "blond": "blond",
+        "red": "rood",
+        "grey": "grijs"
+      },
+      "pet": "Huisdier",
+      "pets": {
+        "cat": "Kat",
+        "dog": "Hond",
+        "both": "Kat en hond"
+      },
+      "playground": "Schommel in de tuin",
+      "playgrounds": {
+        "auto": "automatisch (met kinderen)",
+        "on": "ja",
+        "off": "nee"
+      },
+      "showNames": "Namen boven de figuren tonen"
+    }
   }
 }

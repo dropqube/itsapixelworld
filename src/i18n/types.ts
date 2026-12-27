@@ -69,6 +69,7 @@ export interface Dict {
   };
   house: {
     meow: string;
+    woof: string;
     purr: string;
     fridgeSilent: string;
     fridge: (p: string | number) => string;
@@ -224,6 +225,7 @@ export interface Dict {
     freezing: string;
     allGood: string;
     nobody: string;
+    nobodyDog: string;
     close: string;
     testPrefix: string;
     samples: string[];
@@ -578,6 +580,7 @@ export interface Dict {
     ignoredTitle: string;
   };
   test: {
+    family: string; allHome: string; kidsOnly: string; nobodyHome: string;
     title: string;
     live: string;
     display: string;
@@ -596,7 +599,6 @@ export interface Dict {
     dish: string;
     dryer: string;
     lamps: string;
-    me: string;
     byDate: string;
     xmas: string;
     newyear: string;
@@ -662,7 +664,9 @@ export interface Dict {
     binAuto: (kind: string | number) => string;
     binHint: string;
     filled: (n: string | number, all: string | number) => string;
+    family: { figure: string; hair: string; kinds: Record<string, string>; hairs: Record<string, string>; pet: string; pets: Record<string, string>; playground: string; playgrounds: Record<string, string>; showNames: string };
     groups: {
+      family: string;
       energy: string;
       battery: string;
       forecast: string;

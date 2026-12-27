@@ -4,7 +4,6 @@ import { GY, BINX } from './constants';
 import { r, poly, disc, solid } from './draw';
 import { binObject } from './objects';
 import { obj } from './sprites';
-import { ext } from '../data/extras';
 import { has } from '../config/features';
 
 /* =============== Draußen =============== */
@@ -27,9 +26,6 @@ export function outside(s,snow){
   for(const x of [836,1030]){solid(x,296,7,GY-296,'#a06e4c');for(let y=306;y<GY;y+=17)r(x+2,y,2,8,'#7a4e38')}
   solid(826,286,218,10,'#b9845a',16);for(let x=836;x<1040;x+=14)r(x,288,2,6,'#8a5c40');
   if(snow){r(826,272,222,8,'#eef4ff');r(832,268,208,5,'#ffffff')}
-  const car=has('car')&&ext().carHome;
-  if(car)obj('auto');
-  if(snow&&car){r(934,GY-69,44,3,'#ffffff');r(860,GY-44,24,2,'#eef4ff');r(846,GY-40,14,2,'#eef4ff')}
   if(has('car'))solid(814,338,11,34,'#e4eaf6',5);
   // Briefkasten, Zaun, Strommast
   obj('briefkasten');

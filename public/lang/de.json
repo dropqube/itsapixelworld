@@ -35,7 +35,7 @@
     "logout": "Abmelden",
     "play": "▶ abspielen",
     "pause": "❚❚ Pause",
-    "hint": "← → / Klick: laufen · ↑: springen · ↑ ↓: Leiter, Sofa, Bett, Wanne · Funkelndes einsammeln · Schild: Verlauf, ⚙ Steuerung · TV, Pokale, Briefkasten, Geräte anklickbar",
+    "hint": "← → / Klick: laufen · ↑: springen · ↑ ↓: Leiter, Sofa, Bett, Wanne, Schaukel · Klick auf Person oder 1–6: wechseln · Funkelndes einsammeln · Schild: Verlauf, ⚙ Steuerung · TV, Pokale, Briefkasten, Geräte anklickbar",
     "forecast": "PV-Prognose",
     "forecastAfter": "PV danach",
     "weatherOnly": "Wettervorhersage",
@@ -118,7 +118,8 @@
     "dishIdle": "Der Geschirrspüler ist bereit.",
     "dishRunning": "Läuft",
     "dishPercent": ", {percent} %",
-    "dishUntil": " – fertig um {end} Uhr"
+    "dishUntil": " – fertig um {end} Uhr",
+    "woof": "Wuff!"
   },
   "sun": {
     "nightBattery": "Die Sonne schläft. Die Batterie trägt das Haus.",
@@ -281,7 +282,8 @@
       "Brr, es friert draußen.",
       "Miau. Gerade ist keiner da."
     ],
-    "warningUntil": "⚠ {title} (bis {until}) – tipp mich an!"
+    "warningUntil": "⚠ {title} (bis {until}) – tipp mich an!",
+    "nobodyDog": "Wuff. Gerade ist keiner da."
   },
   "best": {
     "today": "heute",
@@ -715,7 +717,6 @@
     "dish": "Geschirrspüler",
     "dryer": "Trockner",
     "lamps": "Lampen",
-    "me": "Ich",
     "byDate": "nach Datum",
     "xmas": "Weihnachten",
     "newyear": "Silvester",
@@ -748,7 +749,11 @@
     "on": "an",
     "off": "aus",
     "atHome": "daheim",
-    "away": "unterwegs"
+    "away": "unterwegs",
+    "family": "Familie",
+    "allHome": "alle daheim",
+    "kidsOnly": "nur die Kinder",
+    "nobodyHome": "niemand da"
   },
   "bins": {
     "organic": "Biomüll",
@@ -795,15 +800,17 @@
       "curve": "Wärmepumpe: Heizkurve",
       "vent": "Lüftungsanlage",
       "car": "Auto",
-      "home": "Haushaltsgeräte, Lampen, Anwesenheit",
-      "bins": "Müllabfuhr"
+      "home": "Haushaltsgeräte und Lampen",
+      "bins": "Müllabfuhr",
+      "family": "Familie und Haustiere"
     },
     "hints": {
       "energy": "Netz entweder als zwei Sensoren (Bezug und Einspeisung) oder als ein Sensor mit Vorzeichen.",
       "battery": "Leistung entweder als zwei Sensoren (Laden und Entladen) oder als ein Sensor mit Vorzeichen.",
       "forecast": "Tageswerte in kWh, z. B. von Solcast oder Forecast.Solar.",
       "meters": "Fortlaufende Zähler in kWh, wie im Energie-Dashboard.",
-      "curve": "Zwei Punkte: Außentemperatur kalt/mild und der jeweilige Vorlauf, als number-Entitäten."
+      "curve": "Zwei Punkte: Außentemperatur kalt/mild und der jeweilige Vorlauf, als number-Entitäten.",
+      "family": "Zu sehen ist, wer laut Home Assistant zu Hause ist. Ohne verknüpfte Person bleibt die erste Figur immer da."
     },
     "fields": {
       "pv": "PV-Leistung",
@@ -924,10 +931,47 @@
       "fridge": "Kühlschrank Leistung",
       "lampWardrobe": "Lampe Garderobe",
       "lampSocket": "Lampe oder Steckdose an der Tür",
-      "me": "Person (Figur im Haus)",
-      "cal": "Abfallkalender"
+      "me": "Person 1 (erste Figur)",
+      "cal": "Abfallkalender",
+      "carPlug": "Ladekabel steckt (falls kein Standort)",
+      "p2": "Person 2",
+      "p3": "Person 3",
+      "p4": "Person 4",
+      "p5": "Person 5",
+      "p6": "Person 6"
     },
     "binAuto": "Automatisch ({kind})",
-    "binHint": "Tonnenart je Kalendereintrag. Unbekannte Namen gelten als Restmüll – hier kannst du die richtige Art wählen."
+    "binHint": "Tonnenart je Kalendereintrag. Unbekannte Namen gelten als Restmüll – hier kannst du die richtige Art wählen.",
+    "family": {
+      "figure": "Figur",
+      "hair": "Haare",
+      "kinds": {
+        "classic": "Rucksack-Figur",
+        "man": "Mann",
+        "woman": "Frau",
+        "boy": "Junge",
+        "girl": "Mädchen"
+      },
+      "hairs": {
+        "brown": "braun",
+        "black": "schwarz",
+        "blond": "blond",
+        "red": "rot",
+        "grey": "grau"
+      },
+      "pet": "Haustier",
+      "pets": {
+        "cat": "Katze",
+        "dog": "Hund",
+        "both": "Katze und Hund"
+      },
+      "playground": "Schaukel im Garten",
+      "playgrounds": {
+        "auto": "automatisch (mit Kindern)",
+        "on": "ja",
+        "off": "nein"
+      },
+      "showNames": "Namen über den Figuren anzeigen"
+    }
   }
 }

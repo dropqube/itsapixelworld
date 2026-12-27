@@ -13,6 +13,9 @@ import { glow } from './effects';
 
 /** anklickbare Dinge in der Szene: [x, y, Breite, Höhe] */
 import { roofSpots } from './roof';
+import { catInside } from './moves';
+import { dogBox } from './pet';
+import { hasCat, hasDog, playground } from '../data/family';
 
 export const HOTSPOTS = {
   tv: [HX + 254, 326, 64, 42],
@@ -26,14 +29,16 @@ export const HOTSPOTS = {
   sofa: [HX + 74, 342, 114, 36],
   bed: [HX + 28, 246, 90, 40],
   bath: [HX + 306, 246, 74, 38],
+  swing: [1226, GY - 96, 78, 96],
   ladder: [HX + 207, 262, 17, 128],
   mailbox: [1064, GY - 62, 34, 62],
 };
 export const hotspot = (x: number, y: number) => {
-  // die Katze wechselt je nach Wetter ihren Platz
-  const cat = WX.rain || WX.snow ? [HX + 106, 340, 34, 20] : [1134, GY - 52, 28, 24];
+  // die Katze wechselt je nach Wetter ihren Platz, der Hund läuft herum
+  const cat = catInside() ? [HX + 106, 340, 34, 20] : [1134, GY - 52, 28, 24];
   // zuerst die Katze: bei Regen liegt sie auf dem Sofa
-  const spots = { cat, ...HOTSPOTS };
+  const spots = { ...(hasDog() ? { dog: dogBox() } : {}), ...(hasCat() ? { cat } : {}), ...HOTSPOTS };
+  if (!playground()) delete spots.swing;
   // was es im Haus nicht gibt, ist auch nicht anklickbar
   const needs = { heatpump: 'wp', fridge: 'fridge', dryer: 'dryer', dish: 'dish', wardrobe: 'wardrobe', socket: 'socket' };
   const all = Object.fromEntries(Object.entries({ ...spots, ...roofSpots() }).filter(([k]) => !needs[k] || has(needs[k])));

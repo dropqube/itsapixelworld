@@ -29,7 +29,7 @@ function guess(pts: Point[], rise: number, set: number) {
 
 const noThermo = (): Thermo => ({ current: null, target: null, mode: 'off', modes: [], min: 7, max: 70, step: 1 });
 const quietHouse = (): Extras => ({
-  dish: null, dishProgress: null, dishEnd: null, rinseLow: false, dryerW: null, fridgeW: null, wardrobe: false, socket: false, home: true, carHome: true,
+  dish: null, dishProgress: null, dishEnd: null, rinseLow: false, dryerW: null, fridgeW: null, wardrobe: false, socket: false, people: [true, false, false, false, false, false], carHome: true,
   machine: { flow: null, ret: null, phe: null, evaIn: null, evaOut: null, litres: null, cop: null, copDay: null, copAvg: null, compressor: null, starts: null },
   curve: null,
 });

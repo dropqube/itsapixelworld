@@ -35,7 +35,7 @@
     "logout": "Cerrar sesión",
     "play": "▶ reproducir",
     "pause": "❚❚ pausa",
-    "hint": "← → / clic: caminar · ↑: saltar · ↑ ↓: escalera, sofá, cama, bañera · recoge lo que brilla · cartel: historial, ⚙ controles · tele, trofeos, buzón y aparatos se pueden pulsar",
+    "hint": "← → / clic: caminar · ↑: saltar · ↑ ↓: escalera, sofá, cama, bañera, columpio · clic en una persona o 1–6: cambiar · recoge lo que brilla · cartel: historial, ⚙ controles · tele, trofeos, buzón y aparatos se pueden pulsar",
     "forecast": "Previsión FV",
     "forecastAfter": "FV después",
     "weatherOnly": "Previsión del tiempo",
@@ -118,7 +118,8 @@
     "dishIdle": "El lavavajillas está preparado.",
     "dishRunning": "En marcha",
     "dishPercent": ", {percent} %",
-    "dishUntil": " – listo a las {end}"
+    "dishUntil": " – listo a las {end}",
+    "woof": "¡Guau!"
   },
   "sun": {
     "nightBattery": "El sol duerme. La batería sostiene la casa.",
@@ -281,7 +282,8 @@
       "Brr, fuera está helando.",
       "Miau. No hay nadie en casa."
     ],
-    "warningUntil": "⚠ {title} (hasta {until}) – ¡tócame!"
+    "warningUntil": "⚠ {title} (hasta {until}) – ¡tócame!",
+    "nobodyDog": "Guau. No hay nadie en casa."
   },
   "best": {
     "today": "hoy",
@@ -720,7 +722,6 @@
     "dish": "Lavavajillas",
     "dryer": "Secadora",
     "lamps": "Lámparas",
-    "me": "Yo",
     "byDate": "según fecha",
     "xmas": "Navidad",
     "newyear": "Nochevieja",
@@ -753,7 +754,11 @@
     "on": "encendido",
     "off": "apagado",
     "atHome": "en casa",
-    "away": "fuera"
+    "away": "fuera",
+    "family": "Familia",
+    "allHome": "todos en casa",
+    "kidsOnly": "solo los niños",
+    "nobodyHome": "nadie en casa"
   },
   "bins": {
     "organic": "Orgánico",
@@ -801,15 +806,17 @@
       "curve": "Bomba de calor: curva de calefacción",
       "vent": "Sistema de ventilación",
       "car": "Coche",
-      "home": "Electrodomésticos, lámparas, presencia",
-      "bins": "Recogida de basura"
+      "home": "Electrodomésticos y lámparas",
+      "bins": "Recogida de basura",
+      "family": "Familia y mascotas"
     },
     "hints": {
       "energy": "La red, como dos sensores (consumo y vertido) o como un solo sensor con signo.",
       "battery": "La potencia, como dos sensores (carga y descarga) o como un solo sensor con signo.",
       "forecast": "Valores diarios en kWh, p. ej. de Solcast o Forecast.Solar.",
       "meters": "Contadores siempre crecientes en kWh, como en el panel de energía.",
-      "curve": "Dos puntos: temperatura exterior fría/templada y su temperatura de impulsión, como entidades number."
+      "curve": "Dos puntos: temperatura exterior fría/templada y su temperatura de impulsión, como entidades number.",
+      "family": "Se ve a quien está en casa según Home Assistant. Sin persona vinculada, la primera figura siempre se queda."
     },
     "fields": {
       "pv": "Potencia solar",
@@ -930,10 +937,47 @@
       "fridge": "Potencia del frigorífico",
       "lampWardrobe": "Lámpara del perchero",
       "lampSocket": "Lámpara o enchufe junto a la puerta",
-      "me": "Persona (figura de la casa)",
-      "cal": "Calendario de recogida"
+      "me": "Persona 1 (primera figura)",
+      "cal": "Calendario de recogida",
+      "p2": "Persona 2",
+      "p3": "Persona 3",
+      "p4": "Persona 4",
+      "p5": "Persona 5",
+      "p6": "Persona 6",
+      "carPlug": "Cable de carga conectado (si no hay ubicación)"
     },
     "binAuto": "Automático ({kind})",
-    "binHint": "Tipo de contenedor por entrada del calendario. Los nombres desconocidos cuentan como resto: elige aquí el tipo correcto."
+    "binHint": "Tipo de contenedor por entrada del calendario. Los nombres desconocidos cuentan como resto: elige aquí el tipo correcto.",
+    "family": {
+      "figure": "Figura",
+      "hair": "Pelo",
+      "kinds": {
+        "classic": "Figura con mochila",
+        "man": "Hombre",
+        "woman": "Mujer",
+        "boy": "Niño",
+        "girl": "Niña"
+      },
+      "hairs": {
+        "brown": "castaño",
+        "black": "negro",
+        "blond": "rubio",
+        "red": "pelirrojo",
+        "grey": "gris"
+      },
+      "pet": "Mascota",
+      "pets": {
+        "cat": "Gato",
+        "dog": "Perro",
+        "both": "Gato y perro"
+      },
+      "playground": "Columpio en el jardín",
+      "playgrounds": {
+        "auto": "automático (con niños)",
+        "on": "sí",
+        "off": "no"
+      },
+      "showNames": "Mostrar nombres sobre las figuras"
+    }
   }
 }

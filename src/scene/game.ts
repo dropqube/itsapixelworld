@@ -1,13 +1,13 @@
 /* Sammelspiel: Glühwürmchen und Fundstücke erscheinen in der Szene, die Figur holt sie */
 import { mode, season } from '../state';
 import { PER_DAY, TREASURES, album, collect, type Treasure } from '../data/finds';
-import { ext } from '../data/extras';
 import { L } from '../i18n';
 import { GY, HX } from './constants';
 import { g, r, disc } from './draw';
 import { gv } from './surfaces';
 import { OY, cam, T, light } from './view';
 import { WX } from './weather';
+import { smaller } from './household';
 import { ch, hopHeight, jump, onGround } from './moves';
 
 interface Item { x: number; y: number; seed: number; test: boolean; treasure: Treasure | null }
@@ -79,7 +79,7 @@ function caught(i: Item) {
 export function loot() {
   if (mode === 'past') return;
   if (T > nextAt) { nextAt = T + 25 + Math.random() * 35; spawn(); }
-  const inside = ext().home && onGround();
+  const inside = ch.present && onGround();
   for (const i of [...items]) {
     const [x, y] = position(i), sx = x - cam, sy = y + OY;
     const [a, b] = i.treasure ? i.treasure.colors : ['#d8ff70', '#ffffff'];
@@ -96,7 +96,7 @@ export function loot() {
     }
     // eingesammelt: die Figur ist da und reicht hoch genug
     if (inside && Math.abs(ch.x - x) < 14) {
-      if (y >= GY - 52 - hopHeight()) caught(i);
+      if (y >= GY - 52 + smaller(ch) - hopHeight()) caught(i);
       else if (target === i) jump();
     }
   }

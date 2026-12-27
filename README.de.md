@@ -32,16 +32,29 @@ Das Dashboard ist zum Anschauen da, aber auch zum Spielen. Vieles erscheint erst
 
 ![Ein Sommertag mit voller Sonne](docs/screenshots/summer-de.png)
 
-### 🚶 Die Figur und die Katze
+### 👨‍👩‍👧‍👦 Die Familie
+![Die Familie im Haus: jemand schläft, jemand sitzt auf dem Sofa, ein Kind schaukelt, das Auto fährt weg und kommt wieder](docs/screenshots/family-de.gif)
+
+- **Bis zu sechs Personen**, jede mit eigener `person`-Entität. Wählbar sind Mann, Frau, Junge, Mädchen oder die Figur mit dem Rucksack, dazu fünf Haarfarben. Ihre Kleidung passt zum Wetter.
+- **Zu sehen ist, wer daheim ist.** Nur der Zustand `home` zählt. Wer geht, verlässt das Grundstück, wer heimkommt, läuft ins Haus. Fällt der Status kurz aus, gilt bis zu etwa zehn Minuten der letzte bekannte Stand.
+- **Sie leben mit:** sitzen auf dem Sofa, gehen in den Garten, die Kinder schaukeln. Nachts schlafen zwei im Bett, die anderen dösen auf dem Sofa.
+- **Du steuerst eine Figur** und wechselst mit einem Klick auf eine andere oder mit den Tasten **1** bis **6**.
+- Namen über den Figuren sind ausgeschaltet. Bedenke vor dem Einschalten, dass auf einem Wandtablet jeder Besucher sieht, wer daheim ist.
+- **Auch das Auto kommt und geht:** mit verknüpftem Standort oder einem Sensor für das eingesteckte Ladekabel.
+
+### 🚶 Laufen, klettern, ausruhen
 ![Die Figur setzt sich aufs Sofa, klettert die Leiter hoch, schläft und badet](docs/screenshots/figure-de.gif)
 
 - Laufen mit **← →** (oder A / D) oder per Klick, springen mit **↑**, W oder Leertaste.
 - **Leiter:** davor **↑** drücken, und sie klettert ins Obergeschoss, mit **↓** (oder S) wieder herunter.
-- **Ausruhen** mit **↓**: vor dem Sofa setzt sie sich hin, vor dem Bett schläft sie ein (ZzZzZ), vor der Badewanne nimmt sie ein Schaumbad mit Seifenblasen. Jede andere Pfeiltaste holt sie wieder heraus.
-- Mit Maus oder Finger genügt ein Klick auf Sofa, Bett oder Wanne, den Weg findet sie allein.
-- Die Figur zieht sich passend zur Temperatur an, trägt an sonnigen Sommertagen Sonnenbrille, spannt bei Regen den Schirm auf, und ihr Schal weht im Wind. Mit verknüpfter Anwesenheit ist sie nur da, wenn du daheim bist.
-- Sie **meldet sich**, wenn etwas wichtig ist: Die Tonne muss heute Abend raus, der Geschirrspüler ist fertig, genug Überschuss für eine Waschladung, die Batterie ist voll, das Auto fast leer, Regen oder Frost sind im Anmarsch und mehr. Ist niemand daheim oder schläft die Figur, übernimmt die Katze.
-- **Streichle die Katze.** Sie sitzt auf dem Zaun, bei Regen oder Schnee schläft sie auf dem Sofa, und die Figur setzt sich daneben.
+- **Ausruhen** mit **↓**: vor dem Sofa setzt sie sich hin, vor dem Bett schläft sie ein (ZzZzZ), vor der Badewanne nimmt sie ein Schaumbad mit Seifenblasen, und auf der **Schaukel** im Garten schwingt sie sich hoch. Jede andere Pfeiltaste holt sie wieder heraus.
+- Mit Maus oder Finger genügt ein Klick auf Sofa, Bett, Wanne oder Schaukel, den Weg findet sie allein.
+- Die Figur zieht sich passend zur Temperatur an, trägt an sonnigen Sommertagen Sonnenbrille, spannt bei Regen den Schirm auf, und ihr Schal weht im Wind.
+- Sie **meldet sich**, wenn etwas wichtig ist: Die Tonne muss heute Abend raus, der Geschirrspüler ist fertig, genug Überschuss für eine Waschladung, die Batterie ist voll, das Auto fast leer, Regen oder Frost sind im Anmarsch und mehr. Ist niemand daheim oder schläft die Figur, übernimmt das Haustier.
+
+### 🐈 Katze, Hund oder beide
+- **Streichle die Katze.** Sie sitzt auf dem Zaun, bei Regen oder Schnee schläft sie auf dem Sofa, und die Familie setzt sich daneben.
+- **Der Hund** läuft der gesteuerten Figur hinterher, wartet am Fuß der Leiter und liegt bei Regen und nachts auf seinem Kissen. Klick ihn an, und er bellt.
 
 ### ✨ Sammeln
 - **Glühwürmchen** tauchen im Dunkeln auf, wenn es trocken ist. Fang sie ein, dann leuchten sie im Glas über dem Pokalregal (bis zu 10 am Tag).
@@ -64,7 +77,8 @@ Das Dashboard ist zum Anschauen da, aber auch zum Spielen. Vieles erscheint erst
 | den Briefkasten | den Tagesrückblick (abends geht das Fähnchen hoch) |
 | die Wärmepumpe | den Maschinenraum: ein Schnittbild des Kältekreises |
 | Kühlschrank, Trockner, Geschirrspüler | was sie gerade tun |
-| Sofa, Bett, Badewanne, Leiter | die Figur geht hin und setzt sich, schläft, badet oder klettert |
+| Sofa, Bett, Badewanne, Leiter, Schaukel | die Figur geht hin und setzt sich, schläft, badet, klettert oder schaukelt |
+| eine andere Person | du steuerst ab jetzt diese |
 | die Lampen an der Garderobe und über der Tür | **sie werden geschaltet** (im Live-Modus) |
 
 ![Der Maschinenraum: Schnittbild der Wärmepumpe](docs/screenshots/plantroom-de.png)
@@ -120,6 +134,7 @@ Zum Entwickeln: `npm run dev`, dann mit der Adresse deines Home Assistant und ei
 - Mit **Exportieren** und **Importieren** überträgst du sie auf einen anderen Benutzer, etwa ein Wandtablet.
 - Die Exportdatei enthält deine Entitätsnamen, den Namen des Autos und deine Tarife. Nicht veröffentlichen.
 - Die Tonnenfarben werden aus den Namen im Abfallkalender geraten. Wird ein örtlicher Name nicht erkannt, wählst du die Tonnenart in der Einrichtung unter „Müllabfuhr“.
+- Unter „Familie und Haustiere“ verknüpfst du die Personen und wählst Figuren, Haarfarben, Haustier und Schaukel. Die Vorschläge tragen Personen ein, die Figuren wählst du selbst. Mit Schaukel ist der Garten breiter und das Haus auf breiten Bildschirmen etwas kleiner.
 - Trag deinen Strompreis und deine Einspeisevergütung ein; die voreingestellten Werte sind Platzhalter.
 
 ## Sprachen

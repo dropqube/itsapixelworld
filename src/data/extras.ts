@@ -1,5 +1,6 @@
 /* Geräte, Lampen, Anwesenheit, Wärmepumpen-Innenleben und Heizkurve – samt Test-Schaltern */
 import { D, H, mode, occasion } from '../state';
+import { isChild, members } from './family';
 
 export interface Machine {
   flow: number | null; ret: number | null; phe: number | null; evaIn: number | null; evaOut: number | null;
@@ -15,7 +16,8 @@ export interface Extras {
   dish: 'idle' | 'run' | 'done' | null; dishProgress: number | null; dishEnd: number | null; rinseLow: boolean;
   dryerW: number | null; fridgeW: number | null;
   wardrobe: boolean | null; socket: boolean | null;
-  home: boolean; carHome: boolean;
+  /** Anwesenheit je Person (Reihenfolge wie PEOPLE) */
+  people: boolean[]; names?: string[]; carHome: boolean;
   machine: Machine; curve: Curve | null;
 }
 export type Lamp = 'wardrobe' | 'socket';
@@ -26,6 +28,8 @@ export const manual: Partial<Record<Lamp, boolean>> = {};
 export const resetManual = () => { delete manual.wardrobe; delete manual.socket; };
 
 /** der aktuelle Stand: Datensatz, Tagesablauf der Simulation und Test-Schalter übereinander */
+/** ist überhaupt jemand daheim? */
+export const anyoneHome = () => { const p = ext().people; return members().some((m) => p[m.id]); };
 export function ext(): Extras {
   if (mode === 'live') return D.extras;
   const x: Extras = { ...D.extras, ...D.timeline?.(((H % 24) + 24) % 24), ...manual };
@@ -36,7 +40,7 @@ export function ext(): Extras {
   }
   if (test.dryer !== 'auto') x.dryerW = test.dryer === 'on' ? 850 : 0;
   if (test.lamps !== 'auto') { x.wardrobe = test.lamps === 'on'; x.socket = test.lamps === 'on'; }
-  if (test.me !== 'auto') x.home = test.me === 'home';
+  if (test.me !== 'auto') { const kids = members().filter((m) => isChild(m.kind)).map((m) => m.id); x.people = x.people.map((_, i) => test.me === 'home' || (test.me === 'kids' && kids.includes(i))); }
   if (test.car !== 'auto') x.carHome = test.car === 'home';
   return x;
 }

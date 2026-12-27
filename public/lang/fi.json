@@ -35,7 +35,7 @@
     "logout": "Kirjaudu ulos",
     "play": "▶ toista",
     "pause": "❚❚ tauko",
-    "hint": "← → / klikkaus: kävele · ↑: hyppää · ↑ ↓: tikkaat, sohva, sänky, kylpyamme · kerää kimaltavat · kyltti: historia, ⚙ ohjaus · TV, pokaalit, postilaatikko ja laitteet ovat klikattavia",
+    "hint": "← → / klikkaus: kävele · ↑: hyppää · ↑ ↓: tikkaat, sohva, sänky, kylpyamme, keinu · klikkaa henkilöä tai 1–6: vaihda · kerää kimaltavat · kyltti: historia, ⚙ ohjaus · TV, pokaalit, postilaatikko ja laitteet ovat klikattavia",
     "forecast": "Aurinkoennuste",
     "forecastAfter": "Aurinko sen jälkeen",
     "weatherOnly": "Sääennuste",
@@ -118,7 +118,8 @@
     "dishIdle": "Astianpesukone on valmiina.",
     "dishRunning": "Käynnissä",
     "dishPercent": ", {percent} %",
-    "dishUntil": " – valmis klo {end}"
+    "dishUntil": " – valmis klo {end}",
+    "woof": "Hau!"
   },
   "sun": {
     "nightBattery": "Aurinko nukkuu. Akku kannattelee taloa.",
@@ -281,7 +282,8 @@
       "Brr, ulkona on pakkasta.",
       "Miau. Kukaan ei ole kotona."
     ],
-    "warningUntil": "⚠ {title} ({until} asti) – napauta minua!"
+    "warningUntil": "⚠ {title} ({until} asti) – napauta minua!",
+    "nobodyDog": "Hau. Kukaan ei ole kotona."
   },
   "best": {
     "today": "tänään",
@@ -715,7 +717,6 @@
     "dish": "Astianpesukone",
     "dryer": "Kuivausrumpu",
     "lamps": "Valot",
-    "me": "Minä",
     "byDate": "päivän mukaan",
     "xmas": "Joulu",
     "newyear": "Uudenvuodenaatto",
@@ -748,7 +749,11 @@
     "on": "päällä",
     "off": "pois",
     "atHome": "kotona",
-    "away": "poissa"
+    "away": "poissa",
+    "family": "Perhe",
+    "allHome": "kaikki kotona",
+    "kidsOnly": "vain lapset",
+    "nobodyHome": "ei ketään kotona"
   },
   "bins": {
     "organic": "Biojäte",
@@ -795,15 +800,17 @@
       "curve": "Lämpöpumppu: lämpökäyrä",
       "vent": "Ilmanvaihtokone",
       "car": "Auto",
-      "home": "Kodinkoneet, valot, läsnäolo",
-      "bins": "Jätehuolto"
+      "home": "Kodinkoneet ja valot",
+      "bins": "Jätehuolto",
+      "family": "Perhe ja lemmikit"
     },
     "hints": {
       "energy": "Verkko joko kahtena anturina (osto ja myynti) tai yhtenä etumerkillisenä anturina.",
       "battery": "Teho joko kahtena anturina (lataus ja purku) tai yhtenä etumerkillisenä anturina.",
       "forecast": "Päiväarvot kilowattitunteina, esim. Solcastista tai Forecast.Solarista.",
       "meters": "Jatkuvasti kasvavat kWh-mittarit, kuten energianäkymässä.",
-      "curve": "Kaksi pistettä: kylmä/lauha ulkolämpötila ja vastaava menoveden lämpötila number-entiteetteinä."
+      "curve": "Kaksi pistettä: kylmä/lauha ulkolämpötila ja vastaava menoveden lämpötila number-entiteetteinä.",
+      "family": "Näet ne, jotka ovat Home Assistantin mukaan kotona. Ilman liitettyä henkilöä ensimmäinen hahmo on aina paikalla."
     },
     "fields": {
       "pv": "Aurinkoteho",
@@ -924,10 +931,47 @@
       "fridge": "Jääkaapin teho",
       "lampWardrobe": "Naulakon lamppu",
       "lampSocket": "Lamppu tai pistorasia oven vieressä",
-      "me": "Henkilö (hahmo talossa)",
-      "cal": "Jätekalenteri"
+      "me": "Henkilö 1 (ensimmäinen hahmo)",
+      "cal": "Jätekalenteri",
+      "p2": "Henkilö 2",
+      "p3": "Henkilö 3",
+      "p4": "Henkilö 4",
+      "p5": "Henkilö 5",
+      "p6": "Henkilö 6",
+      "carPlug": "Latauskaapeli kytketty (jos sijaintia ei ole)"
     },
     "binAuto": "Automaattinen ({kind})",
-    "binHint": "Astian tyyppi kalenterimerkinnöittäin. Tuntemattomat nimet lasketaan sekajätteeksi – valitse oikea tyyppi tässä."
+    "binHint": "Astian tyyppi kalenterimerkinnöittäin. Tuntemattomat nimet lasketaan sekajätteeksi – valitse oikea tyyppi tässä.",
+    "family": {
+      "figure": "Hahmo",
+      "hair": "Hiukset",
+      "kinds": {
+        "classic": "Reppuhahmo",
+        "man": "Mies",
+        "woman": "Nainen",
+        "boy": "Poika",
+        "girl": "Tyttö"
+      },
+      "hairs": {
+        "brown": "ruskeat",
+        "black": "mustat",
+        "blond": "vaaleat",
+        "red": "punaiset",
+        "grey": "harmaat"
+      },
+      "pet": "Lemmikki",
+      "pets": {
+        "cat": "Kissa",
+        "dog": "Koira",
+        "both": "Kissa ja koira"
+      },
+      "playground": "Keinu pihalla",
+      "playgrounds": {
+        "auto": "automaattinen (kun on lapsia)",
+        "on": "kyllä",
+        "off": "ei"
+      },
+      "showNames": "Näytä nimet hahmojen yllä"
+    }
   }
 }

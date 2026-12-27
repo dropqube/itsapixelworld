@@ -35,7 +35,7 @@
     "logout": "Terminar sessão",
     "play": "▶ reproduzir",
     "pause": "❚❚ pausa",
-    "hint": "← → / clique: andar · ↑: saltar · ↑ ↓: escada, sofá, cama, banheira · apanha o que brilha · placa: histórico, ⚙ controlos · TV, troféus, caixa do correio e aparelhos são clicáveis",
+    "hint": "← → / clique: andar · ↑: saltar · ↑ ↓: escada, sofá, cama, banheira, baloiço · clique numa pessoa ou 1–6: trocar · apanha o que brilha · placa: histórico, ⚙ controlos · TV, troféus, caixa do correio e aparelhos são clicáveis",
     "forecast": "Previsão FV",
     "forecastAfter": "FV depois",
     "weatherOnly": "Previsão do tempo",
@@ -118,7 +118,8 @@
     "dishIdle": "A máquina da loiça está pronta.",
     "dishRunning": "A lavar",
     "dishPercent": ", {percent} %",
-    "dishUntil": " – termina às {end}"
+    "dishUntil": " – termina às {end}",
+    "woof": "Ão!"
   },
   "sun": {
     "nightBattery": "O sol está a dormir. A bateria alimenta a casa.",
@@ -281,7 +282,8 @@
       "Brr, está um gelo lá fora.",
       "Miau. Não está ninguém em casa."
     ],
-    "warningUntil": "⚠ {title} (até {until}) – toca-me!"
+    "warningUntil": "⚠ {title} (até {until}) – toca-me!",
+    "nobodyDog": "Ão. Não está ninguém em casa."
   },
   "best": {
     "today": "hoje",
@@ -720,7 +722,6 @@
     "dish": "Máquina da loiça",
     "dryer": "Máquina de secar",
     "lamps": "Candeeiros",
-    "me": "Eu",
     "byDate": "conforme a data",
     "xmas": "Natal",
     "newyear": "Passagem de ano",
@@ -753,7 +754,11 @@
     "on": "ligado",
     "off": "desligado",
     "atHome": "em casa",
-    "away": "fora"
+    "away": "fora",
+    "family": "Família",
+    "allHome": "todos em casa",
+    "kidsOnly": "só as crianças",
+    "nobodyHome": "ninguém em casa"
   },
   "bins": {
     "organic": "Orgânicos",
@@ -801,15 +806,17 @@
       "curve": "Bomba de calor: curva de aquecimento",
       "vent": "Sistema de ventilação",
       "car": "Carro",
-      "home": "Eletrodomésticos, candeeiros, presença",
-      "bins": "Recolha do lixo"
+      "home": "Eletrodomésticos e candeeiros",
+      "bins": "Recolha do lixo",
+      "family": "Família e animais"
     },
     "hints": {
       "energy": "A rede como dois sensores (consumo e injeção) ou como um só sensor com sinal.",
       "battery": "A potência como dois sensores (carga e descarga) ou como um só sensor com sinal.",
       "forecast": "Valores diários em kWh, p. ex. do Solcast ou Forecast.Solar.",
       "meters": "Contadores sempre crescentes em kWh, como no painel de energia.",
-      "curve": "Dois pontos: temperatura exterior fria/amena e a respetiva temperatura de ida, como entidades number."
+      "curve": "Dois pontos: temperatura exterior fria/amena e a respetiva temperatura de ida, como entidades number.",
+      "family": "Vê-se quem está em casa segundo o Home Assistant. Sem pessoa associada, o primeiro boneco fica sempre."
     },
     "fields": {
       "pv": "Potência solar",
@@ -930,10 +937,47 @@
       "fridge": "Potência do frigorífico",
       "lampWardrobe": "Candeeiro do bengaleiro",
       "lampSocket": "Candeeiro ou tomada junto à porta",
-      "me": "Pessoa (boneco na casa)",
-      "cal": "Calendário de recolhas"
+      "me": "Pessoa 1 (primeiro boneco)",
+      "cal": "Calendário de recolhas",
+      "p2": "Pessoa 2",
+      "p3": "Pessoa 3",
+      "p4": "Pessoa 4",
+      "p5": "Pessoa 5",
+      "p6": "Pessoa 6",
+      "carPlug": "Cabo de carregamento ligado (se não houver localização)"
     },
     "binAuto": "Automático ({kind})",
-    "binHint": "Tipo de contentor por entrada do calendário. Nomes desconhecidos contam como indiferenciados – escolhe aqui o tipo certo."
+    "binHint": "Tipo de contentor por entrada do calendário. Nomes desconhecidos contam como indiferenciados – escolhe aqui o tipo certo.",
+    "family": {
+      "figure": "Boneco",
+      "hair": "Cabelo",
+      "kinds": {
+        "classic": "Boneco com mochila",
+        "man": "Homem",
+        "woman": "Mulher",
+        "boy": "Rapaz",
+        "girl": "Rapariga"
+      },
+      "hairs": {
+        "brown": "castanho",
+        "black": "preto",
+        "blond": "loiro",
+        "red": "ruivo",
+        "grey": "grisalho"
+      },
+      "pet": "Animal",
+      "pets": {
+        "cat": "Gato",
+        "dog": "Cão",
+        "both": "Gato e cão"
+      },
+      "playground": "Baloiço no jardim",
+      "playgrounds": {
+        "auto": "automático (com crianças)",
+        "on": "sim",
+        "off": "não"
+      },
+      "showNames": "Mostrar nomes por cima dos bonecos"
+    }
   }
 }

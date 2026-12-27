@@ -37,6 +37,7 @@ Rules:
 - Battery: either `chg` and `dis` or `batteryPower` (positive = discharging; set `invertBattery` to true if positive means charging).
 - `total`, `totImp`, `totExp`, `chgTot`, `disTot`, `wpTot`, `heatTot` must be ever-increasing energy meters with long-term statistics.
 - `fc0` to `fc6` are the forecasted solar yield for today and the following days.
+- Family: link up to six `person` entities as `me` and `p2` to `p6`. Ask me which figure (`classic`, `man`, `woman`, `boy`, `girl`) and hair colour (`brown`, `black`, `blond`, `red`, `grey`) each one gets; do not guess from names. Put them into `options.people` in the order `me`, `p2` … `p6`. Also ask for the pet: `cat`, `dog` or `both`.
 - Ask me for my electricity price and feed-in tariff per kWh.
 - Waste calendar: bins are coloured by keywords in the entry name, which does not work for every local name. If you can read the calendar entries (otherwise ask me for their names), put each name in `options.binKinds` with one of `organic`, `paper`, `packaging`, `residual`. Leave out a trailing text in brackets, for example “Recycling” instead of “Recycling (yellow)”.
 
@@ -46,13 +47,22 @@ Answer with the JSON file, followed by a short list of the fields you were unsur
 {
   "version": 1,
   "entities": { "pv": "sensor.example_solar_power", "soc": "sensor.example_battery_level" },
-  "options": { "language": "auto", "carName": "", "priceImport": 0.30, "priceExport": 0.08, "invertGrid": false, "invertBattery": false, "binKinds": { "Green Bin": "organic" } }
+  "options": { "language": "auto", "carName": "", "priceImport": 0.30, "priceExport": 0.08, "invertGrid": false, "invertBattery": false, "binKinds": { "Green Bin": "organic" },
+    "people": [{ "kind": "woman", "hair": "red" }, { "kind": "boy", "hair": "blond" }], "pet": "cat", "playground": "auto", "showNames": false }
 }
 ```
 
 ## Fields
 
 All fields are optional.
+
+**Family and pets**
+- `me` (person): Person 1 (first figure)
+- `p2` (person): Person 2
+- `p3` (person): Person 3
+- `p4` (person): Person 4
+- `p5` (person): Person 5
+- `p6` (person): Person 6
 
 **Power: solar, grid, house**
 - `pv` (sensor): Solar power
@@ -186,9 +196,9 @@ All fields are optional.
 - `car` (sensor): Charging power
 - `carRest` (sensor): Remaining charging time (min)
 - `carTracker` (device_tracker): Location (device_tracker)
+- `carPlug` (binary_sensor or input_boolean): Charging cable plugged in (if there is no location)
 
-**Appliances, lamps, presence**
-- `me` (person): Person (figure in the house)
+**Appliances and lamps**
 - `lampWardrobe` (light or switch): Wardrobe lamp
 - `lampSocket` (light or switch): Lamp or socket by the door
 - `dryer` (sensor): Dryer power

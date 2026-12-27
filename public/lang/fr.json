@@ -35,7 +35,7 @@
     "logout": "Déconnexion",
     "play": "▶ lecture",
     "pause": "❚❚ pause",
-    "hint": "← → / clic : marcher · ↑ : sauter · ↑ ↓ : échelle, canapé, lit, bain · ramasse ce qui brille · panneau : historique, ⚙ commandes · télé, trophées, boîte aux lettres et appareils sont cliquables",
+    "hint": "← → / clic : marcher · ↑ : sauter · ↑ ↓ : échelle, canapé, lit, bain, balançoire · clic sur une personne ou 1–6 : changer · ramasse ce qui brille · panneau : historique, ⚙ commandes · télé, trophées, boîte aux lettres et appareils sont cliquables",
     "forecast": "Prévision PV",
     "forecastAfter": "PV ensuite",
     "weatherOnly": "Prévisions météo",
@@ -118,7 +118,8 @@
     "dishIdle": "Le lave-vaisselle est prêt.",
     "dishRunning": "En marche",
     "dishPercent": ", {percent} %",
-    "dishUntil": " – fini à {end}"
+    "dishUntil": " – fini à {end}",
+    "woof": "Ouaf !"
   },
   "sun": {
     "nightBattery": "Le soleil dort. La batterie alimente la maison.",
@@ -281,7 +282,8 @@
       "Brr, il gèle dehors.",
       "Miaou. Il n’y a personne."
     ],
-    "warningUntil": "⚠ {title} (jusqu’à {until}) – touche-moi !"
+    "warningUntil": "⚠ {title} (jusqu’à {until}) – touche-moi !",
+    "nobodyDog": "Ouaf. Il n’y a personne."
   },
   "best": {
     "today": "aujourd’hui",
@@ -720,7 +722,6 @@
     "dish": "Lave-vaisselle",
     "dryer": "Sèche-linge",
     "lamps": "Lampes",
-    "me": "Moi",
     "byDate": "selon la date",
     "xmas": "Noël",
     "newyear": "Saint-Sylvestre",
@@ -753,7 +754,11 @@
     "on": "allumé",
     "off": "éteint",
     "atHome": "à la maison",
-    "away": "en route"
+    "away": "en route",
+    "family": "Famille",
+    "allHome": "tout le monde est là",
+    "kidsOnly": "seulement les enfants",
+    "nobodyHome": "personne à la maison"
   },
   "bins": {
     "organic": "Biodéchets",
@@ -801,15 +806,17 @@
       "curve": "Pompe à chaleur : loi d’eau",
       "vent": "Système de ventilation",
       "car": "Voiture",
-      "home": "Appareils, lampes, présence",
-      "bins": "Collecte des déchets"
+      "home": "Appareils et lampes",
+      "bins": "Collecte des déchets",
+      "family": "Famille et animaux"
     },
     "hints": {
       "energy": "Réseau : soit deux capteurs (import et injection), soit un seul capteur signé.",
       "battery": "Puissance : soit deux capteurs (charge et décharge), soit un seul capteur signé.",
       "forecast": "Valeurs journalières en kWh, p. ex. de Solcast ou Forecast.Solar.",
       "meters": "Compteurs toujours croissants en kWh, comme dans le tableau de bord Énergie.",
-      "curve": "Deux points : température extérieure froide/douce et la température de départ correspondante, sous forme d’entités number."
+      "curve": "Deux points : température extérieure froide/douce et la température de départ correspondante, sous forme d’entités number.",
+      "family": "On voit qui est à la maison selon Home Assistant. Sans personne associée, la première figurine reste toujours là."
     },
     "fields": {
       "pv": "Puissance solaire",
@@ -930,10 +937,47 @@
       "fridge": "Puissance du frigo",
       "lampWardrobe": "Lampe du vestiaire",
       "lampSocket": "Lampe ou prise près de la porte",
-      "me": "Personne (figurine dans la maison)",
-      "cal": "Calendrier des collectes"
+      "me": "Personne 1 (première figurine)",
+      "cal": "Calendrier des collectes",
+      "p2": "Personne 2",
+      "p3": "Personne 3",
+      "p4": "Personne 4",
+      "p5": "Personne 5",
+      "p6": "Personne 6",
+      "carPlug": "Câble de charge branché (sans localisation)"
     },
     "binAuto": "Automatique ({kind})",
-    "binHint": "Type de bac par entrée du calendrier. Les noms inconnus comptent comme ordures ménagères – choisis ici le bon type."
+    "binHint": "Type de bac par entrée du calendrier. Les noms inconnus comptent comme ordures ménagères – choisis ici le bon type.",
+    "family": {
+      "figure": "Figurine",
+      "hair": "Cheveux",
+      "kinds": {
+        "classic": "Figurine au sac à dos",
+        "man": "Homme",
+        "woman": "Femme",
+        "boy": "Garçon",
+        "girl": "Fille"
+      },
+      "hairs": {
+        "brown": "bruns",
+        "black": "noirs",
+        "blond": "blonds",
+        "red": "roux",
+        "grey": "gris"
+      },
+      "pet": "Animal",
+      "pets": {
+        "cat": "Chat",
+        "dog": "Chien",
+        "both": "Chat et chien"
+      },
+      "playground": "Balançoire dans le jardin",
+      "playgrounds": {
+        "auto": "automatique (avec enfants)",
+        "on": "oui",
+        "off": "non"
+      },
+      "showNames": "Afficher les noms au-dessus des figurines"
+    }
   }
 }

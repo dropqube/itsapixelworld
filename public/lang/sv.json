@@ -35,7 +35,7 @@
     "logout": "Logga ut",
     "play": "▶ spela upp",
     "pause": "❚❚ paus",
-    "hint": "← → / klick: gå · ↑: hoppa · ↑ ↓: stege, soffa, säng, badkar · samla det som glittrar · skylt: historik, ⚙ styrning · tv, troféer, brevlåda och enheter går att klicka på",
+    "hint": "← → / klick: gå · ↑: hoppa · ↑ ↓: stege, soffa, säng, badkar, gunga · klicka på en person eller 1–6: byt · samla det som glittrar · skylt: historik, ⚙ styrning · tv, troféer, brevlåda och enheter går att klicka på",
     "forecast": "Solprognos",
     "forecastAfter": "Sol därefter",
     "weatherOnly": "Väderprognos",
@@ -118,7 +118,8 @@
     "dishIdle": "Diskmaskinen är redo.",
     "dishRunning": "Går",
     "dishPercent": ", {percent} %",
-    "dishUntil": " – klar kl. {end}"
+    "dishUntil": " – klar kl. {end}",
+    "woof": "Voff!"
   },
   "sun": {
     "nightBattery": "Solen sover. Batteriet försörjer huset.",
@@ -281,7 +282,8 @@
       "Brr, det är minusgrader ute.",
       "Mjau. Ingen är hemma."
     ],
-    "warningUntil": "⚠ {title} (till {until}) – tryck på mig!"
+    "warningUntil": "⚠ {title} (till {until}) – tryck på mig!",
+    "nobodyDog": "Voff. Ingen är hemma."
   },
   "best": {
     "today": "idag",
@@ -715,7 +717,6 @@
     "dish": "Diskmaskin",
     "dryer": "Torktumlare",
     "lamps": "Lampor",
-    "me": "Jag",
     "byDate": "efter datum",
     "xmas": "Jul",
     "newyear": "Nyårsafton",
@@ -748,7 +749,11 @@
     "on": "på",
     "off": "av",
     "atHome": "hemma",
-    "away": "borta"
+    "away": "borta",
+    "family": "Familj",
+    "allHome": "alla hemma",
+    "kidsOnly": "bara barnen",
+    "nobodyHome": "ingen hemma"
   },
   "bins": {
     "organic": "Matavfall",
@@ -795,15 +800,17 @@
       "curve": "Värmepump: värmekurva",
       "vent": "Ventilationssystem",
       "car": "Bil",
-      "home": "Vitvaror, lampor, närvaro",
-      "bins": "Sophämtning"
+      "home": "Vitvaror och lampor",
+      "bins": "Sophämtning",
+      "family": "Familj och husdjur"
     },
     "hints": {
       "energy": "Elnätet antingen som två sensorer (köp och försäljning) eller som en sensor med tecken (+/−).",
       "battery": "Effekten antingen som två sensorer (laddning och urladdning) eller som en sensor med tecken (+/−).",
       "forecast": "Dagsvärden i kWh, t.ex. från Solcast eller Forecast.Solar.",
       "meters": "Ständigt ökande mätare i kWh, som i energipanelen.",
-      "curve": "Två punkter: kall/mild utetemperatur och motsvarande framledningstemperatur, som number-entiteter."
+      "curve": "Två punkter: kall/mild utetemperatur och motsvarande framledningstemperatur, som number-entiteter.",
+      "family": "Du ser de som är hemma enligt Home Assistant. Utan kopplad person är den första figuren alltid kvar."
     },
     "fields": {
       "pv": "Soleffekt",
@@ -924,10 +931,47 @@
       "fridge": "Kylskåpets effekt",
       "lampWardrobe": "Hallampa",
       "lampSocket": "Lampa eller uttag vid dörren",
-      "me": "Person (figuren i huset)",
-      "cal": "Sophämtningskalender"
+      "me": "Person 1 (första figuren)",
+      "cal": "Sophämtningskalender",
+      "p2": "Person 2",
+      "p3": "Person 3",
+      "p4": "Person 4",
+      "p5": "Person 5",
+      "p6": "Person 6",
+      "carPlug": "Laddkabel ansluten (om plats saknas)"
     },
     "binAuto": "Automatiskt ({kind})",
-    "binHint": "Kärltyp per kalenderpost. Okända namn räknas som restavfall – välj rätt typ här."
+    "binHint": "Kärltyp per kalenderpost. Okända namn räknas som restavfall – välj rätt typ här.",
+    "family": {
+      "figure": "Figur",
+      "hair": "Hår",
+      "kinds": {
+        "classic": "Figur med ryggsäck",
+        "man": "Man",
+        "woman": "Kvinna",
+        "boy": "Pojke",
+        "girl": "Flicka"
+      },
+      "hairs": {
+        "brown": "brunt",
+        "black": "svart",
+        "blond": "blont",
+        "red": "rött",
+        "grey": "grått"
+      },
+      "pet": "Husdjur",
+      "pets": {
+        "cat": "Katt",
+        "dog": "Hund",
+        "both": "Katt och hund"
+      },
+      "playground": "Gunga i trädgården",
+      "playgrounds": {
+        "auto": "automatiskt (med barn)",
+        "on": "ja",
+        "off": "nej"
+      },
+      "showNames": "Visa namn ovanför figurerna"
+    }
   }
 }

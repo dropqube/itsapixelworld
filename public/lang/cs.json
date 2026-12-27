@@ -35,7 +35,7 @@
     "logout": "Odhlásit",
     "play": "▶ přehrát",
     "pause": "❚❚ pauza",
-    "hint": "← → / klik: chůze · ↑: skok · ↑ ↓: žebřík, pohovka, postel, vana · sbírejte třpytivé věci · cedule: historie, ⚙ ovládání · TV, poháry, schránka a zařízení jsou klikací",
+    "hint": "← → / klik: chůze · ↑: skok · ↑ ↓: žebřík, pohovka, postel, vana, houpačka · klik na osobu nebo 1–6: přepnout · sbírejte třpytivé věci · cedule: historie, ⚙ ovládání · TV, poháry, schránka a zařízení jsou klikací",
     "forecast": "Předpověď FV",
     "forecastAfter": "FV potom",
     "weatherOnly": "Předpověď počasí",
@@ -118,7 +118,8 @@
     "dishIdle": "Myčka je připravena.",
     "dishRunning": "Běží",
     "dishPercent": ", {percent} %",
-    "dishUntil": " – hotovo v {end}"
+    "dishUntil": " – hotovo v {end}",
+    "woof": "Haf!"
   },
   "sun": {
     "nightBattery": "Slunce spí. Dům běží z baterie.",
@@ -281,7 +282,8 @@
       "Brr, venku mrzne.",
       "Mňau. Nikdo není doma."
     ],
-    "warningUntil": "⚠ {title} (do {until}) – ťukněte na mě!"
+    "warningUntil": "⚠ {title} (do {until}) – ťukněte na mě!",
+    "nobodyDog": "Haf. Nikdo není doma."
   },
   "best": {
     "today": "dnes",
@@ -725,7 +727,6 @@
     "dish": "Myčka",
     "dryer": "Sušička",
     "lamps": "Světla",
-    "me": "Já",
     "byDate": "podle data",
     "xmas": "Vánoce",
     "newyear": "Silvestr",
@@ -758,7 +759,11 @@
     "on": "zap",
     "off": "vyp",
     "atHome": "doma",
-    "away": "pryč"
+    "away": "pryč",
+    "family": "Rodina",
+    "allHome": "všichni doma",
+    "kidsOnly": "jen děti",
+    "nobodyHome": "nikdo doma"
   },
   "bins": {
     "organic": "Bioodpad",
@@ -807,15 +812,17 @@
       "curve": "Tepelné čerpadlo: topná křivka",
       "vent": "Rekuperace",
       "car": "Auto",
-      "home": "Spotřebiče, světla, přítomnost",
-      "bins": "Svoz odpadu"
+      "home": "Spotřebiče a světla",
+      "bins": "Svoz odpadu",
+      "family": "Rodina a mazlíčci"
     },
     "hints": {
       "energy": "Síť buď jako dva senzory (odběr a dodávka), nebo jeden senzor se znaménkem.",
       "battery": "Výkon buď jako dva senzory (nabíjení a vybíjení), nebo jeden senzor se znaménkem.",
       "forecast": "Denní hodnoty v kWh, např. ze Solcast nebo Forecast.Solar.",
       "meters": "Stále rostoucí měřiče v kWh, jako v energetickém panelu.",
-      "curve": "Dva body: studená/mírná venkovní teplota a příslušná teplota výstupu, jako entity number."
+      "curve": "Dva body: studená/mírná venkovní teplota a příslušná teplota výstupu, jako entity number.",
+      "family": "Vidíte toho, kdo je podle Home Assistantu doma. Bez propojené osoby zůstává první postava vždy."
     },
     "fields": {
       "pv": "Výkon FV",
@@ -936,10 +943,47 @@
       "fridge": "Příkon lednice",
       "lampWardrobe": "Lampa u šatny",
       "lampSocket": "Lampa nebo zásuvka u dveří",
-      "me": "Osoba (postava v domě)",
-      "cal": "Kalendář svozu odpadu"
+      "me": "Osoba 1 (první postava)",
+      "cal": "Kalendář svozu odpadu",
+      "p2": "Osoba 2",
+      "p3": "Osoba 3",
+      "p4": "Osoba 4",
+      "p5": "Osoba 5",
+      "p6": "Osoba 6",
+      "carPlug": "Nabíjecí kabel připojen (pokud chybí poloha)"
     },
     "binAuto": "Automaticky ({kind})",
-    "binHint": "Druh popelnice pro každou položku kalendáře. Neznámé názvy se počítají jako směsný odpad – správný druh vyberte zde."
+    "binHint": "Druh popelnice pro každou položku kalendáře. Neznámé názvy se počítají jako směsný odpad – správný druh vyberte zde.",
+    "family": {
+      "figure": "Postava",
+      "hair": "Vlasy",
+      "kinds": {
+        "classic": "Postava s batohem",
+        "man": "Muž",
+        "woman": "Žena",
+        "boy": "Chlapec",
+        "girl": "Dívka"
+      },
+      "hairs": {
+        "brown": "hnědé",
+        "black": "černé",
+        "blond": "blond",
+        "red": "zrzavé",
+        "grey": "šedé"
+      },
+      "pet": "Mazlíček",
+      "pets": {
+        "cat": "Kočka",
+        "dog": "Pes",
+        "both": "Kočka a pes"
+      },
+      "playground": "Houpačka na zahradě",
+      "playgrounds": {
+        "auto": "automaticky (s dětmi)",
+        "on": "ano",
+        "off": "ne"
+      },
+      "showNames": "Zobrazit jména nad postavami"
+    }
   }
 }

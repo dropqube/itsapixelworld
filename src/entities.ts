@@ -19,9 +19,9 @@ export const E = {
   fan: '', ventHome: '', ventAway: '', ventBoost: '', ventCo2: '', ventHum: '', ventOutdoor: '', ventSupply: '', ventExtract: '', ventExhaust: '',
   ventRpm: '', ventFilter: '', ventPause: '', ventTarget: '', ventModus: '',
   // Auto
-  car: '', carSoc: '', carRest: '', carTracker: '',
+  car: '', carSoc: '', carRest: '', carTracker: '', carPlug: '',
   // Geräte, Lampen, Anwesenheit, Müll
-  dishState: '', dishDone: '', dishProgress: '', dishEnd: '', dishRinse: '', dryer: '', fridge: '', lampWardrobe: '', lampSocket: '', me: '', cal: '',
+  dishState: '', dishDone: '', dishProgress: '', dishEnd: '', dishRinse: '', dryer: '', fridge: '', lampWardrobe: '', lampSocket: '', me: '', p2: '', p3: '', p4: '', p5: '', p6: '', cal: '',
 };
 export type EntityKey = keyof typeof E;
 

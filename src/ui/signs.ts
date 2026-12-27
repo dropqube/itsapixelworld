@@ -8,7 +8,7 @@ import { dueBins, ext } from '../data/extras';
 import { BINX, GY, HX, MID } from '../scene/constants';
 import { K, OY, W, cam } from '../scene/view';
 import { WX } from '../scene/weather';
-import { ch, lift } from '../scene/moves';
+import { ch } from '../scene/moves';
 import { theme } from './theme';
 import { fmtSpeed, fmtTemp, tempValue, units } from '../units';
 import { E } from '../entities';
@@ -111,7 +111,7 @@ export function highlightNear() {
   document.querySelectorAll<HTMLElement>('.sign').forEach((e) => e.classList.toggle('near', e.dataset.k === best));
   // auf der Leiter und im Obergeschoss: Schilder vor der Figur werden durchsichtig
   for (const k of keys) {
-    const e = $('#s-' + k), [x, y] = SIGN[k], feet = GY - lift;
-    e.classList.toggle('behind', lift > 0 && Math.abs(ch.x - x) < e.offsetWidth / 2 / K + 12 && y > feet - 48 && y - e.offsetHeight / K < feet);
+    const e = $('#s-' + k), [x, y] = SIGN[k], feet = GY - ch.lift;
+    e.classList.toggle('behind', ch.lift > 0 && Math.abs(ch.x - x) < e.offsetWidth / 2 / K + 12 && y > feet - 48 && y - e.offsetHeight / K < feet);
   }
 }

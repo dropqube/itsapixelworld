@@ -5,13 +5,15 @@ import { bestText } from '../data/besttime';
 import { openReport } from './report';
 import { openOutlook } from './outlook';
 import { outlookHints, warnings, clockOf } from '../data/dwd';
-import { deco, dryerOn, dueBins, ext, fireworks } from '../data/extras';
+import { anyoneHome, deco, dryerOn, dueBins, ext, fireworks } from '../data/extras';
 import { $, clockS, nf, power } from '../format';
 import { L, locale } from '../i18n';
 import { carName, has } from '../config/features';
-import { GY, HX } from '../scene/constants';
 import { K, OY, cam } from '../scene/view';
-import { headPos, resting } from '../scene/moves';
+import { ch, headPos, resting } from '../scene/moves';
+import { smaller } from '../scene/household';
+import { speaker } from '../scene/pet';
+import { hasCat } from '../data/family';
 import { WX } from '../scene/weather';
 
 const SHOW_MS = 7000, PAUSE_MS = 9000;
@@ -51,7 +53,7 @@ function messages(): string[] {
   const best = bestText(true);
   if (best) list.push(best);
   if (!list.length) list.push(B.allGood);
-  return x.home ? list : [B.nobody, ...list];
+  return anyoneHome() ? list : [hasCat() ? B.nobody : B.nobodyDog, ...list];
 }
 
 const SAMPLES = L.bubble.samples;
@@ -102,9 +104,9 @@ export function playAllHints() {
 function place() {
   const b = el();
   if (!b.classList.contains('on')) return;
-  const away = !ext().home || resting() === 'bed';
-  // ohne Figur (oder wenn sie schläft) spricht die Katze: auf dem Zaun, bei Regen auf dem Sofa
-  const [x, y] = !away ? headPos() : WX.rain || WX.snow ? [HX + 134, 342] : [1148, GY - 50];
+  const away = !ch.present || resting() === 'bed';
+  // ohne Figur (oder wenn sie schläft) spricht das Haustier
+  const [x, y] = away ? speaker() : headPos(ch, smaller(ch));
   const width = $('#view').clientWidth, half = b.offsetWidth / 2;
   const px = (x - cam) * K, left = Math.max(half + 4, Math.min(width - half - 4, px));
   let top = Math.max(b.offsetHeight + 4, (y + OY) * K - 8);

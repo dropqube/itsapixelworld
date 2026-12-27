@@ -16,7 +16,9 @@ import { onControlChange, setUnlocked, toggleLamp } from './data/control';
 import { HW, HX, WW } from './scene/constants';
 import { weather } from './scene/weather';
 import { W, K, OY, cam, camT, still, setView } from './scene/view';
-import { goTo, pressDown, pressUp, relax, step, useLadder } from './scene/moves';
+import { ch, control, goTo, pressDown, pressUp, relax, step, useLadder } from './scene/moves';
+import { chooseByNumber, personAt } from './scene/household';
+import { bark } from './scene/pet';
 import { aimAt, onFind } from './scene/game';
 import { bindCaretaker, checkHouse } from './ui/caretaker';
 import { loadSprites } from './scene/sprites';
@@ -222,12 +224,13 @@ function pet() {
 /** anklickbare Dinge in der Szene */
 function use(spot: string) {
   const x = ext();
-  if (spot === 'sofa' || spot === 'bed' || spot === 'bath') { if (x.home) relax(spot); }
+  if (spot === 'sofa' || spot === 'bed' || spot === 'bath' || spot === 'swing') { if (ch.present) relax(spot); }
   else if (spot === 'ladder') useLadder();
   else if (spot === 'tv') openStats();
   else if (spot === 'shelf') openTrophies();
   else if (spot === 'mailbox') { openReport(); update(); }
   else if (spot === 'cat') pet();
+  else if (spot === 'dog') { bark(); say(L.house.woof); }
   else if (spot === 'heatpump') openMachine();
   else if (spot === 'sky' || spot === 'radar' || spot === 'beacon') openOutlook();
   else if (spot === 'wardrobe' || spot === 'socket') toggleLamp(spot).then((text) => { update(); say(text); });
@@ -245,7 +248,8 @@ view.addEventListener('pointerdown', (e) => {
 });
 view.addEventListener('pointermove', (e) => {
   const box = view.getBoundingClientRect();
-  view.style.cursor = hotspot((e.clientX - box.left) / K + cam, (e.clientY - box.top) / K - OY) ? 'pointer' : '';
+  const px = (e.clientX - box.left) / K + cam, py = (e.clientY - box.top) / K - OY;
+  view.style.cursor = hotspot(px, py) || personAt(px, py) ? 'pointer' : '';
   setView({ mouse: still ? 0 : ((e.clientX - box.left) / box.width - 0.5) * 2 });
   if (drag && Math.abs(e.clientX - drag.x) > 5) {
     drag.moved = true;
@@ -261,7 +265,9 @@ view.addEventListener('pointerup', (e) => {
     const x = (e.clientX - box.left) / K + cam, y = (e.clientY - box.top) / K - OY;
     const spot = hotspot(x, y);
     const item = aimAt(x, y);
-    if (item !== null) walkTo(item);
+    const person = personAt(x, y);
+    if (person) control(person);
+    else if (item !== null) walkTo(item);
     else if (spot) use(spot);
     // im Haus oben: über die Leiter ins Obergeschoss
     else goTo(x, x > HX + 14 && x < HX + HW - 14 && y > 206 && y < 296);
@@ -291,6 +297,7 @@ addEventListener('keydown', (e) => {
   if (dir) { e.preventDefault(); step(dir); }
   if (['ArrowUp', 'w', ' '].includes(e.key) && !(e.target as Element).matches('button')) { e.preventDefault(); pressUp(); }
   if (['ArrowDown', 's'].includes(e.key)) { e.preventDefault(); pressDown(); }
+  if (/^[1-6]$/.test(e.key) && !e.ctrlKey && !e.metaKey && !e.altKey) chooseByNumber(Number(e.key));
   if (e.key === 'Escape') { setSel(null); update(); }
 });
 // Nicht nur beim Fenster: auch wenn die Kopfzeile umbricht, ändert sich die Höhe der Szene.

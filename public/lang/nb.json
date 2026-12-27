@@ -35,7 +35,7 @@
     "logout": "Logg ut",
     "play": "▶ spill av",
     "pause": "❚❚ pause",
-    "hint": "← → / klikk: gå · ↑: hopp · ↑ ↓: stige, sofa, seng, badekar · samle det som glitrer · skilt: historikk, ⚙ styring · tv, trofeer, postkasse og enheter kan klikkes",
+    "hint": "← → / klikk: gå · ↑: hopp · ↑ ↓: stige, sofa, seng, badekar, huske · klikk på en person eller 1–6: bytt · samle det som glitrer · skilt: historikk, ⚙ styring · tv, trofeer, postkasse og enheter kan klikkes",
     "forecast": "Solprognose",
     "forecastAfter": "Sol deretter",
     "weatherOnly": "Værvarsel",
@@ -118,7 +118,8 @@
     "dishIdle": "Oppvaskmaskinen er klar.",
     "dishRunning": "Går",
     "dishPercent": ", {percent} %",
-    "dishUntil": " – ferdig kl. {end}"
+    "dishUntil": " – ferdig kl. {end}",
+    "woof": "Voff!"
   },
   "sun": {
     "nightBattery": "Solen sover. Batteriet forsyner huset.",
@@ -281,7 +282,8 @@
       "Brr, det er minusgrader ute.",
       "Mjau. Ingen er hjemme."
     ],
-    "warningUntil": "⚠ {title} (til {until}) – trykk på meg!"
+    "warningUntil": "⚠ {title} (til {until}) – trykk på meg!",
+    "nobodyDog": "Voff. Ingen er hjemme."
   },
   "best": {
     "today": "i dag",
@@ -715,7 +717,6 @@
     "dish": "Oppvaskmaskin",
     "dryer": "Tørketrommel",
     "lamps": "Lamper",
-    "me": "Meg",
     "byDate": "etter dato",
     "xmas": "Jul",
     "newyear": "Nyttårsaften",
@@ -748,7 +749,11 @@
     "on": "på",
     "off": "av",
     "atHome": "hjemme",
-    "away": "ute"
+    "away": "ute",
+    "family": "Familie",
+    "allHome": "alle hjemme",
+    "kidsOnly": "bare barna",
+    "nobodyHome": "ingen hjemme"
   },
   "bins": {
     "organic": "Matavfall",
@@ -795,15 +800,17 @@
       "curve": "Varmepumpe: varmekurve",
       "vent": "Ventilasjonsanlegg",
       "car": "Bil",
-      "home": "Hvitevarer, lamper, tilstedeværelse",
-      "bins": "Søppeltømming"
+      "home": "Hvitevarer og lamper",
+      "bins": "Søppeltømming",
+      "family": "Familie og kjæledyr"
     },
     "hints": {
       "energy": "Nettet enten som to sensorer (kjøp og salg) eller som én sensor med fortegn.",
       "battery": "Effekten enten som to sensorer (lading og utlading) eller som én sensor med fortegn.",
       "forecast": "Dagsverdier i kWh, f.eks. fra Solcast eller Forecast.Solar.",
       "meters": "Stadig økende målere i kWh, som i energidashbordet.",
-      "curve": "To punkter: kald/mild utetemperatur og tilhørende turtemperatur, som number-entiteter."
+      "curve": "To punkter: kald/mild utetemperatur og tilhørende turtemperatur, som number-entiteter.",
+      "family": "Du ser dem som er hjemme ifølge Home Assistant. Uten tilknyttet person blir den første figuren alltid værende."
     },
     "fields": {
       "pv": "Soleffekt",
@@ -924,10 +931,47 @@
       "fridge": "Kjøleskapets effekt",
       "lampWardrobe": "Gangelampe",
       "lampSocket": "Lampe eller stikkontakt ved døren",
-      "me": "Person (figuren i huset)",
-      "cal": "Tømmekalender"
+      "me": "Person 1 (første figur)",
+      "cal": "Tømmekalender",
+      "p2": "Person 2",
+      "p3": "Person 3",
+      "p4": "Person 4",
+      "p5": "Person 5",
+      "p6": "Person 6",
+      "carPlug": "Ladekabel tilkoblet (hvis posisjon mangler)"
     },
     "binAuto": "Automatisk ({kind})",
-    "binHint": "Dunktype per kalenderoppføring. Ukjente navn regnes som restavfall – velg riktig type her."
+    "binHint": "Dunktype per kalenderoppføring. Ukjente navn regnes som restavfall – velg riktig type her.",
+    "family": {
+      "figure": "Figur",
+      "hair": "Hår",
+      "kinds": {
+        "classic": "Figur med ryggsekk",
+        "man": "Mann",
+        "woman": "Kvinne",
+        "boy": "Gutt",
+        "girl": "Jente"
+      },
+      "hairs": {
+        "brown": "brunt",
+        "black": "svart",
+        "blond": "blondt",
+        "red": "rødt",
+        "grey": "grått"
+      },
+      "pet": "Kjæledyr",
+      "pets": {
+        "cat": "Katt",
+        "dog": "Hund",
+        "both": "Katt og hund"
+      },
+      "playground": "Huske i hagen",
+      "playgrounds": {
+        "auto": "automatisk (med barn)",
+        "on": "ja",
+        "off": "nei"
+      },
+      "showNames": "Vis navn over figurene"
+    }
   }
 }

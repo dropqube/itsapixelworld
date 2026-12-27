@@ -1,6 +1,7 @@
 /* Beispieldaten ohne Verbindung: ein erfundener Winter- und ein erfundener Sommertag. */
 import type { Dataset, Point, Thermo, Vent } from '../state';
 import type { Extras } from './extras';
+import { SAMPLE_NAMES } from './family';
 import { L, locale } from '../i18n';
 
 const vent = (filterDue: string): Vent => ({
@@ -11,7 +12,7 @@ const vent = (filterDue: string): Vent => ({
 
 const extras = (): Extras => ({
   dish: 'idle', dishProgress: null, dishEnd: null, rinseLow: false, dryerW: null, fridgeW: null,
-  wardrobe: false, socket: false, home: true, carHome: true,
+  wardrobe: false, socket: false, people: Array(6).fill(true), names: SAMPLE_NAMES, carHome: true,
   machine: { flow: 32, ret: 28, phe: 33, evaIn: 27, evaOut: 29, litres: 12, cop: 3.8, copDay: 3.6, copAvg: 3.7, compressor: true, starts: 4, air: 2, hz: 40, discharge: 52, eev: 120, fanRpm: 620, pumpPct: 40, pump: true, target: 32, defrosts: 100, way: 'room' },
   curve: { cold: -10, warm: 15, vCold: 38, vWarm: 26 },
 });
@@ -23,7 +24,8 @@ const demoDay = (h: number): Partial<Extras> => {
     dish, dishProgress: dish === 'run' ? Math.round(((h - 12.5) / 1.5) * 100) : null, dishEnd: dish === 'run' ? 14 : null,
     dryerW: h >= 15 && h < 16.5 ? 850 : 0, fridgeW: (h * 3) % 2 < 1 ? 85 : 2,
     wardrobe: h < 7 || h >= 20.5, socket: h >= 18.5 && h < 23,
-    home: !(h >= 8 && h < 10.5), carHome: !(h >= 8 && h < 10.5),
+    // Arbeit, Einkauf, Schule
+    people: [!(h >= 8 && h < 10.5), !(h >= 14.5 && h < 16), ...Array(4).fill(!(h >= 7.75 && h < 11.25))], carHome: !(h >= 8 && h < 10.5),
   };
 };
 

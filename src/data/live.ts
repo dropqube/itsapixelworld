@@ -13,6 +13,7 @@ import { USER_DATA_KEY, config, sanitize, setConfig, site } from '../config/stor
 import { suggest, type Device, type EnergySource, type RegistryEntry, type State } from '../config/suggest';
 import type { Dataset, Point, Thermo, Vent } from '../state';
 import type { Extras } from './extras';
+import { PEOPLE } from './family';
 
 const TOKEN_KEY = 'ipwAuth';
 
@@ -332,14 +333,24 @@ function vent(): Vent {
   };
 }
 
+/** zuletzt bekannter Aufenthalt je Entität: überbrückt kurze Aussetzer */
+const lastSeen = new Map<string, { home: boolean; at: number }>();
+const GAP_MS = 10 * 60_000;
+/** nur „home“ zählt als daheim; null, wenn es auch nach der Überbrückung niemand weiß */
+function atHome(k: EntityKey): boolean | null {
+  const id = E[k], state = id ? st(k)?.state : undefined;
+  if (!id) return null;
+  if (state && state !== 'unknown' && state !== 'unavailable') { lastSeen.set(id, { home: state === 'home', at: Date.now() }); return state === 'home'; }
+  const last = lastSeen.get(id);
+  return last && Date.now() - last.at < GAP_MS ? last.home : null;
+}
+
 function extras(): Extras {
   const flag = (k: EntityKey) => (st(k)?.state === 'on' ? true : st(k)?.state === 'off' ? false : null);
   const run = st('dishState')?.state;
   const done = run === 'finished' || st('dishDone')?.state === 'present';
   const end = Date.parse(st('dishEnd')?.state);
   const d = new Date(end);
-  // unbekannt zählt als daheim, sonst verschwindet die Figur bei jeder Störung
-  const atHome = (k: EntityKey) => ['home', 'unknown', 'unavailable'].includes(st(k)?.state ?? 'home');
   const curve = [celsius('kCold'), celsius('kWarm'), celsius('kVlCold'), celsius('kVlWarm')];
   return {
     dish: run === 'run' ? 'run' : done ? 'done' : run && run !== 'unavailable' ? 'idle' : null,
@@ -347,7 +358,8 @@ function extras(): Extras {
     rinseLow: st('dishRinse')?.state === 'present',
     dryerW: wattsOrNull('dryer'), fridgeW: wattsOrNull('fridge'),
     wardrobe: flag('lampWardrobe'), socket: flag('lampSocket'),
-    home: atHome('me'), carHome: atHome('carTracker'),
+    people: PEOPLE.map((k) => (E[k] ? atHome(k) === true : k === 'me')), names: PEOPLE.map((k) => String(st(k)?.attributes?.friendly_name ?? '')),
+    carHome: atHome('carTracker') ?? (E.carPlug ? st('carPlug')?.state !== 'off' : true),
     machine: {
       flow: celsius('mFlow'), ret: celsius('mReturn'), phe: celsius('mPhe'), evaIn: celsius('mEvaIn'), evaOut: celsius('mEvaOut'),
       litres: toLmin(num('mLitres'), unit('mLitres')), cop: num('copLive'), copDay: num('copDay'), copAvg: num('copAvg'),

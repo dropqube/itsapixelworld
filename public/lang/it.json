@@ -35,7 +35,7 @@
     "logout": "Esci",
     "play": "▶ avvia",
     "pause": "❚❚ pausa",
-    "hint": "← → / clic: cammina · ↑: salta · ↑ ↓: scala, divano, letto, vasca · raccogli ciò che luccica · cartello: storico, ⚙ comandi · TV, trofei, cassetta della posta e apparecchi sono cliccabili",
+    "hint": "← → / clic: cammina · ↑: salta · ↑ ↓: scala, divano, letto, vasca, altalena · clic su una persona o 1–6: cambia · raccogli ciò che luccica · cartello: storico, ⚙ comandi · TV, trofei, cassetta della posta e apparecchi sono cliccabili",
     "forecast": "Previsione FV",
     "forecastAfter": "FV dopo",
     "weatherOnly": "Previsioni meteo",
@@ -118,7 +118,8 @@
     "dishIdle": "La lavastoviglie è pronta.",
     "dishRunning": "In funzione",
     "dishPercent": ", {percent} %",
-    "dishUntil": " – finisce alle {end}"
+    "dishUntil": " – finisce alle {end}",
+    "woof": "Bau!"
   },
   "sun": {
     "nightBattery": "Il sole dorme. La batteria alimenta la casa.",
@@ -281,7 +282,8 @@
       "Brr, fuori si gela.",
       "Miao. In casa non c’è nessuno."
     ],
-    "warningUntil": "⚠ {title} (fino a {until}) – toccami!"
+    "warningUntil": "⚠ {title} (fino a {until}) – toccami!",
+    "nobodyDog": "Bau. In casa non c’è nessuno."
   },
   "best": {
     "today": "oggi",
@@ -720,7 +722,6 @@
     "dish": "Lavastoviglie",
     "dryer": "Asciugatrice",
     "lamps": "Lampade",
-    "me": "Io",
     "byDate": "in base alla data",
     "xmas": "Natale",
     "newyear": "San Silvestro",
@@ -753,7 +754,11 @@
     "on": "acceso",
     "off": "spento",
     "atHome": "a casa",
-    "away": "fuori"
+    "away": "fuori",
+    "family": "Famiglia",
+    "allHome": "tutti in casa",
+    "kidsOnly": "solo i bambini",
+    "nobodyHome": "nessuno in casa"
   },
   "bins": {
     "organic": "Organico",
@@ -801,15 +806,17 @@
       "curve": "Pompa di calore: curva climatica",
       "vent": "Impianto di ventilazione",
       "car": "Auto",
-      "home": "Elettrodomestici, lampade, presenza",
-      "bins": "Raccolta rifiuti"
+      "home": "Elettrodomestici e lampade",
+      "bins": "Raccolta rifiuti",
+      "family": "Famiglia e animali"
     },
     "hints": {
       "energy": "Rete: due sensori (prelievo e immissione) oppure un solo sensore con segno.",
       "battery": "Potenza: due sensori (carica e scarica) oppure un solo sensore con segno.",
       "forecast": "Valori giornalieri in kWh, ad es. da Solcast o Forecast.Solar.",
       "meters": "Contatori sempre crescenti in kWh, come nella dashboard Energia.",
-      "curve": "Due punti: temperatura esterna fredda/mite e la relativa temperatura di mandata, come entità number."
+      "curve": "Due punti: temperatura esterna fredda/mite e la relativa temperatura di mandata, come entità number.",
+      "family": "Si vede chi è in casa secondo Home Assistant. Senza persona collegata il primo personaggio resta sempre."
     },
     "fields": {
       "pv": "Potenza solare",
@@ -930,10 +937,47 @@
       "fridge": "Potenza frigorifero",
       "lampWardrobe": "Lampada del guardaroba",
       "lampSocket": "Lampada o presa vicino alla porta",
-      "me": "Persona (personaggio in casa)",
-      "cal": "Calendario rifiuti"
+      "me": "Persona 1 (primo personaggio)",
+      "cal": "Calendario rifiuti",
+      "p2": "Persona 2",
+      "p3": "Persona 3",
+      "p4": "Persona 4",
+      "p5": "Persona 5",
+      "p6": "Persona 6",
+      "carPlug": "Cavo di ricarica collegato (se manca la posizione)"
     },
     "binAuto": "Automatico ({kind})",
-    "binHint": "Tipo di bidone per ogni voce del calendario. I nomi sconosciuti contano come indifferenziata: scegli qui il tipo giusto."
+    "binHint": "Tipo di bidone per ogni voce del calendario. I nomi sconosciuti contano come indifferenziata: scegli qui il tipo giusto.",
+    "family": {
+      "figure": "Personaggio",
+      "hair": "Capelli",
+      "kinds": {
+        "classic": "Personaggio con zaino",
+        "man": "Uomo",
+        "woman": "Donna",
+        "boy": "Bambino",
+        "girl": "Bambina"
+      },
+      "hairs": {
+        "brown": "castani",
+        "black": "neri",
+        "blond": "biondi",
+        "red": "rossi",
+        "grey": "grigi"
+      },
+      "pet": "Animale",
+      "pets": {
+        "cat": "Gatto",
+        "dog": "Cane",
+        "both": "Gatto e cane"
+      },
+      "playground": "Altalena in giardino",
+      "playgrounds": {
+        "auto": "automatico (con bambini)",
+        "on": "sì",
+        "off": "no"
+      },
+      "showNames": "Mostra i nomi sopra i personaggi"
+    }
   }
 }

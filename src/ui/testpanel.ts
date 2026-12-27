@@ -1,6 +1,7 @@
 /* Test-Schalter: Anlässe und Gerätezustände durchprobieren. Ändert nur die Anzeige. */
 import { mode, occasion, seasonOverride, setH, setOccasion, setPlaying, setSeasonOverride } from '../state';
 import { test } from '../data/extras';
+import { testPet } from '../data/family';
 import { L } from '../i18n';
 import { carName } from '../config/features';
 import { $, esc } from '../format';
@@ -10,7 +11,7 @@ import { shootingStar } from '../scene/night';
 import { spawnTest } from '../scene/game';
 import { simulateFailure } from './caretaker';
 
-type Row = [key: keyof typeof test | 'occasion' | 'season', label: string, options: [string, string][]];
+type Row = [key: keyof typeof test | 'occasion' | 'season' | 'pet', label: string, options: [string, string][]];
 const T = L.test;
 const rows = (): Row[] => {
   const asReported: [string, string] = ['auto', T.asReported], byDate: [string, string] = ['auto', T.byDate];
@@ -24,7 +25,8 @@ const rows = (): Row[] => {
     ['dish', T.dish, [asReported, ['idle', T.ready], ['run', T.running], ['done', T.done]]],
     ['dryer', T.dryer, [asReported, ['on', T.running], ['off', T.off]]],
     ['lamps', T.lamps, [asReported, ['on', T.on], ['off', T.off]]],
-    ['me', T.me, [asReported, ['home', T.atHome], ['away', T.away]]],
+    ['me', T.family, [asReported, ['home', T.allHome], ['kids', T.kidsOnly], ['away', T.nobodyHome]]],
+    ['pet', L.setup.family.pet, [['auto', T.asReported], ...Object.entries(L.setup.family.pets)]],
     ['car', carName(), [asReported, ['home', T.atHome], ['away', T.away]]],
   ];
 };
@@ -58,6 +60,7 @@ export function bindTestPanel(changed: () => void) {
       if (s.value === 'newyear' && mode === 'demo') { setPlaying(false); setH(23.9); }
     }
     else if (s.name === 'season') setSeasonOverride(s.value);
+    else if (s.name === 'pet') testPet.value = s.value;
     else test[s.name as keyof typeof test] = s.value;
     changed();
   });

@@ -1,18 +1,23 @@
 /* Spielschleife: setzt die Ebenen zu einem Bild zusammen (max. 30 Bilder/s) */
 import { D, H, mode, playing, setH, setPlaying, season, binList } from '../state';
-import { WW, WH, PAD } from './constants';
+import { NARROW, WIDE, WW, WH, PAD, setWorld } from './constants';
 import { g, setG, hex, mix, css } from './draw';
 import { main, gv, mainCanvas, glowCanvas, wc, wg, lm, mc, mg, sk, ac, acg } from './surfaces';
 import { W, Ht, OY, cam, camT, T, mouse, light, dusk, still, setView } from './view';
 import { WX } from './weather';
 import { L, bake } from './landscape';
 import { paintSky, sky } from './sky';
-import { figure, cat, meadow } from './actors';
-import { advance, ch, goTo } from './moves';
+import { figures, cat, dozing, meadow, tags } from './actors';
+import { bodies, ch, goTo } from './moves';
+import { live } from './household';
+import { driveCar, drawCar } from './car';
+import { dogStep, drawDog } from './pet';
+import { drawSwing } from './swing';
+import { playground } from '../data/family';
 import { cozyAir } from './cozy';
 import { lightmap } from './light';
 import { dynamic, emissive, precipitation, reflections } from './effects';
-import { deco, ext } from '../data/extras';
+import { deco } from '../data/extras';
 import { underground } from './underground';
 import { garden } from './garden';
 import { loot } from './game';
@@ -40,7 +45,11 @@ function frame(ts: number) {
     if (H >= D.to) { setH(D.to); setPlaying(false); hooks.ended(); hooks.tick(); }
     else if (acc > 0.12) { acc = 0; hooks.tick(); }
   }
-  if (advance(dt)) {
+  // mit Spielecke ist der Garten breiter
+  const width = playground() ? WIDE : NARROW;
+  if (width !== WW) { setWorld(width); resize(); }
+  driveCar(dt); dogStep(dt);
+  if (live(dt)) {
     hooks.moved();
     if (W < WW) setView({ camT: Math.max(0, Math.min(WW - W, ch.x - W / 2)) });
   }
@@ -51,7 +60,7 @@ function frame(ts: number) {
   setView({ dusk: Math.max(0, 1 - Math.min(Math.abs(h - D.rise), Math.abs(h - D.set)) / 1.4) * (1 - WX.cloud * 0.65) });
   const sKey = [Math.round(H * 12), WX.cond, WX.cloud, W, Ht, mode].join();
   if (sKey !== skyKey) { skyKey = sKey; paintSky(); }
-  const bKey = [season(), WX.snow > 0, binList().join(), mode, deco(), ext().carHome, revision].join();
+  const bKey = [season(), WX.snow > 0, binList().join(), mode, deco(), WW, revision].join();
   if (bKey !== bakeKey) { bakeKey = bKey; bake(); }
 
   gv.setTransform(0.5, 0, 0, 0.5, 0, 0);
@@ -80,7 +89,7 @@ function frame(ts: number) {
   g.drawImage(layers.house, -PAD - cam, OY);
   g.save();
   g.translate(-cam, OY);
-  dynamic(undefined); underground(); meadow(season(), WX.snow > 0); garden();
+  drawSwing(); drawCar(false); dynamic(undefined); underground(); meadow(season(), WX.snow > 0); garden(); drawCar(true);
   g.restore();
   g.drawImage(layers.front, Math.round(-PAD - cam * 1.12 - mouse * 16 + WW * 0.06), OY + 2);
 
@@ -100,7 +109,7 @@ function frame(ts: number) {
   g.clearRect(0, 0, W, Ht);
   g.save();
   g.translate(-cam, OY);
-  cat(); figure();
+  cat(); drawDog(); figures();
   g.restore();
   mg.globalCompositeOperation = 'source-over';
   mg.clearRect(0, 0, W, Ht);
@@ -123,7 +132,8 @@ function frame(ts: number) {
   gv.globalCompositeOperation = 'destination-out';
   gv.drawImage(ac, 0, 0);
   gv.globalCompositeOperation = 'source-over';
-  cozyAir();
+  for (const b of bodies) if (b.present) cozyAir(b, dozing(b));
+  tags();
   precipitation(dt);
   if (cam !== lastCam) { lastCam = cam; hooks.camera(); }
 }

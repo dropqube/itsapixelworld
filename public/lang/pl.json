@@ -35,7 +35,7 @@
     "logout": "Wyloguj",
     "play": "▶ odtwórz",
     "pause": "❚❚ pauza",
-    "hint": "← → / klik: chodzenie · ↑: skok · ↑ ↓: drabina, sofa, łóżko, wanna · zbieraj to, co błyszczy · tabliczka: historia, ⚙ sterowanie · TV, puchary, skrzynka i urządzenia są klikalne",
+    "hint": "← → / klik: chodzenie · ↑: skok · ↑ ↓: drabina, sofa, łóżko, wanna, huśtawka · klik na osobę lub 1–6: zmiana · zbieraj to, co błyszczy · tabliczka: historia, ⚙ sterowanie · TV, puchary, skrzynka i urządzenia są klikalne",
     "forecast": "Prognoza PV",
     "forecastAfter": "PV potem",
     "weatherOnly": "Prognoza pogody",
@@ -118,7 +118,8 @@
     "dishIdle": "Zmywarka jest gotowa.",
     "dishRunning": "Pracuje",
     "dishPercent": ", {percent} %",
-    "dishUntil": " – koniec o {end}"
+    "dishUntil": " – koniec o {end}",
+    "woof": "Hau!"
   },
   "sun": {
     "nightBattery": "Słońce śpi. Dom działa na baterii.",
@@ -281,7 +282,8 @@
       "Brr, na dworze mróz.",
       "Miau. Nikogo nie ma w domu."
     ],
-    "warningUntil": "⚠ {title} (do {until}) – stuknij mnie!"
+    "warningUntil": "⚠ {title} (do {until}) – stuknij mnie!",
+    "nobodyDog": "Hau. Nikogo nie ma w domu."
   },
   "best": {
     "today": "dziś",
@@ -725,7 +727,6 @@
     "dish": "Zmywarka",
     "dryer": "Suszarka",
     "lamps": "Lampy",
-    "me": "Ja",
     "byDate": "wg daty",
     "xmas": "Boże Narodzenie",
     "newyear": "Sylwester",
@@ -758,7 +759,11 @@
     "on": "wł.",
     "off": "wył.",
     "atHome": "w domu",
-    "away": "poza domem"
+    "away": "poza domem",
+    "family": "Rodzina",
+    "allHome": "wszyscy w domu",
+    "kidsOnly": "tylko dzieci",
+    "nobodyHome": "nikogo w domu"
   },
   "bins": {
     "organic": "Odpady bio",
@@ -807,15 +812,17 @@
       "curve": "Pompa ciepła: krzywa grzewcza",
       "vent": "Rekuperacja",
       "car": "Auto",
-      "home": "AGD, lampy, obecność",
-      "bins": "Wywóz odpadów"
+      "home": "AGD i lampy",
+      "bins": "Wywóz odpadów",
+      "family": "Rodzina i zwierzęta"
     },
     "hints": {
       "energy": "Sieć jako dwa sensory (pobór i oddawanie) albo jeden sensor ze znakiem.",
       "battery": "Moc jako dwa sensory (ładowanie i rozładowanie) albo jeden sensor ze znakiem.",
       "forecast": "Wartości dzienne w kWh, np. z Solcast lub Forecast.Solar.",
       "meters": "Stale rosnące liczniki w kWh, jak w panelu Energia.",
-      "curve": "Dwa punkty: zimna/łagodna temperatura zewnętrzna i odpowiednia temperatura zasilania, jako encje number."
+      "curve": "Dwa punkty: zimna/łagodna temperatura zewnętrzna i odpowiednia temperatura zasilania, jako encje number.",
+      "family": "Widać tych, którzy według Home Assistant są w domu. Bez przypisanej osoby pierwsza postać zostaje zawsze."
     },
     "fields": {
       "pv": "Moc PV",
@@ -936,10 +943,47 @@
       "fridge": "Moc lodówki",
       "lampWardrobe": "Lampa przy szafie",
       "lampSocket": "Lampa lub gniazdko przy drzwiach",
-      "me": "Osoba (postać w domu)",
-      "cal": "Kalendarz wywozu odpadów"
+      "me": "Osoba 1 (pierwsza postać)",
+      "cal": "Kalendarz wywozu odpadów",
+      "p2": "Osoba 2",
+      "p3": "Osoba 3",
+      "p4": "Osoba 4",
+      "p5": "Osoba 5",
+      "p6": "Osoba 6",
+      "carPlug": "Kabel ładowania podłączony (gdy brak lokalizacji)"
     },
     "binAuto": "Automatycznie ({kind})",
-    "binHint": "Rodzaj pojemnika dla każdego wpisu w kalendarzu. Nierozpoznane nazwy liczą się jako odpady zmieszane – wybierz tu właściwy rodzaj."
+    "binHint": "Rodzaj pojemnika dla każdego wpisu w kalendarzu. Nierozpoznane nazwy liczą się jako odpady zmieszane – wybierz tu właściwy rodzaj.",
+    "family": {
+      "figure": "Postać",
+      "hair": "Włosy",
+      "kinds": {
+        "classic": "Postać z plecakiem",
+        "man": "Mężczyzna",
+        "woman": "Kobieta",
+        "boy": "Chłopiec",
+        "girl": "Dziewczynka"
+      },
+      "hairs": {
+        "brown": "brązowe",
+        "black": "czarne",
+        "blond": "blond",
+        "red": "rude",
+        "grey": "siwe"
+      },
+      "pet": "Zwierzę",
+      "pets": {
+        "cat": "Kot",
+        "dog": "Pies",
+        "both": "Kot i pies"
+      },
+      "playground": "Huśtawka w ogrodzie",
+      "playgrounds": {
+        "auto": "automatycznie (z dziećmi)",
+        "on": "tak",
+        "off": "nie"
+      },
+      "showNames": "Pokaż imiona nad postaciami"
+    }
   }
 }
