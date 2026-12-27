@@ -59,8 +59,11 @@ function sendLater(key: Target | Profile, value: number, run: () => Promise<bool
   pending[key] = value;
   message = L.control.soon;
   window.clearTimeout(timers[key]);
-  timers[key] = window.setTimeout(async () => {
-    if (!(await run())) delete pending[key];
+  const mine = timers[key] = window.setTimeout(async () => {
+    const ok = await run();
+    // inzwischen weitergeklickt: der neuere Auftrag behält seinen Zeitgeber, sonst ließe er sich nicht mehr sperren
+    if (timers[key] !== mine) return;
+    if (!ok) delete pending[key];
     timers[key] = window.setTimeout(() => { delete pending[key]; changed(); }, CONFIRM_MS);
     changed();
   }, SEND_DELAY);

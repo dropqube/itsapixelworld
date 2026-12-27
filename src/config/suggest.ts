@@ -60,7 +60,7 @@ export function suggest(current: Config, src: Sources): { config: Config; added:
   set('weather', ids.find((id) => id.startsWith('weather.')));
   set('rise', 'sensor.sun_next_rising');
   set('set', 'sensor.sun_next_setting');
-  set('me', ids.find((id) => id.startsWith('person.') && byId.get(id)!.attributes.user_id === src.userId));
+  if (src.userId) set('me', ids.find((id) => id.startsWith('person.') && byId.get(id)!.attributes.user_id === src.userId));
   set('cal', find(/abfall|muell|müll|waste|trash|garbage|recycl|entsorg|bin_collection/, () => true, 'calendar') ?? ids.find((id) => id.startsWith('calendar.') && platform(id) === 'waste_collection_schedule'));
   const one = (domain: string) => { const list = ids.filter((id) => id.startsWith(domain + '.')); return list.length === 1 ? list[0] : undefined; };
   set('water', one('water_heater'));

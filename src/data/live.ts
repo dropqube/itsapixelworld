@@ -1,11 +1,11 @@
 /* Verbindung zu Home Assistant über die offizielle Bibliothek */
 import { binName } from '../bins';
 import {
-  getAuth, createConnection, createLongLivedTokenAuth, subscribeEntities,
+  Auth, getAuth, createConnection, createLongLivedTokenAuth, subscribeEntities,
   ERR_INVALID_AUTH, ERR_CANNOT_CONNECT, ERR_HASS_HOST_REQUIRED, ERR_INVALID_HTTPS_TO_HTTP,
-  type Auth, type AuthData, type Connection, type HassEntities,
+  type AuthData, type Connection, type HassEntities,
 } from 'home-assistant-js-websocket';
-import { DWD, E, FORECAST, usedIds, type EntityKey } from '../entities';
+import { E, FORECAST, type EntityKey } from '../entities';
 import { stateName } from '../format';
 import { L, LANG_KEY, lang, locale, toLang } from '../i18n';
 import { setUnitSystem, toC, toKmh, toLmin, toMm, units } from '../units';
@@ -20,7 +20,9 @@ let conn: Connection | null = null;
 let auth: Auth | null = null;
 let states: HassEntities = {};
 let history: { pts: Point[]; day: Dataset['day'] | null } = { pts: [], day: null };
-let forecast: { temperature?: number; templow?: number; condition?: string }[] = [];
+interface DayRow { datetime: string; is_daytime?: boolean; temperature?: number; templow?: number; condition?: string }
+/** Tagesvorhersage je Kalendertag (Schlüssel: dayKey) */
+let forecast = new Map<string, Omit<DayRow, 'datetime'>>();
 let events: { start: string; summary: string }[] = [];
 let timer: number | undefined;
 let changed = () => {};
@@ -102,7 +104,11 @@ export function disconnectLive() {
 
 export async function logout() {
   disconnectLive();
-  try { await auth?.revoke(); } finally { saveTokens(null); auth = null; }
+  const stored = await loadTokens();
+  // lokal abgemeldet wird immer, auch wenn der Server nicht erreichbar ist
+  saveTokens(null);
+  auth = null;
+  if (stored) await new Auth(stored).revoke().catch((e) => console.warn(e));
 }
 
 const request = <T>(message: { type: string; [k: string]: unknown }) =>
@@ -121,7 +127,8 @@ async function loadSetup(tokenLogin: boolean) {
   if (typeof core.latitude === 'number') site.latitude = core.latitude;
   if (core.currency) site.currency = core.currency;
   setUnitSystem(core.unit_system);
-  const wanted = config.options.language === 'auto' ? toLang(language.value?.language ?? core.language) : config.options.language;
+  // immer über toLang: ein Kürzel ohne Sprachdatei (etwa „de-DE“ aus einer Importdatei) lüde die Seite sonst endlos neu
+  const wanted = toLang(config.options.language === 'auto' ? language.value?.language ?? core.language : config.options.language);
   if (wanted) {
     localStorage.setItem(LANG_KEY, wanted);
     // mit Token würde das Neuladen die Anmeldung verlieren – dort gilt die Sprache ab dem nächsten Start
@@ -142,7 +149,6 @@ export async function saveSetup(next: typeof config): Promise<boolean> {
   return remote;
 }
 
-/** alle Entitäten für die Auswahllisten der Einrichtung */
 /** alle Namen aus dem Abfallkalender, für die Wahl der Tonnenart in der Einrichtung */
 export async function calendarNames(id: string): Promise<string[]> {
   const result = await request<{ response?: Record<string, { events?: { summary: unknown }[] }> }>(
@@ -150,6 +156,7 @@ export async function calendarNames(id: string): Promise<string[]> {
   return [...new Set((result?.response?.[id]?.events ?? []).map((e) => binName(e.summary)))];
 }
 
+/** alle Entitäten für die Auswahllisten der Einrichtung */
 export const allStates = () => request<State[]>({ type: 'get_states' });
 
 export async function suggestSetup(current: typeof config) {
@@ -232,6 +239,22 @@ export function toPoints(s: Stats, origin: number, shift = 0): Point[] {
   return [...rows.entries()].sort((a, b) => a[0] - b[0]).map((e) => e[1]);
 }
 
+const dayKey = (d: Date) => `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
+
+/** Vorhersage nach Kalendertagen: Dienste beginnen mal mit heute, mal mit morgen, und manche liefern Tag und Nacht getrennt */
+function byDay(rows: DayRow[], unit: string | null) {
+  const days: typeof forecast = new Map();
+  for (const f of rows) {
+    // ein reines Datum meint den örtlichen Tag, nicht Mitternacht UTC
+    const key = dayKey(new Date(/^\d{4}-\d\d-\d\d$/.test(f.datetime) ? f.datetime + 'T00:00:00' : f.datetime));
+    const known = days.get(key), temperature = toC(f.temperature, unit), templow = toC(f.templow, unit);
+    if (f.is_daytime === false) days.set(key, { ...known, templow: temperature, condition: known?.condition ?? f.condition });
+    else if (f.is_daytime) days.set(key, { ...known, temperature, condition: f.condition });
+    else if (!known) days.set(key, { temperature, templow, condition: f.condition });
+  }
+  return days;
+}
+
 async function loadHistory() {
   if (!conn) return;
   const c = conn;
@@ -247,7 +270,9 @@ async function loadHistory() {
   const [s, day, fc, ev, hr] = await Promise.all([
     stats(Date.now() - 864e5, SERIES.map((k) => E[k]), '5minute', ['mean'], { power: 'W', temperature: '°C' }),
     stats(midnight.getTime(), [E.total, E.totImp, E.totExp], 'day', ['change'], { energy: 'kWh' }),
-    E.weather ? response<{ forecast?: typeof forecast }>('weather', 'get_forecasts', { type: 'daily' }, E.weather) : null,
+    // manche Dienste (etwa NWS in den USA) kennen keine Tageswerte, nur Tag und Nacht getrennt
+    E.weather ? response<{ forecast?: DayRow[] }>('weather', 'get_forecasts', { type: 'daily' }, E.weather)
+      .then((r) => (r?.response?.[E.weather]?.forecast?.length ? r : response<{ forecast?: DayRow[] }>('weather', 'get_forecasts', { type: 'twice_daily' }, E.weather))) : null,
     E.cal ? response<{ events?: typeof events }>('calendar', 'get_events', { duration: { days: 45 } }, E.cal) : null,
     E.weather ? response<{ forecast?: HourRow[] }>('weather', 'get_forecasts', { type: 'hourly' }, E.weather) : null,
   ]);
@@ -257,7 +282,7 @@ async function loadHistory() {
     precipitation: toMm(h.precipitation, weatherUnit('precipitation_unit')), wind_speed: toKmh(h.wind_speed, weatherUnit('wind_speed_unit')),
   }));
   history = { pts: s ? toPoints(s, origin) : [], day: day ? { label: L.common.today, pv: day[E.total]?.[0]?.change || 0, imp: day[E.totImp]?.[0]?.change || 0, exp: day[E.totExp]?.[0]?.change || 0 } : null };
-  forecast = (fc?.response?.[E.weather]?.forecast || []).map((f) => ({ ...f, temperature: toC(f.temperature, tu), templow: toC(f.templow, tu) }));
+  forecast = byDay(fc?.response?.[E.weather]?.forecast || [], tu);
   events = ev?.response?.[E.cal]?.events || [];
 }
 
@@ -267,6 +292,12 @@ const num = (k: EntityKey) => { const v = parseFloat(st(k)?.state); return Numbe
 const attr = <T = number>(k: EntityKey, a: string) => (st(k)?.attributes?.[a] ?? null) as T | null;
 const unit = (k: EntityKey) => attr<string>(k, 'unit_of_measurement');
 const watts = (k: EntityKey) => { const v = num(k); return v === null ? 0 : unit(k) === 'kW' ? v * 1000 : unit(k) === 'MW' ? v * 1e6 : v; };
+/** wie watts, aber ohne Messwert null statt 0 */
+const wattsOrNull = (k: EntityKey) => (num(k) === null ? null : watts(k));
+/** verknüpft, liefert aber gerade keine Zahl */
+const silent = (k: EntityKey) => !!E[k] && num(k) === null;
+/** Restzeit in Minuten */
+const minutes = (k: EntityKey) => { const v = num(k), u = unit(k); return v === null ? null : u === 'h' ? v * 60 : u === 's' ? v / 60 : v; };
 const kwh = (k: EntityKey) => { const v = num(k); return v === null ? 0 : unit(k) === 'MWh' ? v * 1000 : unit(k) === 'Wh' ? v / 1000 : v; };
 /** Tageswert einer Prognose in kWh */
 const energyOf = (id: string) => {
@@ -314,7 +345,7 @@ function extras(): Extras {
     dish: run === 'run' ? 'run' : done ? 'done' : run && run !== 'unavailable' ? 'idle' : null,
     dishProgress: num('dishProgress'), dishEnd: run === 'run' && !isNaN(end) ? d.getHours() + d.getMinutes() / 60 : null,
     rinseLow: st('dishRinse')?.state === 'present',
-    dryerW: num('dryer'), fridgeW: num('fridge'),
+    dryerW: wattsOrNull('dryer'), fridgeW: wattsOrNull('fridge'),
     wardrobe: flag('lampWardrobe'), socket: flag('lampSocket'),
     home: atHome('me'), carHome: atHome('carTracker'),
     machine: {
@@ -346,7 +377,7 @@ export function liveDataset(): Dataset {
   const now = new Date(), h = now.getHours() + now.getMinutes() / 60 + 24;
   const current: Point = {
     h, pv: watts('pv'), imp: watts('imp'), exp: watts('exp'), chg: watts('chg'), dis: watts('dis'), soc: num('soc') ?? 0, tout: celsius('tout') ?? toC(attr('weather', 'temperature'), weatherUnit('temperature_unit')),
-    wp: watts('wp'), car: watts('car'), carSoc: num('carSoc'), dhw: celsius('dhw') ?? climate('water', 'current_temperature'), room: climate('heat', 'current_temperature'),
+    wp: wattsOrNull('wp'), car: wattsOrNull('car'), carSoc: num('carSoc'), dhw: celsius('dhw') ?? climate('water', 'current_temperature'), room: climate('heat', 'current_temperature'),
   };
   splitSigned(current, E.gridPower && num('gridPower') !== null ? watts('gridPower') : undefined, E.batteryPower && num('batteryPower') !== null ? watts('batteryPower') : undefined);
   const clock = (k: EntityKey, fallback: number) => { const d = new Date(st(k)?.state); return isNaN(+d) ? fallback : d.getHours() + d.getMinutes() / 60; };
@@ -355,16 +386,20 @@ export function liveDataset(): Dataset {
   const wind = stationWind === null ? toKmh(attr('weather', 'wind_speed') || 0, weatherUnit('wind_speed_unit')) : toKmh(stationWind, unit('wind'));
   const bins = events.map((e) => [binName(e.summary), String(e.start).slice(0, 10)] as [string, string]);
 
+  const grid = silent('imp') || silent('exp') || silent('gridPower');
+  const days = FORECAST.map((_, i) => forecast.get(dayKey(new Date(now.getFullYear(), now.getMonth(), now.getDate() + i))));
+
   return {
+    silent: { pv: silent('pv'), grid, batt: silent('soc'), home: grid },
     pts: [...history.pts.filter((p) => p.h < h - 0.05), current], from: h - 24, to: h, now: h,
     rise: clock('rise', 7), set: clock('set', 18), base: now,
     stamp: L.live.stamp(now.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' })),
     wx: () => condition, hum: num('hum') ?? attr('weather', 'humidity'), wind, wdir: num('wdir') ?? attr('weather', 'wind_bearing'), rain: toMm(num('rain'), unit('rain')) || 0,
     water: thermo('water', 'operation_list'), heat: thermo('heat', 'hvac_modes'),
     vent: vent(), extras: extras(),
-    sg1: st('sg1')?.state === 'on', sg2: st('sg2')?.state === 'on', anlage: stateName(st('power')?.state), living: celsius('living'), carRest: num('carRest'),
-    day: history.day || { label: L.common.today, pv: 0, imp: 0, exp: 0 }, total: kwh('total'), rest: E.rest && num('rest') !== null ? kwh('rest') : null, in30: num('in30') === null ? null : watts('in30'), in60: num('in60') === null ? null : watts('in60'), meteo: num('meteo') === null ? null : kwh('meteo'),
-    fc: FORECAST.map((id, i) => [energyOf(id), forecast[i]?.temperature, forecast[i]?.templow, forecast[i]?.condition || 'cloudy']),
+    sg1: st('sg1')?.state === 'on', sg2: st('sg2')?.state === 'on', anlage: stateName(st('power')?.state), living: celsius('living'), carRest: minutes('carRest'),
+    day: history.day || { label: L.common.today, pv: 0, imp: 0, exp: 0 }, total: kwh('total'), rest: E.rest && num('rest') !== null ? kwh('rest') : null, in30: wattsOrNull('in30'), in60: wattsOrNull('in60'), meteo: num('meteo') === null ? null : kwh('meteo'),
+    fc: FORECAST.map((id, i) => [energyOf(id), days[i]?.temperature, days[i]?.templow, days[i]?.condition || '']),
     bins,
     slots: forecastSlots(),
   };

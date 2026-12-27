@@ -13,7 +13,7 @@ import { fmtTemp, tempValue } from '../units';
 export function updateHud() {
   const p = at(H), surplus = Math.min(p.exp, p.pv);
   const S = L.sun;
-  $('#say').textContent = !has('house')
+  $('#say').textContent = !has('house') || (D.silent?.home && Math.abs(H - D.now) < 0.1)
     ? S.idle
     : !has('pv') ? S.noPv(power(home(p)))
     : p.pv < 50
@@ -36,9 +36,9 @@ function forecast() {
   $('#fcNote').textContent = pv ? bestText() || L.page.forecastNote : '';
   const max = Math.max(...D.fc.map((f) => f[0] || 0), 1);
   $('#fc').innerHTML = D.fc.map(([v, hi, lo, w], i) => {
-    const day = i || past ? new Date(D.base.getTime() + i * 864e5).toLocaleDateString(locale, { weekday: 'short' }) : L.common.today;
+    const day = i || past ? new Date(D.base.getFullYear(), D.base.getMonth(), D.base.getDate() + i).toLocaleDateString(locale, { weekday: 'short' }) : L.common.today;
     const bar = pv ? `<b>${nf(v, v < 10 ? 1 : 0)}</b><i style="height:${Math.max(3, ((v || 0) / max) * 55)}px"></i>` : '';
-    return `<div class="day">${bar}<span>${day}</span>${sky ? `<span title="${WXNAME[w] || ''}">${WXICON[w] || '☁'}</span><span>${nf(tempValue(hi))}°/${nf(tempValue(lo))}°</span>` : ''}</div>`;
+    return `<div class="day">${bar}<span>${day}</span>${sky ? `<span title="${WXNAME[w] || ''}">${w ? WXICON[w] || '☁' : '–'}</span><span>${nf(tempValue(hi))}°/${nf(tempValue(lo))}°</span>` : ''}</div>`;
   }).join('');
 }
 

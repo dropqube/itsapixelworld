@@ -67,7 +67,24 @@ async function loadBins() {
   if (id === draft.entities.cal) render();
 }
 
+/** neu aufbauen, ohne jemanden beim Tippen zu unterbrechen */
 function render() {
+  const active = document.activeElement as HTMLInputElement | null, typing = active?.closest('#su-body') && active.matches('input[type=text]') ? active : null;
+  const typed = typing && { field: typing.dataset.key ? `[data-key="${typing.dataset.key}"]` : `[data-opt="${typing.dataset.opt}"]`, value: typing.value, from: typing.selectionStart, to: typing.selectionEnd };
+  // das Getippte ist noch nicht über „change“ gemeldet
+  if (typing?.dataset.key) {
+    if (typing.value.trim()) draft.entities[typing.dataset.key] = typing.value.trim().toLowerCase();
+    else delete draft.entities[typing.dataset.key];
+  } else if (typing?.dataset.opt === 'carName') draft.options.carName = typing.value;
+  build();
+  const field = typed && $('#su-body').querySelector<HTMLInputElement>(typed.field);
+  if (!typed || !field) return;
+  field.focus();
+  field.value = typed.value;
+  field.setSelectionRange(typed.from, typed.to);
+}
+
+function build() {
   const o = draft.options;
   const open = new Set([...dialog().querySelectorAll<HTMLDetailsElement>('details[open]')].map((d) => d.dataset.g));
   const check = (key: 'invertGrid' | 'invertBattery', label: string) => `<label class="su-check"><input type="checkbox" data-opt="${key}" ${o[key] ? 'checked' : ''}> ${label}</label>`;

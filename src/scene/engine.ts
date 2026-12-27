@@ -3,7 +3,7 @@ import { D, H, mode, playing, setH, setPlaying, season, binList } from '../state
 import { WW, WH, PAD } from './constants';
 import { g, setG, hex, mix, css } from './draw';
 import { main, gv, mainCanvas, glowCanvas, wc, wg, lm, mc, mg, sk, ac, acg } from './surfaces';
-import { W, Ht, K, OY, cam, camT, T, mouse, light, dusk, still, setView } from './view';
+import { W, Ht, OY, cam, camT, T, mouse, light, dusk, still, setView } from './view';
 import { WX } from './weather';
 import { L, bake } from './landscape';
 import { paintSky, sky } from './sky';

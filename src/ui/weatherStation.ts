@@ -128,7 +128,7 @@ function drawNow() {
     tile(S.outside, fmtTemp(now.temp), S.feels(fmtTemp(now.feels))) +
     tile(S.humidity, val(now.hum, '%'), S.dew(fmtTemp(now.dew))) +
     `<div class="tile wind"><i class="compass"><u style="transform:rotate(${(dir ?? 0) + 180}deg)">${dir === null ? '' : '↑'}</u></i><div><span>${dir === null ? S.wind : S.windFrom(COMPASS[Math.round(dir / 45) % 8])}</span><b>${fmtSpeed(now.wind, 1)}</b><small>${S.gusts(fmtSpeed(now.gust), fmtSpeed(now.gustMax))}</small></div></div>` +
-    tile(S.rainToday, fmtRain(now.rainDay), now.rate ? S.raining(fmtRainRate(now.rate)) : S.dry) +
+    tile(S.rainToday, fmtRain(now.rainDay), now.rate ? S.raining(fmtRainRate(now.rate)) : now.rate === 0 ? S.dry : '') +
     tile(S.rainWeek, fmtRain(now.rainWeek), S.rainMore(fmtRain(now.rainMonth, 0), fmtRain(now.rainYear, 0))) +
     tile(S.pressure, fmtPressure(now.press), S.seaLevel) +
     tile(S.sun, val(now.sun, 'W/m²'), S.uv(now.uv ?? '–'));

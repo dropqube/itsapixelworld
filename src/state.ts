@@ -34,6 +34,8 @@ export interface Dataset {
   bins: [string, string][];
   /** PV-Vorhersage in Halbstunden: Tag, Uhrzeit, kW */
   slots?: [number, number, number][];
+  /** verknüpft, aber gerade ohne Messwert: dann „–“ statt einer erfundenen Null */
+  silent?: Partial<Record<string, boolean>>;
 }
 export type Mode = 'real' | 'demo' | 'live' | 'past';
 

@@ -148,7 +148,7 @@ export function trophies(days: Day[], total: number): Trophy[] {
   const cop = cops.length ? cops.reduce((a, b) => (b[1].heat / b[1].wp > a[1].heat / a[1].wp ? b : a)) : null;
   const copValue = cop ? cop[1].heat / cop[1].wp : null;
   add('cop', '♨️', T.cop, copValue, nf(copValue ?? 0, 1), cop ? month(cop[0]) : '', [3, 4, 5], '');
-  add('yield', '⚡', T.total, total / 1000, nf(total / 1000, 2) + ' MWh', T.sinceStart, [10, 25, 50], 'MWh');
+  add('yield', '⚡', T.total, total > 0 ? total / 1000 : null, nf(total / 1000, 2) + ' MWh', T.sinceStart, [10, 25, 50], 'MWh');
   const money = days.reduce((s, d) => s + daySaved(d), 0);
   add('money', '💶', T.money, days.length ? money : null, price(money, 0), T.sinceRecords, [250, 1000, 2500], currencySign());
   const cold = best(days.filter((d) => d.tMin !== null), (d) => -d.tMin!);

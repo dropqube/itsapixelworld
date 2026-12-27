@@ -61,7 +61,8 @@ function content(k: keyof typeof SIGN) {
     t.room = [S.heating, fmtTemp(p.room)];
     t.vent = [S.vent, '–'];
   }
-  const [label, value, extra] = t[k];
+  const [label, measured, extra] = t[k];
+  const value = D.silent?.[k] && Math.abs(H - D.now) < 0.1 ? '–' : measured;
   return `<small>${label}</small><b>${value}</b>${extra ? `<small>${extra}</small>` : ''}`;
 }
 

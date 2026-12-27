@@ -51,7 +51,7 @@ export function bestText(long = false): string {
   let top = 0;
   D.fc.forEach((f, i) => { if (i >= 2 && (!top || f[0] > D.fc[top][0])) top = i; });
   if (!top || !D.fc[top][0]) return '';
-  const day = new Date(D.base.getTime() + top * 864e5).toLocaleDateString(locale, { weekday: 'long' });
+  const day = new Date(D.base.getFullYear(), D.base.getMonth(), D.base.getDate() + top).toLocaleDateString(locale, { weekday: 'long' });
   const kwh = Math.round(D.fc[top][0]);
   return long ? L.best.laterLong(day, kwh) : L.best.laterShort(day);
 }

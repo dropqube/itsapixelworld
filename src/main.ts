@@ -27,7 +27,7 @@ import { updateHud } from './ui/hud';
 import { bindLens, renderLens } from './ui/lens';
 import { bindStats, openStats } from './ui/statistics';
 import { bindMachine, openMachine, updateMachine } from './ui/machine';
-import { bindCurve, openCurve, renderCurve } from './ui/curve';
+import { bindCurve, renderCurve } from './ui/curve';
 import { bindWeather, openWeather } from './ui/weatherStation';
 import { bindTrophies } from './ui/trophies';
 import { bindBubble, say, updateBubble } from './ui/bubble';

@@ -55,7 +55,8 @@ export async function refreshAchievements() {
       if (t.level > old.level) text = L.trophies.reached(METAL[t.level], t.title);
       else if (t.record !== null && old.record !== null && t.record > old.record + 0.05 && old.day !== today) text = L.trophies.record(t.title, t.value);
     }
-    seen[t.id] = { level: t.level, record: t.record, day: text ? today : old?.day };
+    // die höchste Stufe bleibt gemerkt, sonst feiert jeder Sensorausfall sie danach erneut
+    seen[t.id] = { level: Math.max(t.level, old?.level ?? 0), record: t.record, day: text ? today : old?.day };
     if (text) celebrate(text);
   }
   localStorage.setItem(SEEN, JSON.stringify(seen));
