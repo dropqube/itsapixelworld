@@ -30,6 +30,9 @@ y+="""  - sensor:
         condition_template: "rainy"
         temperature_template: "17"
         humidity_template: "60"
+recorder:
+  commit_interval: 1
+history:
 calendar:
   - platform: mockcal
 """

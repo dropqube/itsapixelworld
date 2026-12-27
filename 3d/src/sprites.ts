@@ -59,7 +59,7 @@ const ART: Record<string, [number, number, (k: number) => void]> = {
   brolly: [23, 17, (k) => { const c = [['#e8485a', '#ff8088'], ['#3d8bff', '#8ab8ff'], ['#f2c230', '#ffe48a'], ['#3ecf6a', '#9af0b0']][k % 4]; r(11, 0, 1, 17, '#2a2436'); for (let y = 0; y < 8; y++) { const h = Math.round(Math.sqrt(1 - ((8 - y) / 8.6) ** 2) * 11); r(11 - h, y + 1, h * 2 + 1, 1, '#1a1424'); if (h > 1) { r(12 - h, y + 1, h * 2 - 1, 1, c[0]); r(12 - h + (h >> 2), y + 1, Math.max(1, h >> 1), 1, c[1]); } } for (const x of [0, 6, 14, 20]) r(x, 9, 3, 1, c[0]); }],
   raindrop: [3, 8, (k) => { for (let i = 0; i < 7; i++) r(k ? 0 + Math.floor(i / 3) : 1, i, 1, 1, i > 3 ? '#d8ecff' : '#8fc4f0'); }],
   rainhit: [5, 3, (k) => { if (k) { r(0, 1, 1, 1, '#c8e4ff'); r(4, 1, 1, 1, '#c8e4ff'); } else { r(1, 2, 3, 1, '#c8e4ff'); r(2, 0, 1, 1, '#e8f4ff'); } }],
-  flake: [2, 2, (k) => { r(0, 0, k ? 2 : 1, k ? 2 : 1, '#ffffff'); }],
+  flake: [3, 3, (k) => { if (k === 2) { r(1, 0, 1, 3, '#ffffff'); r(0, 1, 3, 1, '#ffffff'); } else r(0, 0, k ? 2 : 1, k ? 2 : 1, '#ffffff'); }],
   snowman: [42, 50, () => {
     const x = 20, G = 49; disc(x, G - 9, 11, '#dbe6fb', 9); const my = G - 21, hy = my - 11; disc(x, my, 8, '#eaf1ff'); disc(x, hy, 6, '#ffffff'); r(x - 3, hy - 2, 2, 2, '#202434'); r(x + 2, hy - 2, 2, 2, '#202434'); r(x + 1, hy + 1, 7, 2, '#f08a2a');
     for (let i = 0; i < 3; i++) r(x - 1, my - 4 + i * 4, 2, 2, '#2a3050'); line(x - 8, my, x - 17, my - 6, '#6a4630', 2); line(x + 8, my, x + 17, my - 7, '#6a4630', 2);

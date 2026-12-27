@@ -13,6 +13,18 @@ export function weather(cond: string, temp: number | null, rate: number, kmh: nu
   return { cloud, rain, snow, fog, storm: cond.startsWith('lightning'), wind: Math.min(1, (cond.startsWith('windy') ? 55 : kmh) / 55) };
 }
 /** Auswahl zum Ausprobieren */
-export const CHOICES: Record<string, string> = { sunny: '☀ Sonne', cloudy: '☁ Wolken', rainy: '🌧 Regen', 'lightning-rainy': '⛈ Gewitter', snowy: '❄ Schnee', fog: '🌫 Nebel', windy: '💨 Wind' };
+export const CHOICES: Record<string, string> = { sunny: '☀ Sonne', cloudy: '☁ Wolken', rainy: '🌧 Regen', 'lightning-rainy': '⛈ Gewitter', fog: '🌫 Nebel', windy: '💨 Wind' };
 /** Hat es geschneit, bleibt der Schnee bei Frost liegen. Bei Plusgraden ist er nach sechs Stunden weg. since = letzter Schneefall */
 export const lies = (since: number, temp: number | null, now: number) => since > 0 && now - since < (temp !== null && temp <= 1 ? 14 * 864e5 : 6 * 36e5);
+
+/** Verlauf: ab at (ms) gilt dieser Zustand, temp in °C */
+export interface Past { at: number; cond: string; temp: number | null }
+/** Liegt nach diesem Verlauf noch Schnee? Er schmilzt nach insgesamt sechs Stunden über 1 °C, spätestens nach 14 Tagen. hourly = gemessene Stundenmittel draußen, genauer als die Wetter-Entität */
+export function snowCover(past: Past[], hourly: { at: number; temp: number }[], now: number): boolean {
+  const H = 36e5, by = new Map(hourly.map((h) => [Math.floor(h.at / H), h.temp])), l = [...past].sort((a, b) => a.at - b.at); let last = 0, warm = 0;
+  l.forEach((p, i) => {
+    const end = Math.min(now, l[i + 1]?.at ?? now);
+    for (let t = p.at; t < end; ) { const step = Math.min(end, (Math.floor(t / H) + 1) * H), temp = by.get(Math.floor(t / H)) ?? p.temp; if (weather(p.cond, temp, 0, 0).snow > 0) { last = step; warm = 0; } else if (temp === null || temp > 1) warm += step - t; t = step; }
+  });
+  return last > 0 && warm < 6 * H && now - last < 14 * 24 * H;
+}

@@ -425,24 +425,27 @@ $('#device').onclick = () => deviceDialog();
 /* ---------- Leben: Jahreszeit, Tiere, Beschäftigung ---------- */
 const PEOPLE = { classic: 'Klassisch', man: 'Mann', woman: 'Frau', boy: 'Junge', girl: 'Mädchen' }, HAIR = { brown: 'braun', black: 'schwarz', blond: 'blond', red: 'rot', grey: 'grau' };
 const SEASONS: Record<Season, string> = { spring: '🌸 Frühling', summer: '☀ Sommer', autumn: '🍂 Herbst', winter: '❄ Winter' };
-const prefs = { season: 'auto' as 'auto' | Season, weather: 'auto', animals: true, self: true, live: true, board: false, sections: ['warn', 'power', 'heat', 'weather', 'bins'] as SectionId[] };
+const prefs = { season: 'auto' as 'auto' | Season, weather: 'auto', snow: 'auto' as 'auto' | 'on' | 'fall' | 'off', animals: true, self: true, live: true, board: false, sections: ['warn', 'power', 'heat', 'weather', 'bins'] as SectionId[] };
 try { Object.assign(prefs, JSON.parse(localStorage.getItem('pixelhaus3d') ?? '{}')); } catch { /* kein Speicher: Voreinstellung */ }
 prefs.sections = Array.isArray(prefs.sections) ? prefs.sections.filter((k) => k in SECTIONS) : ['power']; prefs.board = prefs.board === true;
+if (!['on', 'fall', 'off'].includes(prefs.snow)) prefs.snow = 'auto';
 if (prefs.weather !== 'auto' && !Object.hasOwn(CHOICES, prefs.weather)) prefs.weather = 'auto';
 if (prefs.season !== 'auto' && !(prefs.season in SEASONS)) prefs.season = 'auto';
 /** Wetter und Schneedecke: gemeldet aus Home Assistant, zum Ausprobieren gewählt oder nach Jahreszeit */
 function applyWeather() {
   const pick = prefs.weather, cond = live.on ? live.text('weather') : null, base = prefs.season === 'auto' ? seasonOf() : prefs.season; let lying = true, season = base;
-  if (pick !== 'auto') { scene.weather = weather(pick, pick === 'snowy' ? -2 : 12, 0, pick === 'lightning-rainy' ? 35 : 10); lying = pick === 'snowy' || !cond || fallen(); if (pick === 'snowy' && prefs.season === 'auto') season = 'winter'; }
+  if (pick !== 'auto') { scene.weather = weather(pick, 12, 0, pick === 'lightning-rainy' ? 35 : 10); lying = !cond || fallen(); }
   else if (cond) {
     scene.weather = weather(cond, live.number('tout', '°C') ?? live.weatherAttr('temperature'), live.number('rain', 'mm/h') ?? 0, live.number('wind', 'km/h') ?? live.weatherAttr('wind_speed') ?? 0);
     if (scene.weather.snow) try { localStorage.setItem('pixelhaus3d.schnee', String(Date.now())); } catch { /* kein Speicher */ }
     lying = fallen(); if (lying && prefs.season === 'auto') season = 'winter'; // Schnee im November ist auch Schnee
   } else scene.weather = live.on || base !== 'winter' ? CLEAR : { ...CLEAR, cloud: 0.6, snow: 0.8 };
+  // Winterzauber von Hand gilt immer, auch im Juli
+  if (prefs.snow === 'on' || prefs.snow === 'fall') { lying = true; season = 'winter'; if (prefs.snow === 'fall') scene.weather = { ...scene.weather, snow: Math.max(0.9, scene.weather.snow), rain: 0, storm: false, cloud: Math.max(0.85, scene.weather.cloud) }; } else if (prefs.snow === 'off') { lying = false; season = base; scene.weather = { ...scene.weather, snow: 0 }; }
   scene.setSeason(season, lying); scene.dirty = true;
 }
-/** Hat dieser Browser vor Kurzem Schneefall gemeldet bekommen und liegt der Schnee noch? */
-function fallen() { let t = 0; try { t = Number(localStorage.getItem('pixelhaus3d.schnee')) || 0; } catch { /* kein Speicher */ } return lies(t, live.number('tout', '°C') ?? live.weatherAttr('temperature'), Date.now()); }
+/** Liegt Schnee? Zuerst laut Verlauf in Home Assistant, ergänzt um Schneefall, den dieser Browser seitdem gesehen hat */
+function fallen() { let t = 0; try { t = Number(localStorage.getItem('pixelhaus3d.schnee')) || 0; } catch { /* kein Speicher */ } if (live.snow?.lies) return true; if (live.snow && t < live.snow.at) return false; return lies(t, live.number('tout', '°C') ?? live.weatherAttr('temperature'), Date.now()); }
 function applyPrefs() { scene.animals = prefs.animals; scene.selfLife = prefs.self; if (scene.m) applyWeather(); else scene.season = prefs.season === 'auto' ? seasonOf() : prefs.season; scene.dirty = true; try { localStorage.setItem('pixelhaus3d', JSON.stringify(prefs)); } catch { /* egal */ } }
 function lifeDialog() {
   const pick = (on: boolean, k: string, t: string) => `<button class="btn ${on ? 'main' : ''}" ${k} aria-pressed="${on}">${t}</button>`, list = scene.usable(), kinds = new Map(list.map((i) => [kindOf(i)!.verb, i])), folk = [scene.m.house.figure, ...scene.m.house.family], self = folk[scene.crew.active], where = scene.view === 'outside' ? 'im Garten' : scene.m.levels[scene.view].level.name;
@@ -450,6 +453,7 @@ function lifeDialog() {
     <h3>Personen</h3><p>Hier wählst du, wen du steuerst. Du kannst auch einfach eine Person antippen oder Tab drücken.</p><div class="row">${folk.map((f, i) => pick(i === scene.crew.active, `data-who="${i}"`, `${i + 1}. ${PEOPLE[f.kind]}`)).join('')}${folk.length < 6 ? '<button class="btn" id="more-people">+ Person</button>' : ''}${scene.crew.active > 0 ? '<button class="btn" id="less-people">Diese entfernen</button>' : ''}</div>
     <h3>Aussehen von Person ${scene.crew.active + 1}</h3><div class="row">${Object.entries(PEOPLE).map(([k, v]) => pick(self.kind === k, `data-kind="${k}"`, v)).join('')}</div>${self.kind === 'classic' ? '' : `<div class="row">${Object.entries(HAIR).map(([k, v]) => pick(self.hair === k, `data-hair="${k}"`, 'Haare ' + v)).join('')}</div>`}<p>${keepNote()}</p>
     <h3>Wetter</h3><div class="row">${pick(prefs.weather === 'auto', 'data-wx="auto"', live.on ? 'Wie gemeldet' : 'Normal')}${Object.entries(CHOICES).map(([k, v]) => pick(prefs.weather === k, `data-wx="${k}"`, v)).join('')}</div>${live.on && prefs.weather !== 'auto' ? '<p>Zum Ausprobieren gewählt. „Wie gemeldet“ zeigt wieder das Wetter aus Home Assistant.</p>' : live.on && !live.linked('weather') ? '<p>In 2D ist keine Wetter-Entität verknüpft, deshalb folgt der Himmel hier keinem Messwert.</p>' : ''}
+    <h3>❄ Winterzauber</h3><div class="row">${pick(prefs.snow === 'auto', 'data-snow="auto"', live.on ? 'Wie gemeldet' : 'Normal')}${pick(prefs.snow === 'on', 'data-snow="on"', '⛄ Schnee liegt')}${pick(prefs.snow === 'fall', 'data-snow="fall"', '🌨 Es schneit')}${pick(prefs.snow === 'off', 'data-snow="off"', 'Kein Schnee')}</div><p>${prefs.snow === 'on' ? 'Alles ist verschneit, egal wie es draußen aussieht.' : prefs.snow === 'fall' ? 'Es schneit und bleibt liegen, egal wie es draußen aussieht.' : prefs.snow === 'off' ? 'Es liegt und fällt kein Schnee, auch wenn welcher gemeldet ist.' : live.on ? (live.snow ? 'Laut Verlauf in Home Assistant liegt gerade ' + (fallen() ? 'Schnee.' : 'keiner.') : 'Home Assistant liefert keinen Verlauf. Schnee liegt dann, wenn dieser Browser Schneefall gesehen hat.') : 'Im Winter liegt Schnee.'}</p>
     <h3>Jahreszeit</h3><div class="row">${pick(prefs.season === 'auto', 'data-season="auto"', 'Nach Datum')}${Object.entries(SEASONS).map(([k, v]) => pick(prefs.season === k, `data-season="${k}"`, v)).join('')}</div>
     <h3>Eigenleben</h3><div class="row">${pick(prefs.animals, 'id="animals"', prefs.animals ? 'Tiere: an' : 'Tiere: aus')}${pick(prefs.self, 'id="self"', prefs.self ? 'Personen beschäftigen sich selbst: an' : 'Personen beschäftigen sich selbst: aus')}</div>`);
   dlg.classList.add('side');
@@ -463,6 +467,7 @@ function lifeDialog() {
   if (less) less.onclick = () => change((j) => { j.family!.splice(scene.crew.active - 1, 1); }, 0);
   if (sow) sow.onclick = () => { dlg.close(); if (!scene.sow()) bubble('Hier ist kein Platz mehr für Blumen.'); };
   body.querySelectorAll<HTMLElement>('[data-wx]').forEach((b) => { b.onclick = () => { prefs.weather = b.dataset.wx!; applyPrefs(); lifeDialog(); }; });
+  body.querySelectorAll<HTMLElement>('[data-snow]').forEach((b) => { b.onclick = () => { prefs.snow = b.dataset.snow as typeof prefs.snow; applyPrefs(); lifeDialog(); }; });
   body.querySelectorAll<HTMLElement>('[data-season]').forEach((b) => { b.onclick = () => { prefs.season = b.dataset.season as typeof prefs.season; applyPrefs(); lifeDialog(); }; });
   $('#animals').onclick = () => { prefs.animals = !prefs.animals; applyPrefs(); lifeDialog(); }; $('#self').onclick = () => { prefs.self = !prefs.self; applyPrefs(); lifeDialog(); };
 }

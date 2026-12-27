@@ -252,7 +252,7 @@ export class Life {
   /** Regen und Schnee über dem Grundstück. Wo man in die Räume schaut, bleibt es trocken. */
   private fall(q: Mesh, a: Atlas, time: number, indoor: boolean, wx: Weather, c: number, s: number) {
     const { m } = this, [x, y, w, d] = m.house.plot, room = m.levels[m.ground].room, size = Math.min(1.6, (w * d) / 420), inside = (px: number, py: number) => indoor && room[cellOf(m, px, py)] !== -1, push = wx.wind * 2.2;
-    for (let i = 0, n = Math.round(165 * wx.snow * size); i < n; i++) { const u = (time * (0.09 + rnd(i, 1) * 0.05) + rnd(i, 2)) % 1, px = x + ((rnd(i, 3) * w + time * (0.2 + wx.wind * 1.4) + Math.sin(time + i) * 0.2) % w), py = y + rnd(i, 4) * d; if (!inside(px, py)) q.sprite([px, py, 8.5 * (1 - u)], art(a, 'flake', i % 3 ? 0 : 1), false, 0.1); }
+    for (let i = 0, n = Math.round(420 * wx.snow * size); i < n; i++) { const u = (time * (0.09 + rnd(i, 1) * 0.05) + rnd(i, 2)) % 1, px = x + ((rnd(i, 3) * w + time * (0.2 + wx.wind * 1.4) + Math.sin(time + i) * 0.2) % w), py = y + rnd(i, 4) * d; if (!inside(px, py)) q.sprite([px, py, 8.5 * (1 - u)], art(a, 'flake', i % 5 ? (i % 2 ? 1 : 0) : 2), false, 0.1); }
     for (let i = 0, n = Math.round((160 + 440 * wx.rain) * Math.min(1, wx.rain * 4) * size); i < n; i++) {
       // jeder Tropfen fällt bei jedem Durchgang woanders, unten spritzt es kurz
       const v = 1.05 + rnd(i, 31) * 0.4, t = time * v + rnd(i, 32) * 9, lap = Math.floor(t), u = (t - lap) * 1.12, px = x + rnd(i, lap % 997) * w, py = y + rnd(lap % 991, i) * d; if (inside(px, py)) continue;

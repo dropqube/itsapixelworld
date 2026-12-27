@@ -1,5 +1,6 @@
 /* Verbindung zu Home Assistant, NUR LESEND: Es gibt hier keinen Aufruf, der ein Gerät schaltet.
    Anmeldung und Zuordnung stammen aus der 2D-Version im selben Ordner (gleiche Adresse, also gleicher Browser-Speicher). */
+import { snowCover } from './weather';
 import { Auth, createConnection, subscribeEntities, ERR_INVALID_AUTH, type AuthData, type Connection, type HassEntities, type HassEntity } from 'home-assistant-js-websocket';
 import { roomAt } from './model';
 import type { House, Value } from './spec';
@@ -82,10 +83,10 @@ export class Live {
     if (this.stop) { c.close(); return; } this.wait = 0; this.conn = c;
     c.addEventListener('disconnected', () => this.set('lost')); c.addEventListener('ready', () => { this.set('live'); void this.refresh(); });
     c.addEventListener('reconnect-error', (_, e) => { if (e === ERR_INVALID_AUTH) { this.end(); this.set('login'); } });
-    await this.refresh(true); void this.loadBins(); if (!this.binTimer) this.binTimer = window.setInterval(() => void this.loadBins(), 30 * 60_000); let queued = false;
+    await this.refresh(true); void this.loadBins(); void this.loadSnow(); if (!this.binTimer) this.binTimer = window.setInterval(() => { void this.loadBins(); void this.loadSnow(); }, 30 * 60_000); let queued = false;
     subscribeEntities(c, (all) => { this.states = all; const first = !this.at; this.at = Date.now(); if (first) { this.status = 'live'; this.onChange(true); return; } if (queued) return; queued = true; setTimeout(() => { queued = false; if (this.conn === c) this.onChange(false); }, 500); });
   }
-  end() { this.stop = true; this.conn?.close(); this.conn = null; this.at = 0; this.states = {}; this.bins = []; }
+  end() { this.stop = true; this.conn?.close(); this.conn = null; this.at = 0; this.states = {}; this.bins = []; this.snow = null; }
   /** Beispielwerte zeigen */
   pause() { this.end(); this.set(/^https?:$/.test(location.protocol) ? 'login' : 'file'); }
   private ask<T>(m: { type: string; [k: string]: unknown }, or: T): Promise<T> { return this.conn ? this.conn.sendMessagePromise<T>(m).catch(() => or) : Promise.resolve(or); }
@@ -94,7 +95,7 @@ export class Live {
     const [cfg, core, house] = await Promise.all([this.ask<{ value?: unknown }>({ type: 'frontend/get_user_data', key: CONFIG_KEY }, {}), all ? this.ask<{ unit_system?: { temperature?: string } }>({ type: 'get_config' }, {}) : null, all ? this.ask<{ value?: { text?: unknown } }>({ type: 'frontend/get_user_data', key: HOUSE_KEY }, {}) : null]);
     const s = readSetup(cfg.value) ?? readSetup(parse(CONFIG)); const changed = JSON.stringify(s) !== JSON.stringify(this.setup); this.setup = s; this.planOf = null;
     if (core?.unit_system?.temperature) this.temp = core.unit_system.temperature; if (house && typeof house.value?.text === 'string') this.house = house.value.text;
-    if (changed && this.at) { this.onChange(false); void this.loadBins(); }
+    if (changed && this.at) { this.onChange(false); void this.loadBins(); void this.loadSnow(); }
   }
   /** legt die Hausdatei im angemeldeten Home-Assistant-Benutzer ab (dort liegt auch die 2D-Einrichtung) */
   async keepHouse(text: string | null): Promise<boolean> { if (!this.conn) return false; try { await this.conn.sendMessagePromise({ type: 'frontend/set_user_data', key: HOUSE_KEY, value: text === null ? null : { version: 1, text } }); this.house = text; return true; } catch { return false; } }
@@ -162,6 +163,19 @@ export class Live {
   }
   private binTimer = 0; /** Abholtermine: Name ohne Zusatz, Art, Tag (JJJJ-MM-TT) */ bins: Bin[] = [];
   /** Kalender nur lesen, über die Schnittstelle der Kalenderansicht von Home Assistant */
+  /** Liegt laut Verlauf Schnee? null = kein Verlauf vorhanden. at = Zeitpunkt der Abfrage */
+  snow: { lies: boolean; at: number } | null = null;
+  /** Schneefall und Tauwetter der letzten zehn Tage aus dem Verlauf von Home Assistant, nur lesend */
+  private async loadSnow() {
+    const id = this.setup?.entities.weather, out = this.setup?.entities.tout, now = Date.now(), start = new Date(now - 10 * 864e5).toISOString(); if (!id || !this.conn) { this.snow = null; return; }
+    const [h, s] = await Promise.all([
+      this.ask<Record<string, { s: string; a?: Record<string, unknown>; lu: number }[]> | null>({ type: 'history/history_during_period', start_time: start, entity_ids: [id], minimal_response: false, no_attributes: false, significant_changes_only: false }, null),
+      out ? this.ask<Record<string, { start: number; mean?: number | null }[]>>({ type: 'recorder/statistics_during_period', start_time: start, statistic_ids: [out], period: 'hour', types: ['mean'], units: { temperature: '°C' } }, {}) : Promise.resolve({} as Record<string, { start: number; mean?: number | null }[]>),
+    ]);
+    const l = h?.[id]; if (!Array.isArray(l) || !l.length) { this.snow = null; return; } let a: Record<string, unknown> = {};
+    const past = l.map((p) => { a = p.a ?? a; const t = a.temperature === null || a.temperature === undefined || a.temperature === '' ? NaN : Number(a.temperature), c = convert(t, String(a.temperature_unit ?? '°C'), '°C'); return { at: p.lu * 1000, cond: String(p.s), temp: Number.isFinite(c.x) ? c.x : null }; });
+    this.snow = { lies: snowCover(past, (out && Array.isArray(s?.[out]) ? s[out] : []).flatMap((p) => (typeof p.mean === 'number' ? [{ at: Number(new Date(p.start)), temp: p.mean }] : [])), now), at: now }; this.onChange(false);
+  }
   private async loadBins() {
     const id = this.setup?.entities.cal, auth = this.conn?.options.auth; if (!id || !auth) { this.bins = []; return; }
     try { if (auth.expired) await auth.refreshAccessToken(); const d = new Date(), q = new URLSearchParams({ start: new Date(d.getFullYear(), d.getMonth(), d.getDate()).toISOString(), end: new Date(+d + 45 * 864e5).toISOString() }), r = await fetch(`/api/calendars/${id}?${q}`, { headers: { authorization: `Bearer ${auth.accessToken}` } }); if (!r.ok) return;

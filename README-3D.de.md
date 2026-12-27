@@ -131,14 +131,14 @@ Dafür brauchst du keine KI mehr:
 
 - **🎨 Wände:** Muster und Farbe von Fassade und Räumen, auch als HEX-Code.
 - **➕ Garten:** Gartenmöbel, Spielturm, Wetterstation, Warnleuchte, Kamera, Wallbox und mehr. Auswählen, ins Bild tippen, fertig. Auch der Belag von Einfahrt, Wegen und Terrasse lässt sich ändern.
-- **🌿 Leben:** bis zu sechs Personen, Tiere, die Jahreszeit und zum Ausprobieren jedes Wetter.
+- **🌿 Leben:** bis zu sechs Personen, Tiere, die Jahreszeit und zum Ausprobieren verschiedenes Wetter. Mit **❄ Winterzauber** liegt Schnee oder es schneit, wann immer du willst.
 
 Danach die Hausdatei noch einmal speichern.
 
 ## 5. Live-Werte, Tafel und die Fenster aus 2D
 
 - **Anmeldung und Entitäten** übernimmt 3D aus der [Einrichtung der 2D-Version](README.de.md#einrichtung). Weitere Räume verknüpfst du unter **🔌 Werte**.
-- **Wetter:** Sonne, Wolken, Regen, Schnee, Nebel, Gewitter und Wind folgen der Wetter-Entität aus 2D. Regen macht Pfützen, und die Figuren spannen draußen Schirme auf. Schnee liegt nur, wenn es wirklich geschneit hat, während 3D in diesem Browser offen war.
+- **Wetter:** Sonne, Wolken, Regen, Schnee, Nebel, Gewitter und Wind folgen der Wetter-Entität aus 2D. Regen macht Pfützen, und die Figuren spannen draußen Schirme auf. Schnee liegt nur, wenn es wirklich geschneit hat: 3D liest dafür den Verlauf der letzten zehn Tage aus Home Assistant. Bei Tauwetter verschwindet er wieder.
 - **📋 Tafel:** zeigt ausgewählte Werte dauerhaft rechts neben dem Haus, am Handy darunter. Zur Wahl stehen Warnungen, Strom, PV-Prognose, Wärme, Wetter, Räume, Auto, Müllabfuhr, Geräte und wer zu Hause ist.
 - **📊 Mehr:** öffnet Statistik, Erfolge, Maschinenraum, Wetterfenster, Tagesrückblick und Hausmeister aus der 2D-Version. Viele öffnen sich auch mit einem Klick auf das passende Schild oder Ding. Erfolge stehen als Pokale im Bücherregal.
 - **Sammelalbum:** Fundstücke und Glühwürmchen gibt es auch in 3D. Gezählt wird gemeinsam mit 2D, im selben Browser.
@@ -172,6 +172,7 @@ Danach die Hausdatei noch einmal speichern.
 ## 8. Grenzen
 
 - Nicht darstellbar: Dachgauben und Dachfenster, versetzte Halbgeschosse, Wendeltreppen (nur angenähert), runde Wände, Hanglage.
+- Hagel und Schneesturm haben noch kein eigenes Bild, Hagel erscheint als Regen.
 - Die KI kann sich verlesen. Das Modell ist zum Anschauen da und ersetzt kein Aufmaß.
 - Nötig ist ein Browser mit WebGL2. Auf älteren Wandtablets kann es ruckeln, unter **⏱ Leistung** misst du es selbst.
 
