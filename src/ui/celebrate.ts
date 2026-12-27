@@ -4,6 +4,7 @@ import { $ } from '../format';
 import { loadDays, midnight, trophies, type Trophy } from '../data/records';
 import { party, shelf } from '../data/party';
 import { L } from '../i18n';
+import { embedded, tell } from './embed';
 
 const SHOW_MS = 9000;
 /** zuletzt gemeldeter Stand je Erfolg */
@@ -15,6 +16,7 @@ const queue: string[] = [];
 let busy = false;
 
 export function celebrate(text: string) {
+  if (embedded) return tell({ party: text });
   queue.push(text);
   if (!busy) show();
 }

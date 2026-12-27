@@ -83,6 +83,8 @@ dialog button{border:1px solid var(--edge);padding:6px 14px}
 /* ---------- große Statistik ---------- */
 .stats-button{border:1px solid var(--cy);padding:3px 12px;color:var(--cy)}
 .stats-button:hover{background:var(--cy);color:#04121a}
+a.stats-button{text-decoration:none}
+a.stats-button[hidden]{display:none}
 #stats{width:min(1280px,96vw);height:94vh;max-height:94vh;padding:14px 18px;overflow:auto;color-scheme:dark}
 .st-head{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
 .st-head h2{margin:0;font-size:14px}

@@ -1,0 +1,602 @@
+{
+ "format": "itsapixelworld-house",
+ "version": 1,
+ "name": "Testhaus Spitzboden",
+ "north": 0,
+ "plot": [
+  -5,
+  -6,
+  21,
+  20
+ ],
+ "facade": {
+  "style": "plain",
+  "color": "#d8d2c4"
+ },
+ "levels": [
+  {
+   "id": "eg",
+   "name": "Erdgeschoss",
+   "elevation": 0,
+   "height": 2.5,
+   "rooms": [
+    {
+     "id": "wohnen",
+     "name": "Wohnen",
+     "use": "living",
+     "outline": [
+      [
+       0,
+       0
+      ],
+      [
+       11,
+       0
+      ],
+      [
+       11,
+       5
+      ],
+      [
+       0,
+       5
+      ]
+     ]
+    },
+    {
+     "id": "diele",
+     "name": "Diele",
+     "use": "hall",
+     "outline": [
+      [
+       0,
+       5
+      ],
+      [
+       11,
+       5
+      ],
+      [
+       11,
+       9
+      ],
+      [
+       0,
+       9
+      ]
+     ]
+    }
+   ],
+   "walls": [
+    {
+     "id": "eg-o",
+     "from": [
+      0,
+      0
+     ],
+     "to": [
+      11,
+      0
+     ],
+     "thickness": 0.36
+    },
+    {
+     "id": "eg-r",
+     "from": [
+      11,
+      0
+     ],
+     "to": [
+      11,
+      9
+     ],
+     "thickness": 0.36
+    },
+    {
+     "id": "eg-u",
+     "from": [
+      0,
+      9
+     ],
+     "to": [
+      11,
+      9
+     ],
+     "thickness": 0.36
+    },
+    {
+     "id": "eg-l",
+     "from": [
+      0,
+      0
+     ],
+     "to": [
+      0,
+      9
+     ],
+     "thickness": 0.36
+    },
+    {
+     "id": "eg-m",
+     "from": [
+      0,
+      5
+     ],
+     "to": [
+      11,
+      5
+     ],
+     "thickness": 0.12
+    }
+   ],
+   "openings": [
+    {
+     "id": "haustuer",
+     "type": "entrance",
+     "wall": "eg-u",
+     "offset": 7
+    },
+    {
+     "id": "eg-t",
+     "type": "door",
+     "wall": "eg-m",
+     "offset": 8.6
+    },
+    {
+     "id": "eg-f1",
+     "type": "window",
+     "wall": "eg-r",
+     "offset": 1.5,
+     "width": 1.4
+    },
+    {
+     "id": "eg-f2",
+     "type": "window",
+     "wall": "eg-l",
+     "offset": 6.2,
+     "width": 1.2
+    },
+    {
+     "id": "terr",
+     "type": "glass_door",
+     "wall": "eg-o",
+     "offset": 4,
+     "width": 2
+    }
+   ],
+   "furniture": [
+    {
+     "id": "sofa",
+     "type": "sofa",
+     "at": [
+      2,
+      3.9
+     ],
+     "facing": "top"
+    },
+    {
+     "id": "tisch",
+     "type": "dining_table",
+     "at": [
+      7.5,
+      1.8
+     ],
+     "facing": "bottom"
+    }
+   ]
+  },
+  {
+   "id": "og",
+   "name": "Obergeschoss",
+   "elevation": 2.8,
+   "height": 2.5,
+   "rooms": [
+    {
+     "id": "flur",
+     "name": "Flur",
+     "use": "hall",
+     "outline": [
+      [
+       0,
+       3.6
+      ],
+      [
+       11,
+       3.6
+      ],
+      [
+       11,
+       9
+      ],
+      [
+       0,
+       9
+      ]
+     ]
+    },
+    {
+     "id": "schlafen",
+     "name": "Schlafen",
+     "use": "bedroom",
+     "outline": [
+      [
+       0,
+       0
+      ],
+      [
+       11,
+       0
+      ],
+      [
+       11,
+       3.6
+      ],
+      [
+       0,
+       3.6
+      ]
+     ]
+    }
+   ],
+   "walls": [
+    {
+     "id": "og-o",
+     "from": [
+      0,
+      0
+     ],
+     "to": [
+      11,
+      0
+     ],
+     "thickness": 0.36
+    },
+    {
+     "id": "og-r",
+     "from": [
+      11,
+      0
+     ],
+     "to": [
+      11,
+      9
+     ],
+     "thickness": 0.36
+    },
+    {
+     "id": "og-u",
+     "from": [
+      0,
+      9
+     ],
+     "to": [
+      11,
+      9
+     ],
+     "thickness": 0.36
+    },
+    {
+     "id": "og-l",
+     "from": [
+      0,
+      0
+     ],
+     "to": [
+      0,
+      9
+     ],
+     "thickness": 0.36
+    },
+    {
+     "id": "og-m",
+     "from": [
+      0,
+      3.6
+     ],
+     "to": [
+      11,
+      3.6
+     ],
+     "thickness": 0.12
+    },
+    {
+     "id": "og-tw",
+     "from": [
+      5.05,
+      4.4
+     ],
+     "to": [
+      5.05,
+      5.6
+     ],
+     "thickness": 0.1
+    }
+   ],
+   "openings": [
+    {
+     "id": "og-t",
+     "type": "door",
+     "wall": "og-m",
+     "offset": 9
+    },
+    {
+     "id": "og-f1",
+     "type": "window",
+     "wall": "og-r",
+     "offset": 4,
+     "width": 1.2
+    },
+    {
+     "id": "og-f2",
+     "type": "window",
+     "wall": "og-l",
+     "offset": 1.6,
+     "width": 1.2
+    }
+   ],
+   "furniture": [
+    {
+     "id": "bett",
+     "type": "bed",
+     "at": [
+      3,
+      1.9
+     ],
+     "facing": "right"
+    },
+    {
+     "id": "regal",
+     "type": "shelf",
+     "at": [
+      9.5,
+      8.0
+     ],
+     "facing": "top",
+     "height": 1.2
+    }
+   ]
+  },
+  {
+   "id": "dg",
+   "name": "Spitzboden",
+   "elevation": 5.6,
+   "height": 2.3,
+   "rooms": [
+    {
+     "id": "loft",
+     "name": "Loft",
+     "use": "kids",
+     "outline": [
+      [
+       0,
+       2.2
+      ],
+      [
+       5,
+       2.2
+      ],
+      [
+       5,
+       6.8
+      ],
+      [
+       0,
+       6.8
+      ]
+     ]
+    }
+   ],
+   "walls": [
+    {
+     "id": "dg-l",
+     "from": [
+      0,
+      2.2
+     ],
+     "to": [
+      0,
+      6.8
+     ],
+     "thickness": 0.36
+    },
+    {
+     "id": "dg-o",
+     "from": [
+      0,
+      2.2
+     ],
+     "to": [
+      5,
+      2.2
+     ],
+     "thickness": 0.1
+    },
+    {
+     "id": "dg-u",
+     "from": [
+      0,
+      6.8
+     ],
+     "to": [
+      5,
+      6.8
+     ],
+     "thickness": 0.1
+    },
+    {
+     "id": "dg-r",
+     "from": [
+      5,
+      2.2
+     ],
+     "to": [
+      5,
+      6.8
+     ],
+     "thickness": 0.12
+    }
+   ],
+   "openings": [
+    {
+     "id": "dg-f",
+     "type": "window",
+     "wall": "dg-l",
+     "offset": 1.8,
+     "width": 1,
+     "sill": 0.7,
+     "height": 1
+    }
+   ],
+   "furniture": [
+    {
+     "id": "dg-bett",
+     "type": "bed",
+     "at": [
+      1.3,
+      3.6
+     ],
+     "facing": "right"
+    },
+    {
+     "id": "dg-sitz",
+     "type": "armchair",
+     "at": [
+      3.9,
+      3.6
+     ],
+     "facing": "left"
+    }
+   ]
+  }
+ ],
+ "stairs": [
+  {
+   "id": "tr1",
+   "from": "eg",
+   "to": "og",
+   "path": [
+    [
+     1.4,
+     8.2
+    ],
+    [
+     5.0,
+     8.2
+    ]
+   ],
+   "width": 0.9
+  },
+  {
+   "id": "tr2",
+   "from": "og",
+   "to": "dg",
+   "type": "space_saving",
+   "path": [
+    [
+     4.7,
+     5
+    ],
+    [
+     2.9,
+     5
+    ]
+   ],
+   "width": 0.7
+  }
+ ],
+ "roofs": [
+  {
+   "id": "dach",
+   "type": "gable",
+   "area": [
+    -0.18,
+    -0.18,
+    11.36,
+    9.36
+   ],
+   "ridge": "x",
+   "pitch": 46,
+   "eaves": 3.4,
+   "color": "#a8523c",
+   "solar": {
+    "side": "bottom",
+    "columns": 7,
+    "rows": 3
+   },
+   "porch": {
+    "side": "top",
+    "depth": 2.4,
+    "height": 2.3,
+    "posts": 4
+   }
+  }
+ ],
+ "chimneys": [
+  [
+   8.5,
+   4.2
+  ]
+ ],
+ "outside": {
+  "areas": [
+   {
+    "type": "terrace",
+    "floor": "deck",
+    "outline": [
+     [
+      -0.18,
+      -2.6
+     ],
+     [
+      11.18,
+      -2.6
+     ],
+     [
+      11.18,
+      -0.18
+     ],
+     [
+      -0.18,
+      -0.18
+     ]
+    ]
+   }
+  ],
+  "items": [
+   {
+    "id": "tonnen",
+    "type": "bins",
+    "at": [
+     13,
+     8
+    ],
+    "facing": "right"
+   }
+  ]
+ },
+ "values": [
+  {
+   "id": "v1",
+   "kind": "temp",
+   "label": "Loft",
+   "at": "loft",
+   "example": 20.8
+  },
+  {
+   "id": "v2",
+   "kind": "pv",
+   "label": "PV",
+   "at": "roof",
+   "example": 3.4
+  }
+ ],
+ "figure": {
+  "level": "og",
+  "at": [
+   8,
+   6
+  ],
+  "kind": "boy",
+  "hair": "brown"
+ }
+}

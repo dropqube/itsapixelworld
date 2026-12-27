@@ -101,11 +101,11 @@ dialog#machine{width:min(1180px,96vw,134vh)}
 /* Wandtablet */
 #wallbar{display:none;position:absolute;left:10px;top:8px;z-index:4;align-items:center;gap:14px;cursor:default}
 #wallbar b{font:400 26px Consolas,monospace;text-shadow:0 1px 4px #000}
-#wallbar button{display:none;border:1px solid var(--cy);color:var(--cy);background:#071022e6;padding:4px 10px}
+#wallbar button,#wallbar a{display:none;text-decoration:none;border:1px solid var(--cy);color:var(--cy);background:#071022e6;padding:4px 10px}
 body.wall{grid-template-rows:minmax(0,1fr)}
 body.wall>header,body.wall>footer,body.wall #hint{display:none}
 body.wall #wallbar{display:flex}
-body.wall.peek #wallbar button{display:block}
+body.wall.peek #wallbar button,body.wall.peek #wallbar a:not([hidden]){display:block}
 body.wall:not(.peek) .sign,body.wall:not(.peek) .date,body.wall:not(.peek) #lens,body.wall:not(.peek) #test{visibility:hidden}
 #view canvas{transition:filter 1s}
 body.wall.night:not(.peek) #view canvas{filter:brightness(.45)}
@@ -199,3 +199,10 @@ dialog#outlook{width:min(980px,96vw)}
 @media(min-width:1001px){footer:has(>.panel[hidden]){grid-template-columns:1.3fr 1.1fr}}
 .panel[hidden]{display:none}
 .su-person{padding-bottom:6px;margin-bottom:8px;border-bottom:1px solid #ffffff14}
+
+/* Einblendung in der 3D-Version (src/ui/embed.ts): nur das Fenster, der Rest bleibt durchsichtig */
+html:has(body.embed),body.embed{background:transparent}
+body.embed>:not(dialog){visibility:hidden}
+body.embed>:not(dialog) *{visibility:hidden}
+body.embed dialog::backdrop{background:none}
+body.embed [data-k=unlock],body.embed [data-k=apply]{display:none}

@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' 'self' file:; img-src data: blob:; connect-src 'self'; frame-src 'self'">
+<title>It's a Pixel World – 3D-Prototyp</title>
+<link rel="stylesheet" href="mein-haus.css">
+<style>/*CSS*/</style>
+</head>
+<body>
+<header class="panel">
+  <div class="logo">IT'S A PIXEL WORLD <span>3D</span></div>
+  <div id="say"></div>
+  <div class="tabs" id="views" role="group" aria-label="Ansicht"></div>
+  <button class="btn" id="more" aria-expanded="false" aria-controls="menu">☰ Menü</button>
+  <nav id="menu">
+    <a class="btn" id="to2d" href="index.html" title="Zur 2D-Version" hidden>🎮 2D</a>
+    <button class="btn" id="values">🔌 Werte</button>
+    <button class="btn" id="more-views">📊 Mehr</button>
+    <button class="btn" id="board-open" aria-pressed="false">📋 Tafel</button>
+    <button class="btn" id="load">🏠 Hausdatei</button>
+    <button class="btn" id="life">🌿 Leben</button>
+    <button class="btn" id="device">➕ Garten</button>
+    <button class="btn" id="facade">🎨 Wände</button>
+    <button class="btn" id="report">✔ Prüfbericht</button>
+    <button class="btn" id="perf">⏱ Leistung</button>
+  </nav>
+</header>
+<div id="stage"><main id="view"><canvas id="c" tabindex="0" aria-label="Isometrisches Haus"></canvas><div id="signs"></div><div id="bubble" role="status" hidden></div><div id="banner" hidden></div><div id="hint"></div>
+  <div id="drop" hidden>Hausdatei hier ablegen</div><div id="stats" hidden></div><div id="party" role="status" hidden></div></main>
+<aside id="board" class="panel" aria-label="Tafel" hidden></aside></div>
+<footer class="panel">
+  <div class="group"><button class="btn sq" id="left" title="Haus drehen (Q)" aria-label="Nach links drehen">⟲</button><button class="btn sq" id="right" title="Haus drehen (E)" aria-label="Nach rechts drehen">⟳</button></div>
+  <div class="group"><button class="btn sq" id="out" aria-label="Kleiner">−</button><button class="btn sq" id="in" aria-label="Größer">+</button></div>
+  <div class="tabs" id="walls" role="group" aria-label="Wände"><span>Wände</span><button data-w="auto">Auto</button><button data-w="low">Niedrig</button><button data-w="full">Voll</button></div>
+  <div class="tabs" id="time" role="group" aria-label="Tageszeit"><button data-n="0">☀ Tag</button><button data-n="1">☾ Nacht</button><button data-n="auto" hidden>Auto</button></div>
+</footer>
+<dialog id="dlg"><button class="x" id="close" aria-label="Schließen">×</button><div id="body"></div></dialog>
+<div id="twin" hidden><p>Öffne das Fenster der 2D-Version …</p><button class="btn">Abbrechen</button></div>
+<input type="file" id="file" accept=".json,application/json,text/plain" hidden>
+<script>/*JS*/</script>
+</body>
+</html>

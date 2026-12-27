@@ -20,7 +20,7 @@ import { ch, control, goTo, pressDown, pressUp, relax, step, useLadder } from '.
 import { chooseByNumber, personAt } from './scene/household';
 import { bark } from './scene/pet';
 import { aimAt, onFind } from './scene/game';
-import { bindCaretaker, checkHouse } from './ui/caretaker';
+import { bindCaretaker, checkHouse, openCaretaker } from './ui/caretaker';
 import { loadSprites } from './scene/sprites';
 import { hooks, redrawSigns, resize, startEngine, walkTo } from './scene/engine';
 import { applyTheme } from './ui/theme';
@@ -32,6 +32,7 @@ import { bindMachine, openMachine, updateMachine } from './ui/machine';
 import { bindCurve, renderCurve } from './ui/curve';
 import { bindWeather, openWeather } from './ui/weatherStation';
 import { bindTrophies } from './ui/trophies';
+import { shelf } from './data/party';
 import { bindBubble, say, updateBubble } from './ui/bubble';
 import { bindTestPanel, updateTestPanel } from './ui/testpanel';
 import { dryerOn, ext, resetManual } from './data/extras';
@@ -39,6 +40,8 @@ import { hotspot } from './scene/living';
 import { openTrophies } from './ui/trophies';
 import { bindReport, openReport } from './ui/report';
 import { bindCelebrate, refreshAchievements } from './ui/celebrate';
+import { embedded, runEmbed, tell } from './ui/embed';
+import { bindView3d } from './ui/view3d';
 import { bindWall } from './ui/wall';
 import { bindTimeTravel, updateTimeTravel } from './ui/timetravel';
 import { pastDataset } from './data/past';
@@ -130,7 +133,7 @@ async function goLive(url?: string, token?: string) {
   });
   show('live');
   // beim ersten Verbinden gleich zur Einrichtung
-  if (!isConfigured()) openSetup();
+  if (!isConfigured() && !embedded) openSetup();
 }
 
 // erst eigene Grafiken laden, dann bedienbar werden – sonst überholt ein früher Klick den Start
@@ -161,7 +164,7 @@ async function reconnect() {
   } catch (err) {
     tokenLogin = null;
     update();
-    openDialog((err as Error).message);
+    if (!embedded) openDialog((err as Error).message);
   } finally {
     connecting = false;
   }
@@ -320,7 +323,7 @@ bindCaretaker();
 bindTestPanel(update);
 bindCelebrate();
 bindReport();
-bindWall();
+if (!embedded) { bindWall(); bindView3d(); }
 bindTimeTravel(() => (isConnected() ? new Date() : new Date(+D.base)), travel, comeBack);
 bindSetup((languageChanged) => {
   // mit Token würde das Neuladen die Anmeldung verlieren
@@ -346,8 +349,18 @@ setTab();
 weather();
 resize();
 update();
-startEngine();
+if (!embedded) startEngine();
 records();
 
 // gespeicherte Anmeldung oder Rückkehr vom HA-Login: direkt live gehen
-if (hasSession()) reconnect();
+const started = hasSession() ? reconnect() : undefined;
+
+// in der 3D-Version eingeblendet: nur das gewünschte Fenster zeigen
+if (embedded) {
+  await started;
+  await runEmbed({
+    stats: openStats, trophies: openTrophies, machine: openMachine, weather: openWeather, outlook: openOutlook, report: openReport,
+    care: openCaretaker,
+  });
+  if (embedded === 'check') { await records(); tell({ shelf: [...shelf] }); }
+}

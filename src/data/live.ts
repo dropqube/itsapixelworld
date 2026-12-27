@@ -7,6 +7,7 @@ import {
 } from 'home-assistant-js-websocket';
 import { E, FORECAST, type EntityKey } from '../entities';
 import { stateName } from '../format';
+import { embedded } from '../ui/embed';
 import { L, LANG_KEY, lang, locale, toLang } from '../i18n';
 import { setUnitSystem, toC, toKmh, toLmin, toMm, units } from '../units';
 import { USER_DATA_KEY, config, sanitize, setConfig, site } from '../config/store';
@@ -172,6 +173,8 @@ export async function suggestSetup(current: typeof config) {
 }
 
 export function callService(domain: string, service: string, data: object, entity_id: string) {
+  // aus der 3D-Version heraus wird nie geschaltet
+  if (embedded) return Promise.reject(new Error(L.live.noConnection));
   if (!conn || !entity_id) return Promise.reject(new Error(L.live.noConnection));
   return conn.sendMessagePromise({ type: 'call_service', domain, service, service_data: data, target: { entity_id } });
 }

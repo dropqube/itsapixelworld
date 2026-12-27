@@ -15,6 +15,7 @@ import { smaller } from '../scene/household';
 import { speaker } from '../scene/pet';
 import { hasCat } from '../data/family';
 import { WX } from '../scene/weather';
+import { embedded, tell } from './embed';
 
 const SHOW_MS = 7000, PAUSE_MS = 9000;
 const REPORT_TEXT = L.bubble.report;
@@ -90,6 +91,7 @@ export function updateBubble() {
 }
 /** kurze Rückmeldung außer der Reihe */
 export function say(text: string) {
+  if (embedded) return tell({ say: text });
   window.clearTimeout(timer);
   show(text);
   timer = window.setTimeout(() => { el().classList.remove('on'); timer = window.setTimeout(next, PAUSE_MS); }, 3500);

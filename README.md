@@ -12,6 +12,10 @@ A dashboard for Home Assistant that shows your home as a pixel-art house with li
 > [!WARNING]
 > The dashboard can switch things in your house (heating, hot water, ventilation, heating curve, lamps). Climate, ventilation and heating curve controls are locked until you unlock them; lamps switch with one click. Check your entity links carefully and use it at your own risk.
 
+> [!TIP]
+> ## New: your home in 3D (preview)
+> Let an AI turn your floor plan into a pixel-art model you can walk through, with garden, floors and the same live values. The 3D view and its step-by-step guide are available in German only for now: **[README-3D.de.md](README-3D.de.md)**.
+
 ![The house on a winter evening with Christmas lights](docs/screenshots/winter-night-en.png)
 
 > [!IMPORTANT]

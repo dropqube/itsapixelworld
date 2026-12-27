@@ -1,0 +1,585 @@
+{
+ "format": "itsapixelworld-house",
+ "version": 1,
+ "name": "Testhaus Winkelbungalow",
+ "facade": {
+  "style": "clinker",
+  "color": "#a8583f"
+ },
+ "levels": [
+  {
+   "id": "eg",
+   "name": "Erdgeschoss",
+   "elevation": 0,
+   "height": 2.6,
+   "rooms": [
+    {
+     "id": "wohnen",
+     "name": "Wohnen",
+     "use": "living",
+     "outline": [
+      [0, 0],
+      [6, 0],
+      [6, 7],
+      [0, 7]
+     ]
+    },
+    {
+     "id": "kueche",
+     "name": "Essen und Küche",
+     "use": "kitchen",
+     "outline": [
+      [0, 7],
+      [6, 7],
+      [6, 12],
+      [0, 12]
+     ]
+    },
+    {
+     "id": "diele",
+     "name": "Diele",
+     "use": "hall",
+     "outline": [
+      [6, 0],
+      [8, 0],
+      [8, 7],
+      [6, 7]
+     ]
+    },
+    {
+     "id": "bad",
+     "name": "Bad",
+     "use": "bath",
+     "outline": [
+      [8, 0],
+      [11, 0],
+      [11, 3],
+      [8, 3]
+     ]
+    },
+    {
+     "id": "schlafen",
+     "name": "Schlafen",
+     "use": "bedroom",
+     "outline": [
+      [11, 0],
+      [14, 0],
+      [14, 3],
+      [11, 3]
+     ]
+    },
+    {
+     "id": "flur",
+     "name": "Flur",
+     "use": "hall",
+     "outline": [
+      [8, 3],
+      [14, 3],
+      [14, 4.2],
+      [8, 4.2]
+     ]
+    },
+    {
+     "id": "kind",
+     "name": "Kind",
+     "use": "kids",
+     "outline": [
+      [8, 4.2],
+      [11, 4.2],
+      [11, 7],
+      [8, 7]
+     ]
+    },
+    {
+     "id": "buero",
+     "name": "Büro",
+     "use": "office",
+     "outline": [
+      [11, 4.2],
+      [14, 4.2],
+      [14, 7],
+      [11, 7]
+     ]
+    },
+    {
+     "id": "lager",
+     "name": "Abstellraum",
+     "use": "storage",
+     "outline": [
+      [14, 1],
+      [17, 1],
+      [17, 6],
+      [14, 6]
+     ]
+    },
+    {
+     "id": "garage",
+     "name": "Garage",
+     "use": "garage",
+     "outline": [
+      [11, 13],
+      [14.4, 13],
+      [14.4, 19],
+      [11, 19]
+     ]
+    }
+   ],
+   "walls": [
+    {
+     "id": "o",
+     "from": [0, 0],
+     "to": [14, 0],
+     "thickness": 0.36
+    },
+    {
+     "id": "r",
+     "from": [14, 0],
+     "to": [14, 7],
+     "thickness": 0.36
+    },
+    {
+     "id": "u",
+     "from": [6, 7],
+     "to": [14, 7],
+     "thickness": 0.36
+    },
+    {
+     "id": "fl-r",
+     "from": [6, 7],
+     "to": [6, 12],
+     "thickness": 0.36
+    },
+    {
+     "id": "fl-u",
+     "from": [0, 12],
+     "to": [6, 12],
+     "thickness": 0.36
+    },
+    {
+     "id": "l",
+     "from": [0, 0],
+     "to": [0, 12],
+     "thickness": 0.36
+    },
+    {
+     "id": "i1",
+     "from": [6, 0],
+     "to": [6, 7],
+     "thickness": 0.24
+    },
+    {
+     "id": "i2",
+     "from": [8, 0],
+     "to": [8, 7],
+     "thickness": 0.12
+    },
+    {
+     "id": "i3",
+     "from": [8, 3],
+     "to": [14, 3],
+     "thickness": 0.12
+    },
+    {
+     "id": "i4",
+     "from": [8, 4.2],
+     "to": [14, 4.2],
+     "thickness": 0.12
+    },
+    {
+     "id": "i5",
+     "from": [11, 0],
+     "to": [11, 3],
+     "thickness": 0.12
+    },
+    {
+     "id": "i6",
+     "from": [11, 4.2],
+     "to": [11, 7],
+     "thickness": 0.12
+    },
+    {
+     "id": "a-o",
+     "from": [14, 1],
+     "to": [17, 1],
+     "thickness": 0.24
+    },
+    {
+     "id": "a-r",
+     "from": [17, 1],
+     "to": [17, 6],
+     "thickness": 0.24
+    },
+    {
+     "id": "a-u",
+     "from": [14, 6],
+     "to": [17, 6],
+     "thickness": 0.24
+    },
+    {
+     "id": "g-o",
+     "from": [11, 13],
+     "to": [14.4, 13],
+     "thickness": 0.24
+    },
+    {
+     "id": "g-r",
+     "from": [14.4, 13],
+     "to": [14.4, 19],
+     "thickness": 0.24
+    },
+    {
+     "id": "g-u",
+     "from": [11, 19],
+     "to": [14.4, 19],
+     "thickness": 0.24
+    },
+    {
+     "id": "g-l",
+     "from": [11, 13],
+     "to": [11, 19],
+     "thickness": 0.24
+    }
+   ],
+   "openings": [
+    {
+     "id": "haustuer",
+     "type": "entrance",
+     "wall": "u",
+     "offset": 0.5
+    },
+    {
+     "id": "t1",
+     "type": "door",
+     "wall": "i1",
+     "offset": 3
+    },
+    {
+     "id": "t2",
+     "type": "door",
+     "wall": "i2",
+     "offset": 3.15
+    },
+    {
+     "id": "t3",
+     "type": "door",
+     "wall": "i3",
+     "offset": 1
+    },
+    {
+     "id": "t4",
+     "type": "door",
+     "wall": "i3",
+     "offset": 4.6
+    },
+    {
+     "id": "t5",
+     "type": "door",
+     "wall": "i4",
+     "offset": 1.2
+    },
+    {
+     "id": "t6",
+     "type": "door",
+     "wall": "i4",
+     "offset": 4.6
+    },
+    {
+     "id": "t7",
+     "type": "door",
+     "wall": "r",
+     "offset": 3.15
+    },
+    {
+     "id": "ter",
+     "type": "glass_door",
+     "wall": "fl-r",
+     "offset": 1.6,
+     "width": 2
+    },
+    {
+     "id": "f1",
+     "type": "window",
+     "wall": "l",
+     "offset": 2,
+     "width": 2
+    },
+    {
+     "id": "f2",
+     "type": "window",
+     "wall": "l",
+     "offset": 8.6,
+     "width": 1.6
+    },
+    {
+     "id": "f3",
+     "type": "window",
+     "wall": "fl-u",
+     "offset": 2,
+     "width": 1.8
+    },
+    {
+     "id": "f4",
+     "type": "window",
+     "wall": "o",
+     "offset": 9
+    },
+    {
+     "id": "f5",
+     "type": "window",
+     "wall": "o",
+     "offset": 12
+    },
+    {
+     "id": "f6",
+     "type": "window",
+     "wall": "u",
+     "offset": 2.9
+    },
+    {
+     "id": "f7",
+     "type": "window",
+     "wall": "u",
+     "offset": 6
+    },
+    {
+     "id": "f8",
+     "type": "window",
+     "wall": "o",
+     "offset": 2.4,
+     "width": 1.6
+    },
+    {
+     "id": "tor",
+     "type": "garage_door",
+     "wall": "g-u",
+     "offset": 0.45
+    },
+    {
+     "id": "g-t",
+     "type": "door",
+     "wall": "g-l",
+     "offset": 1
+    }
+   ],
+   "furniture": [
+    {
+     "id": "sofa",
+     "type": "sofa",
+     "at": [2.8, 3.5],
+     "facing": "left"
+    },
+    {
+     "id": "tv",
+     "type": "tv",
+     "at": [0.45, 3.5],
+     "facing": "right"
+    },
+    {
+     "id": "tisch",
+     "type": "dining_table",
+     "at": [3, 9.6],
+     "facing": "bottom"
+    },
+    {
+     "id": "zeile",
+     "type": "kitchen",
+     "at": [0.5, 10.4],
+     "facing": "right"
+    },
+    {
+     "id": "kuehl",
+     "type": "fridge",
+     "at": [0.55, 8],
+     "facing": "right"
+    },
+    {
+     "id": "bett",
+     "type": "bed",
+     "at": [12.7, 1.25],
+     "facing": "bottom",
+     "size": [1.6, 2]
+    },
+    {
+     "id": "kbett",
+     "type": "bed",
+     "at": [10.3, 5.8],
+     "facing": "top",
+     "size": [1, 2]
+    },
+    {
+     "id": "schreib",
+     "type": "desk",
+     "at": [13.4, 5.6],
+     "facing": "left"
+    },
+    {
+     "id": "wc",
+     "type": "toilet",
+     "at": [8.4, 1],
+     "facing": "right"
+    },
+    {
+     "id": "dusche",
+     "type": "shower",
+     "at": [10.4, 0.7],
+     "facing": "bottom"
+    },
+    {
+     "id": "becken",
+     "type": "washbasin",
+     "at": [9.2, 0.45],
+     "facing": "bottom"
+    }
+   ]
+  }
+ ],
+ "roofs": [
+  {
+   "id": "haupt",
+   "type": "hip",
+   "area": [
+    -0.18,
+    -0.18,
+    14.36,
+    7.36
+   ],
+   "ridge": "x",
+   "pitch": 28,
+   "color": "#7a4a42"
+  },
+  {
+   "id": "fluegel",
+   "type": "gable",
+   "area": [
+    -0.18,
+    3.5,
+    6.36,
+    8.68
+   ],
+   "ridge": "y",
+   "pitch": 28,
+   "color": "#7a4a42",
+   "solar": {
+    "side": "left",
+    "columns": 4,
+    "rows": 1
+   }
+  },
+  {
+   "id": "anbau",
+   "type": "shed",
+   "area": [
+    14.18,
+    0.88,
+    2.94,
+    5.24
+   ],
+   "high": "left",
+   "pitch": 8,
+   "eaves": 2.2,
+   "overhang": 0.2,
+   "color": "#8a8c98"
+  },
+  {
+   "id": "garagendach",
+   "type": "flat",
+   "area": [
+    10.88,
+    12.88,
+    3.64,
+    6.24
+   ],
+   "overhang": 0.1,
+   "color": "#8a8c98"
+  }
+ ],
+ "outside": {
+  "areas": [
+   {
+    "type": "terrace",
+    "outline": [
+     [6.18, 7.18],
+     [10, 7.18],
+     [10, 11.5],
+     [6.18, 11.5]
+    ]
+   },
+   {
+    "type": "path",
+    "outline": [
+     [6.5, 11.5],
+     [7.6, 11.5],
+     [7.6, 15],
+     [6.5, 15]
+    ]
+   },
+   {
+    "type": "water",
+    "outline": [
+     [12, 9],
+     [15, 9],
+     [15, 11.5],
+     [12, 11.5]
+    ]
+   }
+  ],
+  "items": [
+   {
+    "id": "bank",
+    "type": "bench",
+    "at": [9.4, 10],
+    "facing": "left"
+   },
+   {
+    "id": "baum",
+    "type": "tree",
+    "at": [16.5, 9],
+    "facing": "bottom",
+    "height": 5
+   },
+   {
+    "id": "wp",
+    "type": "heat_pump",
+    "at": [12.5, -0.9],
+    "facing": "top"
+   },
+   {
+    "id": "hecke",
+    "type": "hedge",
+    "at": [3, 14.6],
+    "facing": "bottom",
+    "size": [5, 0.5]
+   },
+   {
+    "id": "tonnen",
+    "type": "bins",
+    "at": [9.7, 18.4],
+    "facing": "bottom"
+   }
+  ]
+ },
+ "values": [
+  {
+   "id": "v1",
+   "kind": "wp",
+   "label": "Wärmepumpe",
+   "at": "wp",
+   "example": 480,
+   "unit": "W"
+  },
+  {
+   "id": "v2",
+   "kind": "room",
+   "label": "Wohnen",
+   "at": "wohnen",
+   "example": 22.1,
+   "unit": "°C"
+  }
+ ],
+ "figure": {
+  "level": "eg",
+  "at": [7, 5.5],
+  "kind": "girl",
+  "hair": "blond"
+ }
+}

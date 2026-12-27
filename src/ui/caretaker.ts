@@ -112,6 +112,12 @@ function render() {
     (data.ignored.length ? `<details><summary>${C.ignored(data.ignored.length)}</summary>${list(C.ignoredTitle, data.ignored, 'restore', C.restore)}</details>` : '');
 }
 
+export async function openCaretaker() {
+  await checkHouse();
+  render();
+  $<HTMLDialogElement>('#care').showModal();
+}
+
 export function bindCaretaker() {
   const dlg = document.createElement('dialog');
   dlg.id = 'care';
@@ -119,11 +125,7 @@ export function bindCaretaker() {
   dlg.innerHTML = `<div class="dlg-head"><h2>${C.title}</h2><button class="close" aria-label="${L.common.close}">×</button></div><p id="care-source"></p><div id="care-body"></div>`;
   document.body.appendChild(dlg);
   dlg.querySelector('.close')!.addEventListener('click', () => dlg.close());
-  $('#care-open').addEventListener('click', async () => {
-    await checkHouse();
-    render();
-    dlg.showModal();
-  });
+  $('#care-open').addEventListener('click', openCaretaker);
   // gesehen ist gesehen: beim Schließen zählt Neues als bekannt
   dlg.addEventListener('close', () => {
     if (!simulated && report.fresh.length) {

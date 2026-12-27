@@ -12,6 +12,10 @@ Ein Dashboard für Home Assistant, das dein Zuhause als Pixel-Haus mit Live-Wert
 > [!WARNING]
 > Das Dashboard kann in deinem Haus schalten (Heizung, Warmwasser, Lüftung, Heizkurve, Lampen). Heizung, Lüftung und Heizkurve sind gesperrt, bis du sie entsperrst; Lampen schalten mit einem Klick. Prüfe die Verknüpfungen sorgfältig. Nutzung auf eigene Verantwortung.
 
+> [!TIP]
+> ## Neu: dein Haus in 3D (Vorabversion)
+> Lass dir von einer KI aus deinem Grundriss ein begehbares Pixel-Modell bauen, mit Garten, Etagen und denselben Live-Werten. Ausführliche Anleitung Schritt für Schritt: **[README-3D.de.md](README-3D.de.md)**.
+
 ![Das Haus an einem Winterabend mit Weihnachtsbeleuchtung](docs/screenshots/winter-night-de.png)
 
 > [!IMPORTANT]

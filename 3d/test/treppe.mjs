@@ -1,0 +1,11 @@
+// Raumspartreppe mit seitlichem Antritt: per Klickweg und nur mit Tasten hinauf und hinunter, Raum sichtbar
+import { chromium } from 'playwright'; import { readFileSync } from 'node:fs'; const u = (f) => new URL(f, import.meta.url).pathname, b = await chromium.launch(); let bad = 0;
+await Promise.all(['', '-first-y', '-walmdach'].map(async (n) => { const p = await b.newPage({ viewport: { width: 1000, height: 700 } }); p.on('pageerror', (e) => { console.log('FEHLER', e.message); bad++; });
+  await p.goto('file://' + u('../dist/pixelhaus3d.html')); const r = await p.evaluate((t) => { proto.tryLoad(t); const s = proto.scene, m = s.m, g = s.fig, st = m.stairs[1], out = {}, run = (k, n) => { for (let i = 0; i < n; i++) g.update(1 / 60, k); };
+    const through = () => { const i = Math.floor((g.x - m.x0) / 0.1), j = Math.floor((g.y - m.y0) / 0.1); return !g.stair && m.levels[g.level].solid[j * m.nx + i]; }; let wall = 0;
+    const loft = m.levels[2].level.furniture[1].at, ok = g.goTo(2, loft) || g.goTo(2, st.head); for (let i = 0; i < 3000 && (g.legs.length || g.stair); i++) { g.update(1 / 60, null); if (through()) wall++; } out.klick = ok && g.level === 2 && !wall;
+    g.goTo(1, st.foot); for (let i = 0; i < 3000 && (g.legs.length || g.stair); i++) g.update(1 / 60, null); out.runter = g.level === 1;
+    [g.x, g.y] = st.foot; const e = st.stair.path[0], a = st.at(0), l = Math.hypot(e[0] - g.x, e[1] - g.y); run([(e[0] - g.x) / l, (e[1] - g.y) / l], 5); out.antritt = !!g.stair; run([a.ux, a.uy], 200); out.tasten = g.level === 2; run([-a.ux, -a.uy], 260); out.tastenRunter = g.level === 1 || JSON.stringify([g.level, g.x, g.y]); return out; }, readFileSync(u(`../beispiele/testhaus-spitzboden${n}.json`), 'utf8'));
+  for (const [k, v] of Object.entries(r)) { console.log((v === true ? 'ok     ' : 'FEHLER ') + 'spitzboden' + n + ' ' + k, v === true ? '' : v); if (v !== true) bad++; }
+  await p.evaluate(() => { document.querySelector('dialog[open]')?.close(); const s = proto.scene; s.fig.goTo(2, s.m.stairs[1].head); for (let i = 0; i < 3000 && (s.fig.legs.length || s.fig.stair); i++) s.fig.update(1 / 60, null); document.querySelector('[data-v="2"]').click(); }); await p.waitForTimeout(1200); await p.screenshot({ path: u(`bilder/figur${n}.png`) }); }));
+await b.close(); process.exit(bad ? 1 : 0);
