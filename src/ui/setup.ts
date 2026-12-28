@@ -1,8 +1,9 @@
 /* Einrichtung: Entitäten verknüpfen, Sprache, Name des Autos, Tarife und Tonnenarten */
+import { cloudOk, onCloud } from '../data/cloud';
 import { BIN_KINDS, detectBinKind, type BinKind } from '../bins';
 import { GROUPS } from '../config/fields';
 import { HAIRS, KINDS, PETS, PLAYGROUND, STORAGE_KEY, config, emptyConfig, sanitize, setConfig, type Config } from '../config/store';
-import { allStates, calendarNames, isConnected, saveSetup, suggestSetup } from '../data/live';
+import { allStates, calendarNames, isConnected, saveSetup, scope, suggestSetup, switchSetup } from '../data/live';
 import type { State } from '../config/suggest';
 import { $, esc } from '../format';
 import { PEOPLE } from '../data/family';
@@ -130,9 +131,32 @@ async function store() {
   // die feste Sprachwahl gilt ab dem nächsten Laden
   if (next.options.language === 'auto') localStorage.removeItem(LANG_KEY);
   else localStorage.setItem(LANG_KEY, next.options.language);
-  if (isConnected()) say((await saveSetup(next)) ? S.saved : S.savedLocal);
+  if (isConnected()) {
+    const where = await saveSetup(next, $<HTMLInputElement>('#su-only').checked);
+    say(where === 'browser' ? S.savedLocal : where === 'all' ? S.savedAll : scope.able ? S.savedMine : S.saved);
+    scopeLine();
+  }
   else { setConfig(next); say(S.saved); }
   saved(before !== next.options.language);
+}
+
+/** sagt, ob auch alles außerhalb der Einrichtung in Home Assistant liegt */
+function cloudLine() {
+  const line = $('#su-cloud'), known = isConnected() && cloudOk !== null;
+  line.hidden = !known;
+  line.classList.toggle('bad', cloudOk === false);
+  if (known) line.textContent = cloudOk ? S.cloudSaved : S.cloudFailed;
+}
+
+/** für wen die Einrichtung gilt und wer sie ändern darf */
+function scopeLine() {
+  const on = isConnected(), line = $('#su-scope');
+  line.hidden = !on || !(scope.able || scope.shared);
+  line.textContent = scope.personal ? S.scopeMine : !scope.shared ? S.scopeNone : scope.admin ? S.scopeAll : S.scopeRead;
+  $('#su-only').closest<HTMLElement>('label')!.hidden = !on || !scope.able || !scope.admin;
+  $<HTMLInputElement>('#su-only').checked = scope.personal;
+  $('[data-su=shared]').hidden = !on || !scope.shared || !scope.personal;
+  $('[data-su=own]').hidden = !on || !scope.earlier;
 }
 
 export async function openSetup() {
@@ -144,6 +168,8 @@ export async function openSetup() {
   binNames = [];
   const online = isConnected();
   $('#su-intro').textContent = online ? S.intro : S.offline;
+  cloudLine();
+  scopeLine();
   $<HTMLButtonElement>('#su-suggest').disabled = !online;
   say('');
   render();
@@ -166,20 +192,33 @@ export function bindSetup(onSaved: (languageChanged: boolean) => void) {
   dlg.className = 'wide';
   dlg.innerHTML = `<div class="dlg-head"><h2>${S.title}</h2><button class="close" data-su="close" aria-label="${L.common.close}">×</button></div>
     <p id="su-intro"></p>
+    <p id="su-scope"></p>
+    <p id="su-cloud" role="status"></p>
     <div class="su-actions">
       <button id="su-suggest" data-su="suggest">${S.suggest}</button>
       <button data-su="export">${S.export}</button>
       <button data-su="import">${S.import}</button>
       <input type="file" id="su-file" accept=".json,application/json" hidden>
+      <button data-su="shared" hidden>${S.useShared}</button>
+      <button data-su="own" hidden>${S.useOwn}</button>
     </div>
     <div id="su-body"></div>
-    <div class="su-foot"><p id="su-msg" role="status"></p><button data-su="save" class="primary">${S.save}</button></div>`;
+    <div class="su-foot"><p id="su-msg" role="status"></p><label class="su-check"><input type="checkbox" id="su-only"> ${S.onlyMe}</label><button data-su="save" class="primary">${S.save}</button></div>`;
   document.body.appendChild(dlg);
+  onCloud(cloudLine);
 
   dlg.addEventListener('click', async (e) => {
     const action = (e.target as Element).closest<HTMLElement>('button')?.dataset.su;
     if (action === 'close') dlg.close();
     if (action === 'save') await store();
+    if (action === 'shared' || action === 'own') {
+      if (!(await switchSetup(action === 'own'))) return say(L.live.noConnection);
+      draft = structuredClone(config);
+      render();
+      scopeLine();
+      saved(false);
+      await loadBins();
+    }
     if (action === 'export') download();
     if (action === 'import') $<HTMLInputElement>('#su-file').click();
     if (action === 'suggest') {

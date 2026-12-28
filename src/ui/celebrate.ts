@@ -3,6 +3,7 @@ import { D } from '../state';
 import { $ } from '../format';
 import { loadDays, midnight, trophies, type Trophy } from '../data/records';
 import { party, shelf } from '../data/party';
+import { keep } from '../data/cloud';
 import { L } from '../i18n';
 import { embedded, tell } from './embed';
 
@@ -61,7 +62,7 @@ export async function refreshAchievements() {
     seen[t.id] = { level: Math.max(t.level, old?.level ?? 0), record: t.record, day: text ? today : old?.day };
     if (text) celebrate(text);
   }
-  localStorage.setItem(SEEN, JSON.stringify(seen));
+  keep(SEEN, seen);
 }
 
 export function bindCelebrate() {

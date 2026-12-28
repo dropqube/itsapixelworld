@@ -22,13 +22,16 @@
     <button class="btn" id="load">🏠 Hausdatei</button>
     <button class="btn" id="life">🌿 Leben</button>
     <button class="btn" id="device">➕ Garten</button>
+    <button class="btn" id="car">🚗 Auto</button>
     <button class="btn" id="facade">🎨 Wände</button>
+    <button class="btn" id="wall-open">🖼 Wandtablet</button>
     <button class="btn" id="report">✔ Prüfbericht</button>
     <button class="btn" id="perf">⏱ Leistung</button>
+    <select class="btn" id="lang" aria-label="Sprache"></select>
   </nav>
 </header>
 <div id="stage"><main id="view"><canvas id="c" tabindex="0" aria-label="Isometrisches Haus"></canvas><div id="signs"></div><div id="bubble" role="status" hidden></div><div id="banner" hidden></div><div id="hint"></div>
-  <div id="drop" hidden>Hausdatei hier ablegen</div><div id="stats" hidden></div><div id="party" role="status" hidden></div></main>
+  <div id="drop" hidden>Hausdatei hier ablegen</div><div id="stats" hidden></div><div id="party" role="status" hidden></div><div id="trip" class="timebar" role="group" aria-label="Zeitreise" hidden><button class="btn sq" id="trip-play" aria-label="Pause">⏸</button><input type="range" id="trip-at" min="0" max="24" step="0.25" value="0" aria-label="Uhrzeit"><b id="trip-clock"></b><span id="trip-sum"></span><button class="btn" id="trip-end">Zurück zu heute</button></div><div id="sunbar" class="timebar" role="group" aria-label="Sonnenlauf" hidden><button class="btn sq" id="sun-play" aria-label="Pause">⏸</button><input type="range" id="sun-at" min="0" max="24" step="0.1" value="12" aria-label="Uhrzeit"><b id="sun-clock"></b><span id="sun-info"></span><button class="btn" id="sun-end">Zurück zu jetzt</button></div><div id="wallbar"><b id="wall-clock"></b><button id="wall-exit">Beenden</button></div></main>
 <aside id="board" class="panel" aria-label="Tafel" hidden></aside></div>
 <footer class="panel">
   <div class="group"><button class="btn sq" id="left" title="Haus drehen (Q)" aria-label="Nach links drehen">⟲</button><button class="btn sq" id="right" title="Haus drehen (E)" aria-label="Nach rechts drehen">⟳</button></div>

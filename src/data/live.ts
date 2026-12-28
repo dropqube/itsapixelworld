@@ -7,10 +7,11 @@ import {
 } from 'home-assistant-js-websocket';
 import { E, FORECAST, type EntityKey } from '../entities';
 import { stateName } from '../format';
-import { embedded } from '../ui/embed';
 import { L, LANG_KEY, lang, locale, toLang } from '../i18n';
+import { embedded, wish } from '../ui/embed';
+import { CLOUD_KEY, connectCloud, disconnectCloud, syncCloud } from './cloud';
 import { setUnitSystem, toC, toKmh, toLmin, toMm, units } from '../units';
-import { USER_DATA_KEY, config, sanitize, setConfig, site } from '../config/store';
+import { USER_DATA_KEY, config, isConfigured, sanitize, setConfig, site } from '../config/store';
 import { suggest, type Device, type EnergySource, type RegistryEntry, type State } from '../config/suggest';
 import type { Dataset, Point, Thermo, Vent } from '../state';
 import type { Extras } from './extras';
@@ -88,8 +89,10 @@ export async function connectLive({ url, token, onData, onStatus }: ConnectOptio
   const refresh = () => loadHistory().then(() => { if (conn) onData(); });
   changed = refresh;
   conn.addEventListener('disconnected', () => onStatus(false));
-  conn.addEventListener('ready', () => { onStatus(true); refresh(); });
+  conn.addEventListener('ready', () => { onStatus(true); refresh(); void syncCloud(); });
   await loadSetup(!!token);
+  await connectCloud(request);
+  watchUser();
   await loadHistory();
   timer = window.setInterval(refresh, 300_000);
 }
@@ -98,6 +101,7 @@ export const isConnected = () => !!conn;
 
 export function disconnectLive() {
   window.clearInterval(timer);
+  disconnectCloud();
   unsubscribe?.();
   unsubscribe = undefined;
   conn?.close();
@@ -117,15 +121,47 @@ const request = <T>(message: { type: string; [k: string]: unknown }) =>
   conn ? conn.sendMessagePromise<T>(message) : Promise.reject<T>(new Error(L.live.noConnection));
 const optional = <T>(message: { type: string; [k: string]: unknown }, fallback: T) => request<T>(message).catch(() => fallback);
 
+/* Die Einrichtung liegt an bis zu zwei Orten: gemeinsam für alle Benutzer (frontend/system_data, schreiben darf nur ein Administrator) und je Benutzer
+   (frontend/user_data). Die eigene gilt nur, wenn sie ausdrücklich als persönlich gekennzeichnet ist. Ältere Fassungen von Home Assistant kennen den
+   gemeinsamen Ort nicht, dort bleibt alles je Benutzer. Die Sprache gehört immer zum Benutzer. */
+export const scope = { admin: false, /** Home Assistant kann gemeinsam speichern */ able: false, /** es gibt eine gemeinsame Einrichtung */ shared: false, /** hier gilt die eigene */ personal: false, /** gerade erst für alle übernommen */ moved: false, /** im Benutzer liegt eine andere, frühere */ earlier: false, /** der gemeinsame Ort ließ sich nicht lesen */ unsure: false };
+type Setup = typeof config;
+/** undefined = ließ sich nicht lesen, das ist etwas anderes als „nichts da“ */
+const readOwn = () => request<{ value?: unknown }>({ type: 'frontend/get_user_data', key: USER_DATA_KEY }).then((r) => r?.value ?? null, () => undefined);
+/** der gemeinsame Ort; ältere Fassungen von Home Assistant kennen den Befehl nicht */
+const readShared = () => request<{ value?: unknown }>({ type: 'frontend/get_system_data', key: USER_DATA_KEY }).then(
+  (r) => { Object.assign(scope, { able: true, unsure: false }); return r?.value ?? null; },
+  (e: { code?: unknown }) => { Object.assign(scope, { able: false, unsure: e?.code !== 'unknown_command' }); return undefined; });
+const isPersonal = (raw: unknown) => !!raw && (raw as { personal?: unknown }).personal === true;
+const speaking = (c: Setup, language: string): Setup => ({ ...c, options: { ...c.options, language } });
+/** übernimmt, was hier gilt; false = nirgends etwas Brauchbares */
+function applySetup(user: unknown, system: unknown): boolean {
+  const mine = sanitize(user), all = sanitize(system);
+  scope.shared = !!all;
+  scope.personal = !!mine && isPersonal(user);
+  scope.earlier = !!mine && !!all && !scope.personal && JSON.stringify(speaking(mine, 'auto')) !== JSON.stringify(speaking(all, 'auto'));
+  const next = scope.personal ? mine! : all ? speaking(all, mine?.options.language ?? 'auto') : mine;
+  if (!next) return false;
+  if (JSON.stringify(next) !== JSON.stringify(config)) setConfig(next);
+  return true;
+}
+const writeShared = (c: Setup) => request({ type: 'frontend/set_system_data', key: USER_DATA_KEY, value: speaking(c, 'auto') });
+const writeOwn = (c: Setup, personal: boolean) => request({ type: 'frontend/set_user_data', key: USER_DATA_KEY, value: { ...c, personal } });
+
 /** Einrichtung, Standort und Sprache aus Home Assistant holen */
 async function loadSetup(tokenLogin: boolean) {
-  const [stored, core, language] = await Promise.all([
-    optional<{ value?: unknown }>({ type: 'frontend/get_user_data', key: USER_DATA_KEY }, {}),
+  const [user, system, me, core, language] = await Promise.all([
+    readOwn(), readShared(),
+    optional<{ is_admin?: boolean }>({ type: 'auth/current_user' }, {}),
     optional<{ latitude?: number; currency?: string; language?: string; unit_system?: Parameters<typeof setUnitSystem>[0] }>({ type: 'get_config' }, {}),
     optional<{ value?: { language?: string } }>({ type: 'frontend/get_user_data', key: 'language' }, {}),
   ]);
-  const saved = sanitize(stored.value);
-  if (saved) setConfig(saved);
+  Object.assign(scope, { admin: me.is_admin === true, moved: false });
+  // bisher nur in diesem Browser eingerichtet: jetzt auch im Benutzer ablegen. Konnte nichts gelesen werden, bleibt dort alles, wie es ist.
+  if (!applySetup(user, system) && user === null && isConfigured()) await writeOwn(config, false).catch(() => {});
+  // Ein Administrator hat schon eingerichtet, gemeinsam liegt noch nichts: einmalig für alle übernehmen. Seine bisherige bleibt in seinem Benutzer liegen.
+  if (scope.admin && !embedded && system === null && user !== undefined && !scope.personal && isConfigured())
+    await writeShared(config).then(() => { scope.shared = scope.moved = true; }, () => {});
   if (typeof core.latitude === 'number') site.latitude = core.latitude;
   if (core.currency) site.currency = core.currency;
   setUnitSystem(core.unit_system);
@@ -134,21 +170,56 @@ async function loadSetup(tokenLogin: boolean) {
   if (wanted) {
     localStorage.setItem(LANG_KEY, wanted);
     // mit Token würde das Neuladen die Anmeldung verlieren – dort gilt die Sprache ab dem nächsten Start
-    if (wanted !== lang && !tokenLogin) location.reload();
+    // in der 3D-Version gibt diese die Sprache vor
+    if (wanted !== lang && !tokenLogin && !wish('lang')) location.reload();
   }
 }
 
-/** Einrichtung speichern; false = nur im Browser gelandet */
-export async function saveSetup(next: typeof config): Promise<boolean> {
+/** Ändert ein anderes Gerät etwas, gilt es hier ohne Neuladen. Ältere Fassungen von Home Assistant können das nicht melden, dort zählt der nächste Start. */
+function watchUser() {
+  const c = conn!, watch = (kind: 'user' | 'system', key: string, fn: () => void) => { let first = true; void c.subscribeMessage(() => { if (first) { first = false; return; } if (conn === c) fn(); }, { type: `frontend/subscribe_${kind}_data`, key }).catch(() => {}); };
+  watch('user', CLOUD_KEY, () => void syncCloud());
+  const again = async () => {
+    const [user, system] = await Promise.all([readOwn(), scope.able ? readShared() : undefined]), before = JSON.stringify(config);
+    if (conn !== c || user === undefined || scope.unsure) return;
+    if (applySetup(user, system) && JSON.stringify(config) !== before) changed();
+  };
+  watch('user', USER_DATA_KEY, () => void again());
+  if (scope.able) watch('system', USER_DATA_KEY, () => void again());
+}
+
+/** Einrichtung speichern: für alle, nur für diesen Benutzer oder, wenn beides scheitert, nur in diesem Browser */
+export async function saveSetup(next: Setup, personal: boolean): Promise<'all' | 'me' | 'browser'> {
   setConfig(next);
-  let remote = true;
+  let where: 'all' | 'me' | 'browser' = 'browser';
   try {
-    await request({ type: 'frontend/set_user_data', key: USER_DATA_KEY, value: next });
-  } catch {
-    remote = false;
-  }
+    // erst klären, ob es einen gemeinsamen Ort gibt, sonst ginge das Gespeicherte beim nächsten Start unter
+    if (scope.unsure) { const all = sanitize(await readShared()); if (scope.unsure) throw new Error('unsure'); scope.shared = !!all; }
+    if (scope.able && scope.admin && !personal) {
+      await writeShared(next);
+      where = 'all';
+      Object.assign(scope, { shared: true, personal: false, earlier: false });
+      // die Sprachwahl und ein Rückweg für ältere Fassungen
+      await writeOwn(next, false).catch(() => {});
+    } else {
+      // gibt es eine gemeinsame, muss die eigene als persönlich gelten, sonst wäre sie beim nächsten Start weg
+      const own = personal || scope.shared;
+      await writeOwn(next, own);
+      where = 'me';
+      Object.assign(scope, { personal: own, earlier: false });
+    }
+  } catch { /* where sagt, wie weit es kam */ }
   changed();
-  return remote;
+  return where;
+}
+/** zwischen gemeinsamer und eigener Einrichtung wechseln; die eigene bleibt immer liegen, nur ihr Kennzeichen ändert sich */
+export async function switchSetup(personal: boolean): Promise<boolean> {
+  const [user, system] = await Promise.all([readOwn(), readShared()]), mine = sanitize(user);
+  if (user === undefined || !(personal ? mine : sanitize(system))) return false;
+  try { if (mine) await writeOwn(mine, personal); } catch { return false; }
+  applySetup(mine && { ...mine, personal }, system);
+  changed();
+  return true;
 }
 
 /** alle Namen aus dem Abfallkalender, für die Wahl der Tonnenart in der Einrichtung */
@@ -173,8 +244,6 @@ export async function suggestSetup(current: typeof config) {
 }
 
 export function callService(domain: string, service: string, data: object, entity_id: string) {
-  // aus der 3D-Version heraus wird nie geschaltet
-  if (embedded) return Promise.reject(new Error(L.live.noConnection));
   if (!conn || !entity_id) return Promise.reject(new Error(L.live.noConnection));
   return conn.sendMessagePromise({ type: 'call_service', domain, service, service_data: data, target: { entity_id } });
 }

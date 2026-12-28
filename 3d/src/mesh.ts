@@ -49,9 +49,9 @@ export class Mesh {
     const id = this.obj * 8 + face, V = (p: V3, u: number, v: number) => this.vert(p, n, u, v, col, e, lay, id);
     V(a, u0, v0); V(b, u1, v0); V(c, u1, v1); V(a, u0, v0); V(c, u1, v1); V(d, u0, v1);
   }
-  /** Bildtafel: Fußpunkt in der Welt, Bild aus dem Atlas, dreht sich mit der Kamera */
+  /** Bildtafel (statt der Farbe steht die Höhe in Metern in den Eckpunkten, für den Schatten): Fußpunkt in der Welt, Bild aus dem Atlas, dreht sich mit der Kamera */
   sprite(at: V3, s: Sprite, flip = false, bias = 0, e = 0) {
-    const l = -Math.floor(s.w / 2), rr = l + s.w, [u0, u1] = flip ? [s.x + s.w, s.x] : [s.x, s.x + s.w], c: V3 = [0.75, 0.75, 0.75], id = 255;
+    const l = -Math.floor(s.w / 2), rr = l + s.w, [u0, u1] = flip ? [s.x + s.w, s.x] : [s.x, s.x + s.w], c: V3 = [s.h / PZ, 0.75, 0.75], id = 255;
     const V = (x: number, y: number, u: number, v: number) => this.vert(at, [x, y, bias], u, v, c, e, -1, id);
     V(l, s.h, u0, s.y); V(rr, s.h, u1, s.y); V(rr, 0, u1, s.y + s.h); V(l, s.h, u0, s.y); V(rr, 0, u1, s.y + s.h); V(l, 0, u0, s.y + s.h);
   }

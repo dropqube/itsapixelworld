@@ -60,6 +60,7 @@ Raumhöhe je Geschoss / Deckendicke:
 Fassade (Putz, Klinker, Mauerwerk, Holz) und Farbe:
 Dach: Form, Neigung, Farbe, Kniestock, Dachüberstand:
 Schornstein (wo):
+Kamin oder Kaminofen (Raum, Wand, echt oder nur als Deko):
 Vordach oder Veranda (Lage, Breite, Tiefe, Höhe außen, an der Wand oder auf Stützen, läuft das Hausdach weiter?):
 
 GRUNDSTÜCK

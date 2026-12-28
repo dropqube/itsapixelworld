@@ -1,5 +1,6 @@
 /* Sammelalbum: Fundstücke und Glühwürmchen. Regeln und Speicherplatz wie in der 2D-Version (src/data/finds.ts, src/scene/game.ts),
    deshalb zählt ein Fund hier auch dort und umgekehrt. Gespeichert wird nur in diesem Browser. */
+import { tr } from './i18n';
 import { art } from './sprites';
 import { cellPos, nearestFree, roomAt, type Model } from './model';
 import type { Life } from './life';
@@ -8,11 +9,11 @@ import type { Mesh } from './mesh';
 import type { P2 } from './spec';
 
 export interface Treasure { id: string; icon: string; name: string; when?: Season | 'rain' | 'night'; where: string }
-const WHERE: Record<string, string> = { spring: 'im Frühling', summer: 'im Sommer', autumn: 'im Herbst', winter: 'im Winter', rain: 'bei Regen', night: 'nachts', any: 'jederzeit' };
+const WHERE: Record<string, string> = { spring: tr('im Frühling'), summer: tr('im Sommer'), autumn: tr('im Herbst'), winter: tr('im Winter'), rain: tr('bei Regen'), night: tr('nachts'), any: tr('jederzeit') };
 const T = (id: string, icon: string, name: string, when?: Treasure['when']): Treasure => ({ id, icon, name, when, where: WHERE[when ?? 'any'] });
 export const TREASURES: Treasure[] = [
-  T('clover', '🍀', 'Vierblättriges Kleeblatt', 'spring'), T('shell', '🐚', 'Muschel', 'summer'), T('chestnut', '🌰', 'Glanzkastanie', 'autumn'), T('crystal', '❄️', 'Ewiger Schneekristall', 'winter'), T('feather', '🪶', 'Regenbogenfeder', 'rain'),
-  T('stardust', '🌠', 'Sternsplitter', 'night'), T('key', '🗝️', 'Alter Schlüssel'), T('marble', '🔮', 'Glasmurmel'), T('coin', '🪙', 'Römische Münze'), T('button', '🔘', 'Verlorener Knopf'),
+  T('clover', '🍀', tr('Vierblättriges Kleeblatt'), 'spring'), T('shell', '🐚', tr('Muschel'), 'summer'), T('chestnut', '🌰', tr('Glanzkastanie'), 'autumn'), T('crystal', '❄️', tr('Ewiger Schneekristall'), 'winter'), T('feather', '🪶', tr('Regenbogenfeder'), 'rain'),
+  T('stardust', '🌠', tr('Sternsplitter'), 'night'), T('key', '🗝️', tr('Alter Schlüssel')), T('marble', '🔮', tr('Glasmurmel')), T('coin', '🪙', tr('Römische Münze')), T('button', '🔘', tr('Verlorener Knopf')),
 ];
 export const PER_DAY = { treasures: 3, fireflies: 10 };
 
@@ -53,8 +54,8 @@ export class Finds {
     if (!night) this.list = this.list.filter((f) => f.treasure);
     if (who.stair) return '';
     const f = this.list.find((q) => q.level === who.level && Math.hypot(q.at[0] - who.x, q.at[1] - who.y) < 0.5); if (!f) return '';
-    this.list = this.list.filter((q) => q !== f); if (!f.treasure) return `✨ Glühwürmchen gefangen! Im Glas: ${collect('firefly').fireflies}`;
-    const known = album().found[f.treasure.id]; collect(f.treasure.id); return `${f.treasure.icon} ${f.treasure.name} gefunden${known ? '' : ' – neu im Album!'}`;
+    this.list = this.list.filter((q) => q !== f); if (!f.treasure) return tr`✨ Glühwürmchen gefangen! Im Glas: ${collect('firefly').fireflies}`;
+    const known = album().found[f.treasure.id]; collect(f.treasure.id); return `${f.treasure.icon} ${f.treasure.name} gefunden${known ? '' : tr(' – neu im Album!')}`;
   }
   pos(f: Find, time: number): [number, number, number] { const z = this.floor(f); return f.treasure ? [f.at[0], f.at[1], z + f.z + Math.sin(time * 2 + f.seed) * 0.06] : [f.at[0] + Math.sin(time * 0.9 + f.seed) * 0.35, f.at[1] + Math.cos(time * 0.7 + f.seed) * 0.35, z + f.z + Math.cos(time * 1.3 + f.seed) * 0.2]; }
   private floor(f: Find) { const lv = this.m.levels[f.level]; return f.level === this.m.ground && roomAt(lv.level, ...f.at) < 0 ? 0 : lv.level.elevation; }

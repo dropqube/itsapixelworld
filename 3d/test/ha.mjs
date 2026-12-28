@@ -5,7 +5,7 @@ let bad = 0; const ok = (c, n, x = '') => { console.log((c ? 'ok     ' : 'FEHLER
 const set = (id, value) => fetch(`${H}/api/services/${id.split('.')[0]}/${typeof value === 'boolean' ? (value ? 'turn_on' : 'turn_off') : 'set_value'}`, { method: 'POST', headers: { authorization: 'Bearer ' + T, 'content-type': 'application/json' }, body: JSON.stringify({ entity_id: id, ...(typeof value === 'boolean' ? {} : { value }) }) });
 // Ausgangswerte, damit der Test mehrfach laufen kann
 await set('input_boolean.plug', false); await set('input_boolean.avail', true); await set('input_number.pv', 4.2); await set('input_number.soc', 73);
-const calls = [], b = await chromium.launch(), ctx = await b.newContext({ viewport: { width: 1280, height: 800 }, locale: 'de-DE' }), p = await ctx.newPage();
+const calls = [], b = await chromium.launch(), ctx = await b.newContext({ viewport: { width: 1280, height: 800 }, locale: 'de-DE' }), p = await ctx.newPage(); await p.addInitScript(() => localStorage.setItem('pixelhaus3d.lang', 'de'));
 p.on('pageerror', (e) => ok(false, 'Skriptfehler', e.message));
 p.on('console', (m) => { if (m.type() === 'error' && !/mein-haus\.css|favicon/.test(m.text() + m.location().url)) ok(false, 'Konsole', m.text() + ' ' + m.location().url); });
 p.on('websocket', (w) => { const is3d = p.url().includes('3d'); w.on('framesent', (f) => { try { for (const m of [JSON.parse(f.payload)].flat()) calls.push([is3d, m.type, m.service ?? m.key ?? '']); } catch { /* egal */ } }); });
@@ -24,7 +24,7 @@ await p.click('[data-m=live]'); await p.waitForTimeout(2500);
 if (/auth\/authorize/.test(p.url())) { await p.waitForSelector('input[name=username]', { timeout: 20000 }); await p.fill('input[name=username]', 'test'); await p.fill('input[name=password]', 'test-1234'); await p.keyboard.press('Enter'); await p.waitForURL(/itsapixelworld\/index/, { timeout: 20000 }); await p.waitForTimeout(2500); }
 ok(await p.evaluate(() => !!localStorage.ipwAuth), '2D ist über Home Assistant angemeldet');
 const setup = { version: 1, entities: { pv: 'sensor.mock_pv', gridPower: 'sensor.mock_grid', batteryPower: 'sensor.mock_battery', soc: 'sensor.mock_soc', wp: 'sensor.mock_heatpump', dhw: 'sensor.mock_dhw', car: 'sensor.mock_car_power', carSoc: 'sensor.mock_car_soc', carPlug: 'binary_sensor.mock_plug', tout: 'sensor.mock_outside', wind: 'sensor.mock_wind', wsDir: 'sensor.mock_winddir', wsRainDay: 'sensor.mock_rain', living: 'sensor.mock_living', me: 'person.testperson' }, options: { people: [{ kind: 'man', hair: 'red' }] } };
-const keep = (key, value) => p.evaluate(([k, v]) => new Promise((done, no) => { const w = new WebSocket(location.origin.replace('http', 'ws') + '/api/websocket'); w.onmessage = (e) => { const m = JSON.parse(e.data); if (m.type === 'auth_required') w.send(JSON.stringify({ type: 'auth', access_token: JSON.parse(localStorage.ipwAuth).access_token })); if (m.type === 'auth_ok') w.send(JSON.stringify({ id: 1, type: 'frontend/set_user_data', key: k, value: v })); if (m.type === 'result') { w.close(); m.success ? done() : no(new Error(JSON.stringify(m))); } }; }), [key, value]);
+const keep = (key, value) => p.evaluate(([k, v]) => new Promise((done, no) => { const w = new WebSocket(location.origin.replace('http', 'ws') + '/api/websocket'); w.onmessage = (e) => { const m = JSON.parse(e.data); if (m.type === 'auth_required') w.send(JSON.stringify({ type: 'auth', access_token: JSON.parse(localStorage.ipwAuth).access_token })); if (m.type === 'auth_ok') w.send(JSON.stringify({ id: 1, type: k === 'itsapixelworld' ? 'frontend/set_system_data' : 'frontend/set_user_data', key: k, value: v })); if (m.type === 'result') { w.close(); m.success ? done() : no(new Error(JSON.stringify(m))); } }; }), [key, value]);
 await keep('itsapixelworld', setup); await keep('itsapixelworld3d', null); await p.reload(); await p.waitForTimeout(3000); await shot('2d-live');
 
 // 3. Umschalten: Werte kommen ohne weitere Eingabe
@@ -43,7 +43,7 @@ ok(/18,4/.test(await p.$$eval('.link b', (l, r) => l[r].textContent, row)), 'eig
 
 // 5. Haus im Home-Assistant-Benutzer
 const house = JSON.parse(readFileSync(new URL('../beispiele/testhaus-veranda.json', import.meta.url), 'utf8')); house.name = 'Haus Grünspan'; await p.setInputFiles('#file', { name: 'h.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(house)) }); await p.waitForTimeout(800); await shut();
-await p.click('#values'); await p.waitForSelector('#v-keep'); await p.click('#v-keep'); ok(await wait(() => /Dieses Haus liegt in deinem/.test(document.querySelector('#dlg').textContent)), 'Haus liegt im Home-Assistant-Benutzer');
+await p.click('#load'); await p.waitForSelector('#c-keep'); await p.click('#c-keep'); ok(await wait(() => /✔ Für alle Benutzer/.test(document.querySelector('#dlg').textContent)), 'Haus liegt in Home Assistant, für alle');
 await p.evaluate(() => localStorage.removeItem('pixelhaus3d.haus')); await p.goto(B + 'pixelhaus3d.html'); ok(await wait(() => proto.scene.m.house.name === 'Haus Grünspan'), 'Browser ohne gemerktes Haus bekommt es von dort');
 
 // 6. Aussetzer, Beispielwerte

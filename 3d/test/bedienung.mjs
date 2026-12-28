@@ -4,7 +4,7 @@ const u = (f) => new URL(f, import.meta.url).pathname, only = process.argv[2]; l
 const ok = (n, c, x = '') => { console.log((c ? 'ok     ' : 'FEHLER ') + n + (x !== '' ? '  ' + JSON.stringify(x) : '')); if (!c) bad++; };
 const b = await chromium.launch();
 async function page(o = {}) {
-  const c = await b.newContext({ viewport: { width: 1280, height: 800 }, ...o }), p = await c.newPage(); p.errs = []; p.net = [];
+  const c = await b.newContext({ locale: 'de-DE', viewport: { width: 1280, height: 800 }, ...o }), p = await c.newPage(); p.errs = []; p.net = [];
   p.on('pageerror', (e) => p.errs.push(e.message)); p.on('console', (m) => { if (m.type() === 'error' && !/ERR_FILE_NOT_FOUND/.test(m.text())) p.errs.push(m.text()); }); p.on('request', (r) => { if (!/^(file|blob|data):/.test(r.url())) p.net.push(r.url()); });
   await c.setOffline(true); await p.goto('file://' + u('../dist/pixelhaus3d.html')); await p.waitForTimeout(500);
   p.fig = () => p.evaluate(() => { const f = proto.scene.fig; return { level: f.level, x: +f.x.toFixed(2), y: +f.y.toFixed(2), z: +f.z.toFixed(2), moving: f.moving, stair: !!f.stair, view: proto.scene.view, legs: f.legs.length }; });

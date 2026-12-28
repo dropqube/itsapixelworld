@@ -57,6 +57,10 @@ function messages(): string[] {
   return anyoneHome() ? list : [hasCat() ? B.nobody : B.nobodyDog, ...list];
 }
 
+/** welches Fenster ein Hinweis öffnet */
+const about = (text: string) => (text.includes('⚠') || outlookHints().some((hint) => text.endsWith(hint)) ? 'outlook' : text.includes(REPORT_TEXT) ? 'report' : '');
+export const hints = () => messages().map((text) => ({ text, view: about(text) } as const));
+
 const SAMPLES = L.bubble.samples;
 
 function show(text: string) {
@@ -79,6 +83,7 @@ function next() {
 
 /** nach Datenänderungen: nur neu anfangen, wenn es etwas Neues zu sagen gibt */
 export function updateBubble() {
+  if (embedded) return;
   if (demoRound) return;
   const fresh = messages();
   // Zahlen ändern sich ständig, deshalb ohne Ziffern vergleichen
@@ -134,9 +139,11 @@ export function bindBubble() {
       window.clearTimeout(timer);
       b.classList.remove('on');
       timer = window.setTimeout(next, 120_000);
-    } else if (b.textContent?.includes('⚠') || outlookHints().some((hint) => b.querySelector('span')!.textContent?.endsWith(hint))) openOutlook();
-    else if (b.textContent?.includes(REPORT_TEXT)) { openReport(); next(); }
-    else next();
+      return;
+    }
+    const view = about(b.querySelector('span')!.textContent ?? '');
+    if (view === 'outlook') openOutlook();
+    else { if (view === 'report') openReport(); next(); }
   });
   const follow = () => { place(); requestAnimationFrame(follow); };
   follow();

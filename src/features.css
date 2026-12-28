@@ -192,7 +192,9 @@ dialog#outlook{width:min(980px,96vw)}
 .su-field small { color: var(--dim); min-height: 1.3em; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 #setup .su-field input, #setup .su-field select { width: 100%; margin: 0; padding: 5px 7px; font: 12px Consolas, ui-monospace, monospace; background: #141c33; border: 1px solid var(--edge); color: var(--ink); }
 .su-check { display: block; font-size: 12px; margin-bottom: 4px; }
-.su-foot { position: sticky; bottom: -14px; display: flex; gap: 12px; align-items: center; justify-content: flex-end; background: var(--panel); padding: 8px 0 14px; }
+.su-check[hidden] { display: none; }
+.su-foot .su-check { margin: 0; }
+.su-foot { position: sticky; bottom: -14px; display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; justify-content: flex-end; background: var(--panel); padding: 8px 0 14px; }
 #su-msg { margin-right: auto; color: var(--dim); }
 .su-field i{display:inline-block;width:8px;height:8px}
 /* ohne Wetter und Prognose teilen sich die beiden anderen Felder die Breite */
@@ -205,4 +207,5 @@ html:has(body.embed),body.embed{background:transparent}
 body.embed>:not(dialog){visibility:hidden}
 body.embed>:not(dialog) *{visibility:hidden}
 body.embed dialog::backdrop{background:none}
-body.embed [data-k=unlock],body.embed [data-k=apply]{display:none}
+body.embed #lensbox{width:min(440px,calc(100vw - 20px));padding:0;border:0;background:none;overflow:visible}
+body.embed #lensbox #lens{position:relative;right:auto;top:auto;width:100%;max-height:calc(100vh - 40px)}

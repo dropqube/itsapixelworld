@@ -19,6 +19,18 @@ let relock: number | undefined;
 /** eigene, noch unbestätigte Werte: 'water', 'heat' oder ein Lüftungsprofil */
 const pending: Partial<Record<Target | Profile, number>> = {};
 const timers: Partial<Record<Target | Profile, number>> = {};
+/** noch nicht abgeschickte Wünsche */
+const waiting: Partial<Record<Target | Profile, () => Promise<void>>> = {};
+/** Aufträge, deren Antwort noch aussteht */
+const busy = new Set<Promise<boolean>>();
+function track(p: Promise<boolean>) { busy.add(p); void p.finally(() => busy.delete(p)); return p; }
+/** Bevor das Fenster verschwindet (3D-Version): Wartendes sofort senden und alle Antworten abwarten. Liefert die Fehlermeldung oder nichts. */
+export async function sendNow(): Promise<string> {
+  for (const k of Object.keys(waiting) as (Target | Profile)[]) { window.clearTimeout(timers[k]); void waiting[k]!(); }
+  let failed = '';
+  while (busy.size) if ((await Promise.all(busy)).includes(false)) failed = message;
+  return failed;
+}
 
 export const onControlChange = (fn: () => void) => { changed = fn; };
 export const canSwitch = () => mode !== 'live' || unlocked;
@@ -36,11 +48,13 @@ export function setUnlocked(v: boolean) {
 export function reset() {
   for (const k of Object.keys(timers) as (Target | Profile)[]) window.clearTimeout(timers[k]);
   for (const k of Object.keys(pending) as (Target | Profile)[]) delete pending[k];
+  for (const k of Object.keys(waiting) as (Target | Profile)[]) delete waiting[k];
   message = '';
 }
 function keepOpen() { if (unlocked) setUnlocked(true); }
 
-async function send(domain: string, service: string, data: object, entity: EntityKey, done: string = L.control.sent) {
+const send = (...job: Parameters<typeof sendOne>) => track(sendOne(...job));
+async function sendOne(domain: string, service: string, data: object, entity: EntityKey, done: string = L.control.sent) {
   try {
     await callService(domain, service, data, E[entity]);
     message = done;
@@ -59,14 +73,17 @@ function sendLater(key: Target | Profile, value: number, run: () => Promise<bool
   pending[key] = value;
   message = L.control.soon;
   window.clearTimeout(timers[key]);
-  const mine = timers[key] = window.setTimeout(async () => {
+  const go = async () => {
+    delete waiting[key];
     const ok = await run();
     // inzwischen weitergeklickt: der neuere Auftrag behält seinen Zeitgeber, sonst ließe er sich nicht mehr sperren
     if (timers[key] !== mine) return;
     if (!ok) delete pending[key];
     timers[key] = window.setTimeout(() => { delete pending[key]; changed(); }, CONFIRM_MS);
     changed();
-  }, SEND_DELAY);
+  };
+  waiting[key] = go;
+  const mine = timers[key] = window.setTimeout(go, SEND_DELAY);
   changed();
 }
 
@@ -133,7 +150,8 @@ export function setFanPower(on: boolean) {
 const CURVE_ENTITY: Record<keyof Curve, EntityKey> = { cold: 'kCold', warm: 'kWarm', vCold: 'kVlCold', vWarm: 'kVlWarm' };
 
 /** schreibt nur die Werte, die sich geändert haben */
-export async function applyCurve(next: Curve) {
+export const applyCurve = (next: Curve) => track(writeCurve(next));
+async function writeCurve(next: Curve) {
   const now = ext().curve;
   if (!canSwitch() || !now) return false;
   if (mode !== 'live') { D.extras.curve = { ...next }; message = L.control.appliedSample; changed(); return true; }

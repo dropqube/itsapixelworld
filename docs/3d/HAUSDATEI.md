@@ -37,7 +37,7 @@ Der Prototyp prüft in vier Stufen: lesbares JSON, Aufbau und Wertebereiche, Zus
 | Treppe über 65° steil, ohne Platz am Antritt oder Austritt (vorn oder seitlich) | Treppe über 42° ohne `"type": "space_saving"`, sehr dicke Decke |
 | Ebenen durchdringen sich | umbaute Fläche ohne Raum, Fenster ragt in die Dachschräge |
 
-Auf der Kommandozeile (Node.js 20 oder neuer): `node pruefen.mjs haus.json`. Für Editoren mit JSON-Schema liegt `haus.schema.json` bei. Das Schema kennt nur Aufbau und Wertebereiche, keine Geometrie.
+Auf der Kommandozeile (Node.js 20 oder neuer): `node pruefen.mjs haus.json`, mit englischen Meldungen `IPW_LANG=en node pruefen.mjs haus.json`. Für Editoren mit JSON-Schema liegt `haus.schema.json` bei. Das Schema kennt nur Aufbau und Wertebereiche, keine Geometrie.
 
 ## Felder
 
@@ -94,6 +94,7 @@ Auf der Kommandozeile (Node.js 20 oder neuer): `node pruefen.mjs haus.json`. Fü
 | `wallStyle` | nein | `plain`, `stripe`, `dots`, `tile`, `wood`, `brick` | Wandmuster. |
 | `wallColor` | nein | Farbe `"#rrggbb"` | Wandfarbe. |
 | `light` | nein | true/false | Deckenlicht am Abend. Vorgabe: `true`. |
+| `entity` | nein | Text | Entität aus Home Assistant für das Deckenlicht. Nur eintragen, wenn der Nutzer sie nennt, nie raten. Er kann sie auch unter „Werte“ wählen. |
 
 ### Wand (`wall`)
 
@@ -131,7 +132,9 @@ Auf der Kommandozeile (Node.js 20 oder neuer): `node pruefen.mjs haus.json`. Fü
 | `height` | nein | Zahl 0.02 bis 25 m | Höhe. Fehlt sie, gilt die Höhe aus dem Katalog. Sinnvoll vor allem bei Bäumen, Hecken und Schränken. |
 | `z` | nein | Zahl 0 bis 4 m | Unterkante über dem Boden, nur für Dinge an der Wand. Wetterstation, Satellitenschüssel und Vogelhaus hängen mit "z" an der Wand, ohne "z" stehen sie auf einem Mast. |
 | `color` | nein | Farbe `"#rrggbb"` | Hauptfarbe. |
+| `look` | nein | Name oder Autodatei | Nur bei car: Aussehen des Autos. Das trägt der Dialog 🚗 Auto ein, für ein neues Haus weglassen. |
 | `fruit` | nein | `apple`, `pear`, `plum`, `cherry`, `none` | Nur bei tree: Obst, das beim Schütteln herunterfällt. Fehlt die Angabe, sucht sich der Prototyp eine Sorte aus. none = kein Obstbaum. |
+| `entity` | nein | Text | Nur bei Lampen (wall_lamp, lantern, floor_lamp, nightstand): Entität aus Home Assistant, die ein Klick schaltet. Nur eintragen, wenn der Nutzer sie nennt, nie raten. |
 
 ### Treppe (`stair`)
 
@@ -293,6 +296,8 @@ Auf der Kommandozeile (Node.js 20 oder neuer): `node pruefen.mjs haus.json`. Fü
 | `inverter` | Wechselrichter, hängt an der Wand | 0,6 × 0,25 × 0,7 |
 | `hot_water_tank` | Warmwasserspeicher | 0,7 × 0,7 × 1,8 |
 | `ventilation` | Lüftungsgerät, hängt an der Wand | 0,8 × 0,45 × 0,7 |
+| `fireplace` | Offener Kamin, gemauert | 1,4 × 0,5 × 1,25 |
+| `wood_stove` | Kaminofen mit Glastür | 0,55 × 0,5 × 1,1 |
 | `floor_lamp` | Stehlampe | 0,4 × 0,4 × 1,65 |
 | `plant` | Zimmerpflanze | 0,4 × 0,4 × 1,1 |
 | `rug` | Teppich (begehbar) | 2 × 1,4 × 0,02 |
@@ -364,6 +369,10 @@ Mit `on` ergibt sich die Höhe von selbst, und mit `corner` wandert das Gerät m
 Mehrere Werte an derselben Wetterstation stehen auf einem Schild. `wind` treibt das Windrad an, `wind_dir` stellt die Fahne (Grad, aus denen der Wind kommt, 0 = Norden).
 
 Die Warnleuchte (`warning_light`) braucht keinen Wert in der Datei. Sie leuchtet, wenn in der 2D-Version der Warnsensor des Deutschen Wetterdienstes verknüpft ist und eine Warnung meldet.
+
+### Kommen und Wegfahren
+
+Wer laut Home Assistant das Haus verlässt oder heimkommt, geht im Bild zwischen Haustür und Rand des Grundstücks. Das Auto sucht sich seinen Weg vom Stellplatz zum Rand. Beide bevorzugen Wege (`path`) und Einfahrt (`drive`), die deshalb bis zum Rand von `plot` reichen sollten. Ist das Auto zugebaut, verschwindet es einfach. Bewegt wird das Auto mit dem Schild vom Typ `car`, sonst das erste.
 
 ### Was sich von selbst ergibt
 

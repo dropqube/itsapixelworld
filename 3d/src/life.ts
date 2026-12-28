@@ -1,5 +1,6 @@
 /* Eigenleben im Garten: Vögel, Hasen, Igel, Ente, Schmetterlinge, Laub, Schnee, Mähroboter und das Windrad.
    Alles entsteht aus dem, was die Hausdatei ohnehin enthält: Bäume, Rasen, Teich, Vogelhaus. */
+import { tr } from './i18n';
 import { frost, white, type Atlas, type Season } from './art';
 import { CLEAR, type Weather } from './weather';
 import { CELL, playRects, areaOf, cellOf, cellPos, findPath, inPoly, innerPoint, itemRect, porch, rectDist, roofZ, type Model } from './model';
@@ -18,7 +19,7 @@ export const seasonOf = (d = new Date()): Season => { const k = d.getMonth() * 1
 interface Walker { x: number; y: number; to: P2 | null; dir: P2; wait: number }
 interface Rabbit extends Walker { hop: number; from: P2; grey: boolean; fright: number; nibble: boolean; food?: Drop }
 interface Bird { at: V3; from: V3; to: V3; t: number; dur: number; wait: number; kind: number; ground: boolean; dir: P2; food: boolean; arc: number }
-export interface Beast { name: 'rabbit' | 'bird' | 'hedgehog' | 'duck' | 'owl' | 'mower' | 'mole' | 'frog' | 'fruit'; at: V3; i: number; drop?: Drop }
+export interface Beast { name: 'rabbit' | 'bird' | 'hedgehog' | 'duck' | 'owl' | 'mower' | 'mole' | 'frog' | 'fruit' | 'dog' | 'cat'; at: V3; i: number; drop?: Drop }
 
 /** Seerosen: Ecken eines Teichs, zur Mitte gerückt. Hier sitzt auch der Frosch. */
 export function lilies(m: Model): P2[] { return m.house.outside.areas.filter((a) => a.type === 'water' && !a.floor && areaOf(a.outline) > 1.2).flatMap((a) => { const o = a.outline, c = o.reduce((s, p) => [s[0] + p[0] / o.length, s[1] + p[1] / o.length], [0, 0]); return o.filter((_, i) => i % 2 === 0).slice(0, 4).map((p): P2 => [p[0] + (c[0] - p[0]) * 0.38, p[1] + (c[1] - p[1]) * 0.38]).filter((p) => inPoly(o, ...p)); }); }
@@ -33,12 +34,13 @@ export class Life {
   lilies: P2[] = []; frog: { i: number; from: number; t: number; wait: number } | null = null; insects!: Insects; patches: Patch[] = []; private lights: V3[] = [];
   /** Wetter im Bild, setzt die Szene */ wx: Weather = CLEAR;
   fruits: Fruits; /** Bildschirm nach rechts, auf dem Plan */ side: P2 = [1, 0]; bonk: () => void = () => {};
+  /** Schneemann: 1 = fertig */ built = 1;
   nest: V3 | null = null; owl: V3 | null = null; pile: P2 | null = null; snowman: P2 | null = null; perches: V3[] = []; trees: Item[]; private shaken = new Map<string, number>(); private feed = 0; private rustle = 0;
   constructor(public m: Model, public season: Season) {
     const h = m.house, lv = m.levels[m.ground], items = h.outside.items, roofed = items.filter((i) => i.type === 'carport').map(itemRect);
     this.mask = new Uint8Array(m.nx * m.ny); this.trees = items.filter((i) => i.type === 'tree');
     for (let k = 0; k < this.mask.length; k++) {
-      const [x, y] = cellPos(m, k); if (lv.blocked[k] || lv.room[k] >= 0 || x < m.x0 + 0.5 || y < m.y0 + 0.5 || x > m.x0 + m.nx * CELL - 0.5 || y > m.y0 + m.ny * CELL - 0.5) continue;
+      const [x, y] = cellPos(m, k); if (lv.blocked[k] || m.lane?.[k] || lv.room[k] >= 0 || x < m.x0 + 0.5 || y < m.y0 + 0.5 || x > m.x0 + m.nx * CELL - 0.5 || y > m.y0 + m.ny * CELL - 0.5) continue;
       if (h.outside.areas.some((a) => a.type !== 'sand' && [[0, 0], [1, 1], [-1, 1], [1, -1], [-1, -1]].some(([p, q]) => inPoly(a.outline, x + p * 0.055, y + q * 0.055))) || roofed.some((r) => rectDist(r, x, y) < 0.1)) continue;
       // Abstand zum Haus, auch vor offenen Türen: Tiere bleiben draußen
       let house = false; for (let b = -3; b <= 3 && !house; b++) for (let c = -3; c <= 3; c++) { const n = cellOf(m, x + c * CELL, y + b * CELL); if (n >= 0 && (lv.solid[n] || lv.room[n] >= 0)) { house = true; break; } } if (house) continue;
@@ -52,6 +54,8 @@ export class Life {
     this.insects = new Insects(m, season, (x, y) => this.top(x, y), (x, y) => this.grass(x, y), beds); this.lights = items.filter((i) => i.type === 'lantern').map((i): V3 => [...i.at, i.z + i.height - 0.35]);
   }
   /** eigene Hindernisse wieder aus dem Haus nehmen (Jahreszeit wechselt) */
+  /** Hier steht nur Deko (Schneemann, Laubhaufen). Sie zieht um, wenn dort etwas aufgestellt wird */
+  decor(x: number, y: number) { const k = cellOf(this.m, x, y); return this.closed.some(([c, was]) => c === k && !was); }
   dispose() { for (const [k, v] of this.closed) this.m.levels[this.m.ground].blocked[k] = v; this.closed = []; }
   private heights() {
     const { m } = this, h = m.house, t = new Float32Array(m.nx * m.ny), put = (k: number, z: number) => { if (z > t[k]) t[k] = z; }, solid = h.outside.items.filter((i) => !['tree', 'conifer', 'flowers', 'leaf_pile', 'lantern'].includes(i.type)).flatMap((i) => (i.type === 'play_tower' ? playRects(i).map((r) => ({ r, z: i.height + 0.1 })) : [{ r: i.type === 'parasol' || (i.type === 'garden_table' && i.height > 1.5) ? { ...itemRect(i), hw: Math.max(1, i.size[0] / 2), hd: Math.max(1, i.size[1] / 2) } : itemRect(i), z: i.z + i.height }]));
@@ -73,7 +77,7 @@ export class Life {
   /** gerader Weg nur über freien Rasen und um Maulwurfshügel herum */
   private way(p: P2, q: P2, home = false) { const l = Math.hypot(q[0] - p[0], q[1] - p[1]), n = Math.ceil(l / 0.05); for (let i = 1; i <= n; i++) { const x = p[0] + ((q[0] - p[0]) * i) / n, y = p[1] + ((q[1] - p[1]) * i) / n; if (!this.grass(x, y, home) || this.mounds.some((h) => Math.hypot(h.x - x, h.y - y) < 0.3 && Math.hypot(h.x - p[0], h.y - p[1]) >= 0.3)) return false; } return true; }
   /** zufällige Stelle auf dem Rasen, gerade erreichbar von p */
-  private spot(p?: P2, near = 0, far = 99, home = false): P2 | null {
+  spot(p?: P2, near = 0, far = 99, home = false): P2 | null {
     for (let i = 0; i < 40 && this.lawn.length; i++) { const q = cellPos(this.m, any(this.lawn)); if (!p) return q; const d = Math.hypot(q[0] - p[0], q[1] - p[1]); if (d >= near && d <= far && this.way(p, q, home)) return q; }
     return null;
   }
@@ -206,14 +210,14 @@ export class Life {
   }
   /** angeklickt: reagieren und etwas dazu sagen */
   poke(b: Beast): string {
-    if (b.name === 'rabbit') { const q = this.rabbits[b.i]; q.to = this.spot([q.x, q.y], 1.5, 6); q.fright = 2.5; q.wait = 0; return 'Hoppla! Weg ist er.'; }
-    if (b.name === 'bird') { this.fly(this.birds[b.i], [...(any(this.perches) ?? this.ground())] as V3, false); return 'Piep!'; }
-    if (b.name === 'hedgehog') { this.hedgehog!.ball = 3; return 'Autsch, pikst!'; }
-    if (b.name === 'mole') { this.mole.state = 'down'; this.mole.t = 0.3; return 'Huch! Und weg.'; }
-    if (b.name === 'frog') { this.frog!.wait = 0; return 'Quaaak! Platsch.'; }
-    if (b.name === 'duck') { this.duck!.wait = 0; this.duck!.to = null; return 'Quak!'; }
-    if (b.name === 'mower') { this.mowers[b.i].a += 2.4; this.mowers[b.i].rest = 0.6; return 'Brrrm. Bitte wenden.'; }
-    return 'Schuhu!';
+    if (b.name === 'rabbit') { const q = this.rabbits[b.i]; q.to = this.spot([q.x, q.y], 1.5, 6); q.fright = 2.5; q.wait = 0; return tr('Hoppla! Weg ist er.'); }
+    if (b.name === 'bird') { this.fly(this.birds[b.i], [...(any(this.perches) ?? this.ground())] as V3, false); return tr('Piep!'); }
+    if (b.name === 'hedgehog') { this.hedgehog!.ball = 3; return tr('Autsch, pikst!'); }
+    if (b.name === 'mole') { this.mole.state = 'down'; this.mole.t = 0.3; return tr('Huch! Und weg.'); }
+    if (b.name === 'frog') { this.frog!.wait = 0; return tr('Quaaak! Platsch.'); }
+    if (b.name === 'duck') { this.duck!.wait = 0; this.duck!.to = null; return tr('Quak!'); }
+    if (b.name === 'mower') { this.mowers[b.i].a += 2.4; this.mowers[b.i].rest = 0.6; return tr('Brrrm. Bitte wenden.'); }
+    return tr('Schuhu!');
   }
 
   /** hide = liegt vor dem Haus und stört die Innenansicht; indoor = Haus ist aufgeschnitten */
@@ -226,7 +230,7 @@ export class Life {
     this.lilies.forEach((p, i) => { const l = a.lily(i); if (!hide(p[0], p[1], 0)) q.sprite([p[0], p[1], -0.06], l, i % 2 > 0, 0.08); });
     if (this.pile) S([...this.pile, 0], white(this.season) ? 'leafpilesnow' : 'leafpile', this.season === 'winter' ? 0 : this.rustle > 0 ? 1 + (Math.floor(time * 12) % 2) : 0, false, 0.02);
     for (const o of this.mounds) S([o.x, o.y, 0], white(this.season) ? 'moundsnow' : 'mound', Math.max(0, Math.min(6, Math.round(o.size * 6))), false, 0.01);
-    if (this.snowman) S([...this.snowman, 0], 'snowman');
+    if (this.snowman) S([...this.snowman, 0], 'snowman', this.built < 0.35 ? 1 : this.built < 0.7 ? 2 : 0);
     if (this.nest) { S(this.nest, 'nest', 0, false, 0.9); }
     for (const w of this.mowers) { const f = new Frame(q, w.x, w.y, 0, -Math.sin(w.a), Math.cos(w.a)); q.newObj(); f.box(-0.2, -0.28, 0.03, 0.4, 0.56, 0.12, '#3a4058'); q.newObj(); f.box(-0.18, -0.24, 0.14, 0.36, 0.44, 0.09, { all: '#e8803a', top: '#f8a050' }); f.box(-0.05, 0.02, 0.23, 0.1, 0.1, 0.03, { c: '#2be3a7', e: 1 }); }
     for (const p of this.patches) drawPatch(q, a, p, hide);
@@ -247,26 +251,57 @@ export class Life {
     if (white(this.season)) { // Schneeladung vom geschüttelten Baum
       for (const t of this.trees) { const ago = time - (this.shaken.get(t.id) ?? -99); if (ago < 2.4) for (let i = 0; i < 46; i++) { const u = (ago - rnd(i, 21) * 1.1) / 0.8; if (u < 0 || u > 1) continue; const o = (rnd(i, 22) - 0.5) * t.height * 0.55; S([t.at[0] + c * o, t.at[1] + s * o, t.height * (0.5 + rnd(i, 23) * 0.4) * (1 - u * u)], i % 3 || !frost.lying ? 'flake' : 'steam', i % 3 ? 1 : 2, false, 0.9); } }
 }
-    if (wx.rain || wx.snow) this.fall(q, a, time, indoor, wx, c, s);
+    if (wx.gale > 0.05) this.tempest(q, a, time, indoor, wx, c, s);
+    if (wx.rain || wx.snow || wx.hail) this.fall(q, a, time, indoor, wx, c, s);
   }
+  /** Himmelsrichtung, aus der der Wind kommt; null = nicht gemeldet */ windFrom: number | null = null;
   /** Regen und Schnee über dem Grundstück. Wo man in die Räume schaut, bleibt es trocken. */
   private fall(q: Mesh, a: Atlas, time: number, indoor: boolean, wx: Weather, c: number, s: number) {
-    const { m } = this, [x, y, w, d] = m.house.plot, room = m.levels[m.ground].room, size = Math.min(1.6, (w * d) / 420), inside = (px: number, py: number) => indoor && room[cellOf(m, px, py)] !== -1, push = wx.wind * 2.2;
-    for (let i = 0, n = Math.round(420 * wx.snow * size); i < n; i++) { const u = (time * (0.09 + rnd(i, 1) * 0.05) + rnd(i, 2)) % 1, px = x + ((rnd(i, 3) * w + time * (0.2 + wx.wind * 1.4) + Math.sin(time + i) * 0.2) % w), py = y + rnd(i, 4) * d; if (!inside(px, py)) q.sprite([px, py, 8.5 * (1 - u)], art(a, 'flake', i % 5 ? (i % 2 ? 1 : 0) : 2), false, 0.1); }
+    // Regen und Schnee treiben in die gemeldete Windrichtung, ohne Angabe nach rechts im Bild
+    const wd = this.windFrom === null ? null : compass(this.m, this.windFrom), to: P2 = wd ? [-wd[0], -wd[1]] : [c, s], left = to[0] * c + to[1] * s < 0, slant = Math.abs(to[0] * c + to[1] * s) * wx.wind > 0.4, wrap = (v: number, n: number) => ((v % n) + n) % n;
+    const { m } = this, [x, y, w, d] = m.house.plot, room = m.levels[m.ground].room, size = Math.min(1.6, (w * d) / 420), inside = (px: number, py: number) => indoor && room[cellOf(m, px, py)] !== -1, push = wx.wind * 2.2 + wx.gale * 4;
+    for (let i = 0, n = Math.round(420 * wx.snow * size * (1 + wx.gale * 1.6)); i < n; i++) { const u = (time * (0.09 + rnd(i, 1) * 0.05) * (1 + wx.gale) + rnd(i, 2)) % 1, go = time * (0.2 + wx.wind * 1.4 + wx.gale * 6), px = x + wrap(rnd(i, 3) * w + go * to[0] + Math.sin(time + i) * 0.2, w), py = y + wrap(rnd(i, 4) * d + go * to[1], d); if (!inside(px, py)) q.sprite([px, py, 8.5 * (1 - u)], wx.gale > 0.3 && i % 3 ? art(a, 'sleet', slant ? 1 : 0) : art(a, 'flake', i % 5 ? (i % 2 ? 1 : 0) : 2), left, 0.1); }
+    // Hagelkörner fallen schnell und springen beim Aufprall
+    if (wx.hail > 0.05) for (let i = 0, n = Math.round(420 * wx.hail * size); i < n; i++) { const t = time * (0.95 + rnd(i, 41) * 0.3) + rnd(i, 42) * 9, lap = Math.floor(t), u = t - lap, px = x + rnd(i, lap % 983) * w, py = y + rnd(lap % 977, i) * d; if (inside(px, py)) continue; const fall = u / 0.6, hop = (u - 0.6) / 0.4; q.sprite([px + (hop > 0 ? hop * (rnd(i, lap % 53) - 0.5) * 0.7 : 0), py, hop > 0 ? Math.sin(hop * Math.PI) * 0.45 : 9 * (1 - fall)], art(a, 'hail', i % 2), false, 0.1); }
+    if (!wx.rain) return;
     for (let i = 0, n = Math.round((160 + 440 * wx.rain) * Math.min(1, wx.rain * 4) * size); i < n; i++) {
       // jeder Tropfen fällt bei jedem Durchgang woanders, unten spritzt es kurz
       const v = 1.05 + rnd(i, 31) * 0.4, t = time * v + rnd(i, 32) * 9, lap = Math.floor(t), u = (t - lap) * 1.12, px = x + rnd(i, lap % 997) * w, py = y + rnd(lap % 991, i) * d; if (inside(px, py)) continue;
-      if (u < 1) { const z = 9 * (1 - u), o = (z / 9) * push; q.sprite([px - c * o, py - s * o, z], art(a, 'raindrop', wx.wind > 0.45 ? 1 : 0), false, 0.1); } else q.sprite([px, py, 0.02], art(a, 'rainhit', u < 1.06 ? 0 : 1), false, 0.02);
+      if (u < 1) { const z = 9 * (1 - u), o = (z / 9) * push; q.sprite([px - to[0] * o, py - to[1] * o, z], art(a, 'raindrop', slant ? 1 : 0), left, 0.1); } else q.sprite([px, py, 0.02], art(a, 'rainhit', u < 1.06 ? 0 : 1), false, 0.02);
     }
+  }
+  /** Sturm: Böen ziehen über das Grundstück, mit Schnee als Schneefegen am Boden, sonst mit Laub */
+  private tempest(q: Mesh, a: Atlas, time: number, indoor: boolean, wx: Weather, c: number, s: number) {
+    const wd = this.windFrom === null ? null : compass(this.m, this.windFrom), t: P2 = wd ? [-wd[0], -wd[1]] : [c, s], { m } = this, [x, y, w, d] = m.house.plot, room = m.levels[m.ground].room, cx = x + w / 2, cy = y + d / 2, reach = Math.hypot(w, d) / 2, snow = wx.snow > 0.1; q.level = -1;
+    const put = (px: number, py: number, z: number, name: string, k: number, e = 0.3) => { if (px < x || py < y || px > x + w || py > y + d || room[cellOf(m, px, py)] !== -1 && (indoor || z < 6)) return; q.sprite([px, py, z], art(a, name, k), t[0] * c + t[1] * s < 0, 0.3, e); };
+    for (let i = 0, n = Math.round(6 + 16 * wx.gale); i < n; i++) { const u = time * (0.3 + 0.35 * wx.gale) * (0.8 + rnd(i, 81) * 0.4) + rnd(i, 82) * 5, lap = Math.floor(u) % 983, h = (u - Math.floor(u)) * 2 * reach * 1.15 - reach, side = (rnd(i, lap + 83) - 0.5) * 2 * reach, z = snow && i % 2 ? 0.12 + rnd(i, lap) * 0.25 : 0.7 + rnd(i, lap + 84) * 4.5, len = 1.4 + wx.gale * 2.2; for (let o = 0; o < len; o += 0.075) put(cx + t[0] * (h - o) - t[1] * side, cy + t[1] * (h - o) + t[0] * side, z + Math.sin((h - o) * 1.7 + i) * 0.1, 'gust', o > len * 0.6 || o < 0.2 ? 0 : 1, 0.5); }
+    if (!snow) for (let i = 0, n = Math.round(16 + 70 * wx.gale); i < n; i++) { const u = time * (0.22 + rnd(i, 85) * 0.22) * (0.6 + wx.gale) + rnd(i, 86) * 5, lap = Math.floor(u) % 983, h = (u - Math.floor(u)) * 2 * reach - reach, side = (rnd(i, lap + 87) - 0.5) * 2 * reach + Math.sin(time * 1.4 + i) * 0.4; put(cx + t[0] * h - t[1] * side, cy + t[1] * h + t[0] * side, 0.3 + rnd(i, lap + 88) * 3.4 + Math.sin(time * 3.1 + i * 1.7) * 0.5, i % 9 ? 'gale' : 'twig', i % 9 ? (i % 4) + (Math.floor(time * 9 + i) % 2) * 4 : Math.floor(time * 6 + i) % 4); }
   }
   /** Glühwürmchen und Lämpchen */
   glow(time: number): number[] { if (this.season !== 'summer' || !this.lawn.length) return []; const l: number[] = []; for (let i = 0; i < 9; i++) { const o = cellPos(this.m, this.lawn[Math.floor(rnd(i, 95) * this.lawn.length)]), b = Math.sin(time * 1.4 + i * 1.7); if (b > 0) l.push(o[0] + Math.sin(time * 0.4 + i) * 0.7, o[1] + Math.cos(time * 0.33 + i * 2) * 0.7, 0.6 + Math.sin(time * 0.7 + i) * 0.3, 5, 0.8, 1, 0.4, b * 0.9); } return l; }
 }
 
-/** Drehkreuz und Fahne einer Wetterstation. wind in km/h, from = Himmelsrichtung, aus der der Wind kommt */
-export function windmill(q: Mesh, m: Model, it: Item, time: number, turn: number, from: number) {
-  const top = it.z + it.height, f = new Frame(q, it.at[0], it.at[1], top, Math.cos(turn), Math.sin(turn)); void time;
+/** Drehkreuz und Pfeil einer Wetterstation. from = Himmelsrichtung, aus der der Wind kommt. Wie bei einer echten Wetterfahne zeigt die rote Spitze dorthin. Ohne gemeldete Richtung (null) gibt es keinen Pfeil statt eines erfundenen. */
+export function windmill(q: Mesh, m: Model, it: Item, turn: number, from: number | null) {
+  const top = it.z + it.height, f = new Frame(q, it.at[0], it.at[1], top, Math.cos(turn), Math.sin(turn));
   q.level = -1; q.newObj(); f.box(-0.28, -0.025, -0.1, 0.56, 0.05, 0.04, '#5a6480'); f.box(-0.025, -0.28, -0.1, 0.05, 0.56, 0.04, '#5a6480');
   for (const [x, y] of [[0.28, 0], [-0.28, 0], [0, 0.28], [0, -0.28]]) { q.newObj(); f.box(x - 0.07, y - 0.07, -0.15, 0.14, 0.14, 0.14, x + y > 0 ? '#e8486a' : '#f4f7ff'); }
-  const d = compass(m, from), v = new Frame(q, it.at[0], it.at[1], top, d[0], d[1]); q.newObj(); v.box(-0.04, -0.04, -0.02, 0.08, 0.08, 0.2, '#5a6480'); v.box(-0.3, -0.02, 0.14, 0.62, 0.04, 0.05, '#3a4058'); q.newObj(); v.box(-0.42, -0.02, 0.08, 0.2, 0.04, 0.18, '#ffc233'); v.box(0.28, -0.04, 0.12, 0.1, 0.08, 0.09, '#e8486a');
+  const d = compass(m, from ?? 0), v = new Frame(q, it.at[0], it.at[1], top, d[0], d[1]); q.newObj(); v.box(-0.05, -0.05, -0.02, 0.1, 0.1, 0.24, '#5a6480'); if (from === null) return;
+  // Schaft, gelbe Fahne hinten, rote Spitze vorn in Stufen
+  v.box(-0.5, -0.035, 0.2, 1, 0.07, 0.07, '#2a3050'); q.newObj(); v.box(-0.72, -0.03, 0.06, 0.34, 0.06, 0.35, { all: '#ffc233', top: '#ffe48a' });
+  q.newObj(); [0.36, 0.26, 0.15, 0.06].forEach((w, i) => v.box(0.36 + i * 0.1, -w / 2, 0.235 - w / 2, 0.11, w, w, { c: '#ff3b5c', e: 0.25 }));
+}
+/** Windlinien über der Station: ziehen in Windrichtung, bei mehr Wind schneller, länger und dichter. Unter 2 km/h ist Windstille. */
+export function gusts(q: Mesh, a: Atlas, m: Model, it: Item, time: number, kmh: number, from: number, snowy: boolean, c: number, s: number) {
+  if (kmh < 2) return; const d = compass(m, from), t: P2 = [-d[0], -d[1]], k = Math.min(1, kmh / 50), n = 2 + Math.round(k * 7), z0 = it.z + it.height + 0.55, reach = 2.2 + k * 1.6, len = 0.9 + k * 1.3, far = reach * 2 + len; const tone = snowy ? 2 : 0; q.level = -1;
+  const across = Math.abs(t[0] * c + t[1] * s); // von der Kamera weg wird die Linie kürzer, dann stehen die Punkte dichter
+  for (let i = 0; i < n; i++) {
+    const u = time * (0.16 + k * 0.62) * (0.85 + rnd(i, 71) * 0.3) + rnd(i, 72) * 3, lap = Math.floor(u) % 991, head = -reach + (u - Math.floor(u)) * far, side = (rnd(i, lap + 73) - 0.5) * (1.3 + k), up = z0 + (i % 4) * 0.27 + rnd(i, lap + 74) * 0.2, curl = rnd(i, lap + 75) < 0.45, step = 0.05 + across * 0.02;
+    for (let o = 0; o < len; o += step) {
+      const along = head - o; if (along < -reach || along > reach) continue; const f = o / len, wave = Math.sin((along + i) * 2.1) * 0.07;
+      // vorn rollt sich manche Bö ein
+      const w = curl && f < 0.34 ? (1 - f / 0.34) * 4.4 : 0, x = w ? head - len * 0.34 + Math.sin(w) * 0.17 : along, z = up + wave + (w ? 0.17 - Math.cos(w) * 0.17 : 0), edge = Math.min(1, (reach - Math.abs(along)) * 2.2);
+      q.sprite([it.at[0] + t[0] * x - t[1] * side, it.at[1] + t[1] * x + t[0] * side, z], art(a, 'gust', f > 0.7 || edge < 0.45 ? tone : tone + 1), false, 0.8, 0.55);
+    }
+  }
 }

@@ -1,5 +1,6 @@
 /* Wertet amtliche 3D-Gebäudemodelle (LoD2, CityGML) auf dem eigenen Gerät aus. Die Adresse dient nur zum Finden,
    describe() gibt weder Adresse noch Kennung, Koordinaten oder Dateinamen weiter. */
+import { tr } from './i18n';
 import type { P2 } from './spec';
 export interface Body { ground: P2[]; z0: number; eaves: number; ridge: number; type: string; slope: number; /** Richtung quer zum First, 0 bis 180° ab Ost */ fall: number | null }
 export interface Building { address: string; key: string; bodies: Body[]; c: P2; len: number; wid: number }
@@ -44,11 +45,11 @@ export async function readGml(file: File, progress: (part: number, found: number
   const out: Building[] = [], dec = new TextDecoder(), end = /<\/(?:[\w-]+:)?Building\s*>/g, STEP = 1 << 21; let buf = '';
   for (let at = 0; at < file.size; at += STEP) {
     buf += dec.decode(await file.slice(at, at + STEP).arrayBuffer(), { stream: true }); let from = 0; end.lastIndex = 0;
-    if (!at && buf.startsWith('PK')) throw new Error('Das ist eine ZIP-Datei. Bitte zuerst entpacken und die .gml-Datei darin auswählen.');
+    if (!at && buf.startsWith('PK')) throw new Error(tr('Das ist eine ZIP-Datei. Bitte zuerst entpacken und die .gml-Datei darin auswählen.'));
     for (let m; (m = end.exec(buf));) { const t = buf.slice(from, m.index), st = t.search(/<(?:[\w-]+:)?Building[\s>]/); from = end.lastIndex; if (st >= 0) { const b = parseBuilding(t.slice(st)); if (b) out.push(b); } }
     buf = buf.slice(from); progress(Math.min(1, (at + STEP) / file.size), out.length); await new Promise((r) => setTimeout(r));
   }
-  if (!out.length) throw new Error('In der Datei stehen keine Gebäude mit Umriss. Gebraucht wird LoD2 im Format CityGML (.gml oder .xml).');
+  if (!out.length) throw new Error(tr('In der Datei stehen keine Gebäude mit Umriss. Gebraucht wird LoD2 im Format CityGML (.gml oder .xml).'));
   return out;
 }
 /** Adresse („Musterweg 5“) oder Außenmaße („9,0 x 7,6“) */
@@ -59,18 +60,19 @@ export function find(list: Building[], q: string): Building[] {
   return list.filter((b) => b.key.split(' ; ').some((k) => { const t = k.split(' '); return w.every((x) => (/^\d/.test(x) ? t.includes(x) : k.includes(x))); }));
 }
 export const near = (list: Building[], b: Building, r = 35) => list.filter((o) => o !== b && Math.hypot(o.c[0] - b.c[0], o.c[1] - b.c[1]) < r);
-export const ROOFS: Record<string, string> = { 1000: 'Flachdach', 2100: 'Pultdach', 2200: 'versetztes Pultdach', 3100: 'Satteldach', 3200: 'Walmdach', 3300: 'Krüppelwalmdach' };
+export const ROOFS: Record<string, string> = { 1000: tr('Flachdach'), 2100: tr('Pultdach'), 2200: tr('versetztes Pultdach'), 3100: tr('Satteldach'), 3200: tr('Walmdach'), 3300: tr('Krüppelwalmdach') };
 
 /** Text für die KI: nur Form und Maße, auf das Haus selbst bezogen */
 export function describe(b: Building, extra: Building[]): string {
   const main = b.bodies.reduce((x, y) => (area(y.ground) > area(x.ground) ? y : x)), a = axis(main.ground), T = turn(a), [x0, y0] = box(b.bodies.flatMap((q) => q.ground).map(T)), n = (v: number) => (Math.round(v * 100) / 100).toFixed(2), north = ((Math.round((a * 180) / Math.PI) % 360) + 360) % 360;
   const show = (q: Body, name: string) => {
     const p = q.ground.map(T).map(([x, y]) => [x - x0, y - y0] as P2), r = box(p); let ridge = '';
-    if (q.fall !== null && q.slope > 3) { const f = (((q.fall - (a * 180) / Math.PI) % 180) + 180) % 180, along = f > 45 && f < 135; ridge = `, Neigung etwa ${Math.round(q.slope)}°, ${q.type.startsWith('2') ? `Gefälle ${along ? 'senkrecht (y)' : 'waagerecht (x)'}` : `First ${along ? 'waagerecht (x)' : 'senkrecht (y)'}`}`; }
-    return `${name}: ${n(r[2] - r[0])} × ${n(r[3] - r[1])} m außen, Dachform ${q.type || 'ohne Angabe'}${ROOFS[q.type] ? ` (${ROOFS[q.type]})` : ''}${ridge}, Traufe ${n(q.eaves - main.z0)} m, höchster Punkt ${n(q.ridge - main.z0)} m\n  Umriss: ${JSON.stringify(p.map((v) => v.map((k) => Math.round(k * 100) / 100 + 0)))}`;
+    if (q.fall !== null && q.slope > 3) { const f = (((q.fall - (a * 180) / Math.PI) % 180) + 180) % 180, along = f > 45 && f < 135; ridge = tr`, Neigung etwa ${Math.round(q.slope)}°, ${q.type.startsWith('2') ? tr`Gefälle ${along ? tr('senkrecht (y)') : tr('waagerecht (x)')}` : tr`First ${along ? tr('waagerecht (x)') : tr('senkrecht (y)')}`}`; }
+    return tr`${name}: ${n(r[2] - r[0])} × ${n(r[3] - r[1])} m außen, Dachform ${q.type || tr('ohne Angabe')}${ROOFS[q.type] ? ` (${ROOFS[q.type]})` : ''}${ridge}, Traufe ${n(q.eaves - main.z0)} m, höchster Punkt ${n(q.ridge - main.z0)} m
+  Umriss: ${JSON.stringify(p.map((v) => v.map((k) => Math.round(k * 100) / 100 + 0)))}`;
   };
   const big = [...b.bodies].sort((x, y) => area(y.ground) - area(x.ground));
-  return ['LoD2-AUSZUG (ohne Adresse, Kennung und Koordinaten)', 'Meter. x nach rechts, y nach unten, [0, 0] = linke obere Ecke der Außenmaße. Höhen über dem Gelände am Haus, auf etwa 1 m genau.', `Die längste Hauswand liegt waagerecht. Norden zeigt in dieser Lage auf ${north}° (0 = oben, 90 = rechts).`, 'Der Auszug kann gegenüber dem Grundriss um 90°, 180° oder 270° gedreht sein.', '', ...big.map((q, i) => show(q, i ? `Weiterer Baukörper ${i}` : 'Haus')), ...extra.flatMap((o, i) => o.bodies.map((q) => show(q, `Nebengebäude ${i + 1}`)))].join('\n');
+  return [tr('LoD2-AUSZUG (ohne Adresse, Kennung und Koordinaten)'), tr('Meter. x nach rechts, y nach unten, [0, 0] = linke obere Ecke der Außenmaße. Höhen über dem Gelände am Haus, auf etwa 1 m genau.'), tr`Die längste Hauswand liegt waagerecht. Norden zeigt in dieser Lage auf ${north}° (0 = oben, 90 = rechts).`, tr('Der Auszug kann gegenüber dem Grundriss um 90°, 180° oder 270° gedreht sein.'), '', ...big.map((q, i) => show(q, i ? tr`Weiterer Baukörper ${i}` : tr('Haus'))), ...extra.flatMap((o, i) => o.bodies.map((q) => show(q, tr`Nebengebäude ${i + 1}`)))].join('\n');
 }
 /** kleine Karte zur Kontrolle, Norden oben */
 export function map(b: Building, around: Building[], extra: Building[]): string {

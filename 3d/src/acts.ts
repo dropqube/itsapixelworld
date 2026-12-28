@@ -1,5 +1,6 @@
 /* Was die Figur mit den Dingen im Haus anstellt. Der Typ in der Hausdatei genügt, kein Haus braucht dafür eigene Angaben.
    Nichts hier schaltet ein echtes Gerät. */
+import { tr } from './i18n';
 import type { Atlas } from './art';
 import type { Outfit } from './aus2d/characters';
 import type { Figure } from './figure';
@@ -13,57 +14,61 @@ import { rnd } from './aus2d/draw';
 import { art, person, type Pose } from './sprites';
 import type { Item, ItemType, P2 } from './spec';
 import { secret } from './finds';
+import type { Hearths } from './hearth';
 import { RIDE, playAt, rampFoot, ride, seats, slab, slideEnd, swing, swingSeat, type Part } from './play';
 
 interface Kind { verb: string; dur: number; say?: string[]; end?: string[] }
 const FOREVER = 1e9;
 export const KIND: Partial<Record<ItemType, Kind>> = {
-  stove: { verb: 'Kochen', dur: 17, say: ['Heute gibt es Pfannkuchen!'], end: ['Essen ist fertig!', 'Nur ein bisschen angebrannt.'] },
-  kitchen: { verb: 'Kochen', dur: 17, say: ['Heute gibt es Pfannkuchen!'], end: ['Essen ist fertig!'] },
-  sink: { verb: 'Abwaschen', dur: 10, say: ['Immer ich …'], end: ['Blitzblank.'] },
-  shower: { verb: 'Duschen', dur: 18, say: ['La la laaa!', 'Nicht gucken!'], end: ['Herrlich. Wo ist das Handtuch?'] },
-  bathtub: { verb: 'Baden', dur: FOREVER, say: ['Aaah. Bitte nicht stören.'] },
-  toilet: { verb: 'Zeitung lesen (WC)', dur: 14, say: ['Besetzt!'], end: ['Hände waschen nicht vergessen.'] },
-  washbasin: { verb: 'Zähne putzen', dur: 9, say: ['Schrubb, schrubb.'], end: ['Strahlend!'] },
-  fridge: { verb: 'Kühlschrank plündern', dur: 6, say: ['Nur mal gucken …'], end: ['Der Pudding? Das war ich nicht.'] },
-  sofa: { verb: 'Hinsetzen', dur: FOREVER }, armchair: { verb: 'Hinsetzen', dur: FOREVER }, chair: { verb: 'Hinsetzen', dur: FOREVER }, bench: { verb: 'Hinsetzen', dur: FOREVER },
-  tv: { verb: 'Fernsehen', dur: FOREVER, say: ['Was läuft denn?'] },
-  bed: { verb: 'Schlafen', dur: FOREVER, say: ['Gute Nacht.'] },
-  desk: { verb: 'Arbeiten', dur: FOREVER, say: ['Nur noch eine Mail …'] },
-  dining_table: { verb: 'Essen', dur: 12, say: ['Guten Appetit!'], end: ['Pappsatt.'] },
-  shelf: { verb: 'Lesen', dur: 15, say: ['Das wollte ich schon immer lesen.'], end: ['Der Gärtner war es.'] },
-  wardrobe: { verb: 'Umziehen', dur: 1.8, end: ['Steht mir, oder?'] }, coat_rack: { verb: 'Umziehen', dur: 1.8, end: ['Steht mir, oder?'] },
-  washing_machine: { verb: 'Wäsche waschen', dur: 1.6, end: ['Läuft.'] }, dryer: { verb: 'Wäsche trocknen', dur: 1.6, end: ['Läuft.'] }, dishwasher: { verb: 'Spülmaschine starten', dur: 1.6, end: ['Läuft.'] },
-  plant: { verb: 'Gießen', dur: 4, end: ['Wachs schön!'] }, cat: { verb: 'Streicheln', dur: 4.5 },
-  garden_table: { verb: 'Limo trinken', dur: 8, say: ['Prost!'] }, garden_chair: { verb: 'Hinsetzen', dur: FOREVER }, garden_sofa: { verb: 'Hinsetzen', dur: FOREVER },
-  lounger: { verb: 'Sonnen', dur: FOREVER, say: ['Endlich Sonne!', 'Weckt mich zum Abendessen.', 'Zehn Minuten. Höchstens.'] },
-  grill: { verb: 'Grillen', dur: 17, say: ['Wer will eine Wurst?', 'Alle Mann zurücktreten!'], end: ['Essen ist fertig!', 'Außen schwarz, innen auch.', 'Einmal mit Senf, bitte.'] },
-  fire_bowl: { verb: 'Marshmallows rösten', dur: 13, say: ['Jetzt wird es gemütlich.'], end: ['Klebt überall. Lecker!', 'Meiner war leider Kohle.'] }, planter: { verb: 'Gießen', dur: 4, end: ['Wachs schön!'] },
-  car: { verb: 'Auto laden', dur: 2 }, wallbox: { verb: 'Auto laden', dur: 2 },
-  bins: { verb: 'Müll wegbringen', dur: 2.2, end: ['Getroffen!'] }, mailbox: { verb: 'Post holen', dur: 3, end: ['Nur Werbung.', 'Eine Postkarte!'] },
-  tree: { verb: 'Baum schütteln', dur: 2.2 }, birdhouse: { verb: 'Vögel füttern', dur: 2.5, say: ['Kommt, kommt!'] }, weather_station: { verb: 'Wetter ansehen', dur: 3.5 }, warning_light: { verb: 'Warnungen ansehen', dur: 2.5 },
-  heat_pump: { verb: 'Wärmepumpe loben', dur: 3, end: ['Brav. Weiter so.'] }, battery: { verb: 'Batterie ablesen', dur: 3 }, inverter: { verb: 'Wechselrichter ablesen', dur: 3 }, hot_water_tank: { verb: 'Speicher ablesen', dur: 3 },
-  shed: { verb: 'Schuppen aufräumen', dur: 14, say: ['Wo fange ich nur an …', 'Das dauert nur fünf Minuten.'], end: ['Fertig! Alles wieder drin.', 'So. Bis nächstes Jahr.'] }, robot_mower: { verb: 'Mähroboter besuchen', dur: 2.5, end: ['Fleißig, der Kleine.'] },
+  stove: { verb: tr('Kochen'), dur: 17, say: [tr('Heute gibt es Pfannkuchen!')], end: [tr('Essen ist fertig!'), tr('Nur ein bisschen angebrannt.')] },
+  fireplace: { verb: tr('Kaminfeuer'), dur: 3 }, wood_stove: { verb: tr('Ofen einheizen'), dur: 3 },
+  kitchen: { verb: tr('Kochen'), dur: 17, say: [tr('Heute gibt es Pfannkuchen!')], end: [tr('Essen ist fertig!')] },
+  sink: { verb: tr('Abwaschen'), dur: 10, say: [tr('Immer ich …')], end: [tr('Blitzblank.')] },
+  shower: { verb: tr('Duschen'), dur: 18, say: [tr('La la laaa!'), tr('Nicht gucken!')], end: [tr('Herrlich. Wo ist das Handtuch?')] },
+  bathtub: { verb: tr('Baden'), dur: FOREVER, say: [tr('Aaah. Bitte nicht stören.')] },
+  toilet: { verb: tr('Zeitung lesen (WC)'), dur: 14, say: [tr('Besetzt!')], end: [tr('Hände waschen nicht vergessen.')] },
+  washbasin: { verb: tr('Zähne putzen'), dur: 9, say: [tr('Schrubb, schrubb.')], end: [tr('Strahlend!')] },
+  fridge: { verb: tr('Kühlschrank plündern'), dur: 6, say: [tr('Nur mal gucken …')], end: [tr('Der Pudding? Das war ich nicht.')] },
+  sofa: { verb: tr('Hinsetzen'), dur: FOREVER }, armchair: { verb: tr('Hinsetzen'), dur: FOREVER }, chair: { verb: tr('Hinsetzen'), dur: FOREVER }, bench: { verb: tr('Hinsetzen'), dur: FOREVER },
+  tv: { verb: tr('Fernsehen'), dur: FOREVER, say: [tr('Was läuft denn?')] },
+  bed: { verb: tr('Schlafen'), dur: FOREVER, say: [tr('Gute Nacht.')] },
+  desk: { verb: tr('Arbeiten'), dur: FOREVER, say: [tr('Nur noch eine Mail …')] },
+  dining_table: { verb: tr('Essen'), dur: 12, say: [tr('Guten Appetit!')], end: [tr('Pappsatt.')] },
+  shelf: { verb: tr('Lesen'), dur: 15, say: [tr('Das wollte ich schon immer lesen.')], end: [tr('Der Gärtner war es.')] },
+  wardrobe: { verb: tr('Umziehen'), dur: 1.8, end: [tr('Steht mir, oder?')] }, coat_rack: { verb: tr('Umziehen'), dur: 1.8, end: [tr('Steht mir, oder?')] },
+  washing_machine: { verb: tr('Wäsche waschen'), dur: 1.6, end: [tr('Läuft.')] }, dryer: { verb: tr('Wäsche trocknen'), dur: 1.6, end: [tr('Läuft.')] }, dishwasher: { verb: tr('Spülmaschine starten'), dur: 1.6, end: [tr('Läuft.')] },
+  plant: { verb: tr('Gießen'), dur: 4, end: [tr('Wachs schön!')] }, cat: { verb: tr('Streicheln'), dur: 4.5 },
+  garden_table: { verb: tr('Limo trinken'), dur: 8, say: [tr('Prost!')] }, garden_chair: { verb: tr('Hinsetzen'), dur: FOREVER }, garden_sofa: { verb: tr('Hinsetzen'), dur: FOREVER },
+  lounger: { verb: tr('Sonnen'), dur: FOREVER, say: [tr('Endlich Sonne!'), tr('Weckt mich zum Abendessen.'), tr('Zehn Minuten. Höchstens.')] },
+  grill: { verb: tr('Grillen'), dur: 17, say: [tr('Wer will eine Wurst?'), tr('Alle Mann zurücktreten!')], end: [tr('Essen ist fertig!'), tr('Außen schwarz, innen auch.'), tr('Einmal mit Senf, bitte.')] },
+  fire_bowl: { verb: tr('Marshmallows rösten'), dur: 13, say: [tr('Jetzt wird es gemütlich.')], end: [tr('Klebt überall. Lecker!'), tr('Meiner war leider Kohle.')] }, planter: { verb: tr('Gießen'), dur: 4, end: [tr('Wachs schön!')] },
+  car: { verb: tr('Auto laden'), dur: 2 }, wallbox: { verb: tr('Auto laden'), dur: 2 },
+  bins: { verb: tr('Müll wegbringen'), dur: 2.2, end: [tr('Getroffen!')] }, mailbox: { verb: tr('Post holen'), dur: 3, end: [tr('Nur Werbung.'), tr('Eine Postkarte!')] },
+  tree: { verb: tr('Baum schütteln'), dur: 2.2 }, birdhouse: { verb: tr('Vögel füttern'), dur: 2.5, say: [tr('Kommt, kommt!')] }, weather_station: { verb: tr('Wetter ansehen'), dur: 3.5 }, warning_light: { verb: tr('Warnungen ansehen'), dur: 2.5 },
+  heat_pump: { verb: tr('Wärmepumpe loben'), dur: 3, end: [tr('Brav. Weiter so.')] }, battery: { verb: tr('Batterie ablesen'), dur: 3 }, inverter: { verb: tr('Wechselrichter ablesen'), dur: 3 }, hot_water_tank: { verb: tr('Speicher ablesen'), dur: 3 },
+  ventilation: { verb: tr('Lüftung ansehen'), dur: 3 },
+  shed: { verb: tr('Schuppen aufräumen'), dur: 14, say: [tr('Wo fange ich nur an …'), tr('Das dauert nur fünf Minuten.')], end: [tr('Fertig! Alles wieder drin.'), tr('So. Bis nächstes Jahr.')] }, robot_mower: { verb: tr('Mähroboter besuchen'), dur: 2.5, end: [tr('Fleißig, der Kleine.')] },
 };
 /** benutzbare Teile vom Spielturm */
 const PARTS: Record<Part, Kind> = {
-  swing: { verb: 'Schaukeln', dur: 17, say: ['Höher! Höher!', 'Huiii!', 'Schubst mich jemand an?'], end: ['Mir ist ganz schwindelig.', 'Ich bin fast geflogen!'] },
-  slide: { verb: 'Rutschen', dur: RIDE, say: ['Platz da, ich komme!', 'Achtung, fertig …'] },
+  swing: { verb: tr('Schaukeln'), dur: 17, say: [tr('Höher! Höher!'), tr('Huiii!'), tr('Schubst mich jemand an?')], end: [tr('Mir ist ganz schwindelig.'), tr('Ich bin fast geflogen!')] },
+  slide: { verb: tr('Rutschen'), dur: RIDE, say: [tr('Platz da, ich komme!'), tr('Achtung, fertig …')] },
 };
 export const kindOf = (it: Item): Kind | undefined => (it.part ? PARTS[it.part] : KIND[it.type]);
-const EAT: Kind = { verb: 'Obst essen', dur: 5.4 };
+const EAT: Kind = { verb: tr('Obst essen'), dur: 5.4 };
 const SEATS = ['sofa', 'armchair', 'chair', 'bench', 'garden_chair', 'garden_sofa'], pickOne = <T>(l: T[]) => l[Math.floor(Math.random() * l.length)];
 interface Act { it: Item; level: number; kind: Kind; t: number; at: V3; dir: P2; pose: Pose; seat?: Item; auto: boolean; done: boolean; spot: P2; /** was aus dem Schuppen fliegt, mit Landeplatz */ junk?: { name: string; to: P2 }[]; eat?: { kind: FruitKind; from: V3; worm: boolean }; /** Mitte des neuen Blumenflecks */ sow?: P2; /** welche Schaukel */ no?: number; /** wievielte Rutschfahrt */ round?: number }
 /** was sich alle Personen teilen */
-export interface Shared { all: Acts[]; machines: Map<string, { it: Item; level: number; until: number; sock: boolean }>; plugged: { w: string; c: string } | null; cable: Cable | null; victim: Acts | null; /** jemand hat das Kabel absichtlich abgezogen */ pulled?: boolean; /** Ausschlag der Schaukeln, sie pendeln nach */ sway?: Map<string, { amp: number; last: number }> }
-const SOW: Kind = { verb: 'Blumen säen', dur: 8.5, say: ['Hier fehlt noch Farbe!', 'Das wird bunt.'], end: ['Jetzt heißt es warten.', 'Wachst schön!', 'Die Bienen werden sich freuen.'] };
+export interface Shared { all: Acts[]; machines: Map<string, { it: Item; level: number; until: number; sock: boolean }>; plugged: { w: string; c: string } | null; cable: Cable | null; victim: Acts | null; /** jemand hat das Kabel absichtlich abgezogen */ pulled?: boolean; /** Auto, das gerade nicht am Stellplatz steht */ absent?: string; /** Ausschlag der Schaukeln, sie pendeln nach */ sway?: Map<string, { amp: number; last: number }> }
+const SOW: Kind = { verb: tr('Blumen säen'), dur: 8.5, say: [tr('Hier fehlt noch Farbe!'), tr('Das wird bunt.')], end: [tr('Jetzt heißt es warten.'), tr('Wachst schön!'), tr('Die Bienen werden sich freuen.')] };
 
 export class Acts {
   cur: Act | null = null; next: { it: Item; level: number; spot: P2; auto: boolean; drop?: Drop; sow?: P2; round?: number } | null = null; private treats = 0; private dizzy = -9; outfit: Outfit | null = null; private now = 0; /** ein neuer Auftrag kam herein */ onCommand: () => void = () => {};
   get plugged() { return this.shared.plugged; } set plugged(p) { this.shared.plugged = p; this.shared.cable = null; } get pulled() { return !!this.shared.pulled; } set pulled(v) { this.shared.pulled = v; } private get cable() { return this.shared.cable; } private set cable(c) { this.shared.cable = c; } private get machines() { return this.shared.machines; }
+  /** Kamine im Haus */ fires: Hearths | null = null;
   say: (t: string) => void = () => {}; /** Zimmerlicht aus: Ebene und Raum */ dark: (d: { level: number; room: number } | null) => void = () => {};
-  /** Werte, die an einem Ding hängen, als Satz */ values: (id: string) => string = () => '';
-  constructor(public m: Model, public fig: Figure, public life: Life, private shared: Shared = { all: [], machines: new Map(), plugged: null, cable: null, victim: null }) { shared.all.push(this); life.bonk = () => { const v = shared.victim ?? this; v.dizzy = v.now; v.say('Aua! Volltreffer.'); }; }
+  /** Werte, die an einem Ding hängen, als Satz */ values: (id: string) => string = () => ''; /** echter Zustand eines Geräts als Satz */ device: (t: ItemType) => string = () => '';
+  constructor(public m: Model, public fig: Figure, public life: Life, private shared: Shared = { all: [], machines: new Map(), plugged: null, cable: null, victim: null }) { shared.all.push(this); life.bonk = () => { const v = shared.victim ?? this; v.dizzy = v.now; v.say(tr('Aua! Volltreffer.')); }; }
   /** steht gerade nicht auf dem Boden herum: sitzt, liegt, duscht oder steckt im Schuppen */
   get away() { const a = this.cur; return !!a && (a.pose !== 'stand' && a.pose !== 'cook' && a.pose !== 'read' || !!a.junk && a.t > 1.4 && a.t < 9.4); }
   /** was die anderen gerade benutzen oder ansteuern */
@@ -101,7 +106,7 @@ export class Acts {
     return false;
   }
   start(it: Item, level: number, auto = false): boolean {
-    if (kindOf(it) && this.full(it)) { if (auto) return false; this.say(it.part ? 'Erst mal anstellen.' : /sofa|chair|bench/.test(it.type) ? 'Da sitzt schon jemand.' : it.type === 'bed' ? 'Das Bett ist belegt.' : /shower|toilet|bathtub/.test(it.type) ? 'Besetzt! Ich warte lieber.' : 'Da ist gerade schon jemand dran.'); return true; }
+    if (kindOf(it) && this.full(it)) { if (auto) return false; this.say(it.part ? tr('Erst mal anstellen.') : /sofa|chair|bench/.test(it.type) ? tr('Da sitzt schon jemand.') : it.type === 'bed' ? tr('Das Bett ist belegt.') : /shower|toilet|bathtub/.test(it.type) ? tr('Besetzt! Ich warte lieber.') : tr('Da ist gerade schon jemand dran.')); return true; }
     const spot = this.spot(it, level); if (!kindOf(it) || !spot) return false;
     if (Math.hypot(this.fig.x - spot[0], this.fig.y - spot[1]) < 0.12 && this.fig.level === level && !this.fig.stair) { this.stop(); this.next = null; this.begin(it, level, spot, auto); return true; }
     if (!this.fig.goTo(level, spot)) return false; this.stop(); this.next = { it, level, spot, auto }; return true;
@@ -129,20 +134,21 @@ export class Acts {
     else if (it.type === 'stove') pose = 'cook'; else if (it.type === 'shelf') { pose = 'read'; dir = VEC[it.facing]; }
     const l = Math.hypot(...dir) || 1; dir = [dir[0] / l, dir[1] / l]; this.fig.dx = dir[0]; this.fig.dy = dir[1];
     this.cur = { it, level, kind, t: 0, at, dir, pose, seat, auto, done: false, spot };
-    const val = this.values(it.id); if (kind.say) this.say(pickOne(kind.say)); else if (val && ['weather_station', 'warning_light', 'battery', 'inverter', 'hot_water_tank', 'heat_pump'].includes(it.type)) this.say(val);
-    if (it.type === 'tree') { this.shared.victim = this; this.treats = 0; const n = this.life.shake(it, this.now, [at[0], at[1], at[2] + 1.62]), k = fruitOf(this.m, it), s = this.life.season; this.cur.kind = { ...kind, dur: n ? 3 : 2.6, end: n ? undefined : [s === 'winter' ? 'Brrr! Alles in den Kragen.' : !k ? 'Nur Blätter.' : s === 'spring' ? 'Erst Blüten. Obst gibt es im Sommer.' : !ripe(k, s) ? 'Die Kirschen haben schon die Amseln geholt.' : 'Alles geerntet. Das wächst wieder nach.'] }; } if (it.type === 'birdhouse') this.life.feedBirds(it.at, it.z + it.height);
+    const val = this.values(it.id), dev = auto ? '' : this.device(it.type); if (dev) { this.cur.kind = { ...kind, end: undefined }; this.say(dev); } else if (kind.say) this.say(pickOne(kind.say)); else if (val && ['weather_station', 'warning_light', 'battery', 'inverter', 'hot_water_tank', 'heat_pump', 'ventilation'].includes(it.type)) this.say(val);
+    if (it.type === 'tv' && !auto) this.finished(it);
+    if (it.type === 'tree') { this.shared.victim = this; this.treats = 0; const n = this.life.shake(it, this.now, [at[0], at[1], at[2] + 1.62]), k = fruitOf(this.m, it), s = this.life.season; this.cur.kind = { ...kind, dur: n ? 3 : 2.6, end: n ? undefined : [s === 'winter' ? tr('Brrr! Alles in den Kragen.') : !k ? tr('Nur Blätter.') : s === 'spring' ? tr('Erst Blüten. Obst gibt es im Sommer.') : !ripe(k, s) ? tr('Die Kirschen haben schon die Amseln geholt.') : tr('Alles geerntet. Das wächst wieder nach.')] }; } if (it.type === 'birdhouse') this.life.feedBirds(it.at, it.z + it.height);
     if (it.type === 'shed') this.unpack(this.cur);
-    if (it.type === 'lounger' && this.life.season === 'winter') { this.cur.kind = { ...kind, dur: 2.6 }; this.say('Sonnen? Bei dem Schnee? Brrr!'); }
-    if (it.part === 'swing') { const o = this.others().filter((q) => q.it.id === it.id && q.no !== undefined).map((q) => q.no), want = this.kid ? 0 : 1; this.cur.no = o.includes(want) ? 1 - want : want; if (!want && this.cur.no === 1) this.say('Ich nehme die Große!'); if (want && !this.cur.no) this.say('Hups, ganz schön eng im Korb.'); }
-    if (it.part === 'slide') { if (!nearestFree(this.m, level, ...slideEnd(it.whole!), 0.6)) { this.cur.kind = { verb: '', dur: 2, end: ['Unten an der Rutsche steht etwas im Weg.'] }; this.cur.pose = 'stand'; } else if (!this.kid && Math.random() < 0.4) this.say('Hoffentlich passe ich da durch.'); }
-    if (this.life.wx.rain > 0.15 && !auto && (it.type === 'lounger' || it.type === 'grill' || it.type === 'fire_bowl' || it.type === 'garden_table')) { this.cur.kind = { ...kind, dur: 2.6, end: undefined }; this.say(it.type === 'lounger' ? 'Sonnen? Es regnet doch!' : it.type === 'garden_table' ? 'Bei dem Regen? Da wird die Limo dünn.' : 'Bei Regen geht das Feuer aus.'); }
+    if (it.type === 'lounger' && this.life.season === 'winter') { this.cur.kind = { ...kind, dur: 2.6 }; this.say(tr('Sonnen? Bei dem Schnee? Brrr!')); }
+    if (it.part === 'swing') { const o = this.others().filter((q) => q.it.id === it.id && q.no !== undefined).map((q) => q.no), want = this.kid ? 0 : 1; this.cur.no = o.includes(want) ? 1 - want : want; if (!want && this.cur.no === 1) this.say(tr('Ich nehme die Große!')); if (want && !this.cur.no) this.say(tr('Hups, ganz schön eng im Korb.')); }
+    if (it.part === 'slide') { if (!nearestFree(this.m, level, ...slideEnd(it.whole!), 0.6)) { this.cur.kind = { verb: '', dur: 2, end: [tr('Unten an der Rutsche steht etwas im Weg.')] }; this.cur.pose = 'stand'; } else if (!this.kid && Math.random() < 0.4) this.say(tr('Hoffentlich passe ich da durch.')); }
+    if (this.life.wx.rain > 0.15 && !auto && (it.type === 'lounger' || it.type === 'grill' || it.type === 'fire_bowl' || it.type === 'garden_table')) { this.cur.kind = { ...kind, dur: 2.6, end: undefined }; this.say(it.type === 'lounger' ? tr('Sonnen? Es regnet doch!') : it.type === 'garden_table' ? tr('Bei dem Regen? Da wird die Limo dünn.') : tr('Bei Regen geht das Feuer aus.')); }
     if (it.type === 'cat' && !auto) secret((s) => { s.cat++; });
-    if (it.type === 'cat') this.say(Math.random() < 0.7 ? 'Schnurrr.' : 'Pff. Dafür stehe ich nicht auf.');
+    if (it.type === 'cat') this.say(Math.random() < 0.7 ? tr('Schnurrr.') : tr('Pff. Dafür stehe ich nicht auf.'));
   }
   /** Schuppen: freie Landeplätze vor der Tür suchen. Kommt man nicht an die Tür, wird nur geseufzt. */
   private unpack(a: Act) {
     const it = a.it, v = VEC[it.facing], u: P2 = [v[1], -v[0]], b = it.size[1] / 2, P = (x: number, y: number): P2 => [it.at[0] + u[0] * x + v[0] * (b + y), it.at[1] + u[1] * x + v[1] * (b + y)], door = P(0, 0.4);
-    if (Math.hypot(a.spot[0] - door[0], a.spot[1] - door[1]) > 0.75) { a.kind = { ...a.kind, dur: 2.5, end: ['Die Tür ist zugestellt. Pech gehabt.'] }; return; }
+    if (Math.hypot(a.spot[0] - door[0], a.spot[1] - door[1]) > 0.75) { a.kind = { ...a.kind, dur: 2.5, end: [tr('Die Tür ist zugestellt. Pech gehabt.')] }; return; }
     a.junk = []; const F = this.life.fruits; for (const name of ['ball', 'can', 'boot', 'gnome', 'pot']) for (let i = 0; i < 30; i++) { const to = P((Math.random() - 0.5) * 3, 0.55 + Math.random() * 1.5); if (!F.lies(...to) || [0.25, 0.5, 0.75].some((t) => !F.lies(door[0] + (to[0] - door[0]) * t, door[1] + (to[1] - door[1]) * t)) || Math.hypot(to[0] - a.spot[0], to[1] - a.spot[1]) < 0.35 || a.junk.some((j) => Math.hypot(j.to[0] - to[0], j.to[1] - to[1]) < 0.4)) continue; a.junk.push({ name, to }); break; }
   }
   /** weicht gerade jemandem aus, der Auftrag wartet so lange */ waiting = false;
@@ -154,38 +160,40 @@ export class Acts {
   private machine(id: string) { return this.machines.get(id); }
   update(dt: number, time: number) {
     this.now = time; const f = this.fig;
-    if (this.shared.all[0] === this) for (const [k, w] of this.machines) if (time > w.until) { if (w.sock || w.it.type !== 'washing_machine') this.machines.delete(k); else { w.sock = true; w.until = time + 7; this.say('Fertig! Eine Socke fehlt. Wie immer.'); } }
+    if (this.shared.all[0] === this) for (const [k, w] of this.machines) if (time > w.until) { if (w.sock || w.it.type !== 'washing_machine') this.machines.delete(k); else { w.sock = true; w.until = time + 7; this.say(tr('Fertig! Eine Socke fehlt. Wie immer.')); } }
     if (this.next && !this.waiting && !f.moving && !f.legs.length && !f.stair) { const n = this.next; this.next = null; if (n.drop && (f.level !== n.level || Math.hypot(f.x - n.spot[0], f.y - n.spot[1]) >= 0.35)) n.drop.claimed = false; else if (n.drop) this.bite(n); else if (n.sow) { if (Math.hypot(f.x - n.spot[0], f.y - n.spot[1]) < 0.35) this.scatter(n); } else if (f.level === n.level && Math.hypot(f.x - n.spot[0], f.y - n.spot[1]) < 0.35) { this.begin(n.it, n.level, n.spot, n.auto); if (this.cur && n.round) (this.cur as Act).round = n.round; } }
     const a = this.cur; if (!a) return; if (f.legs.length || f.stair || Math.hypot(f.x - a.spot[0], f.y - a.spot[1]) > 0.4) { this.stop(); return; }
     a.t += dt;
     if (!a.done && a.t > 0.9 && /wardrobe|coat_rack/.test(a.it.type)) { a.done = true; const l: Outfit[] = ['mild', 'sommer', 'winter']; this.outfit = l[(l.indexOf(this.outfit ?? 'mild') + 1) % 3]; }
-    if (a.junk) { if (!a.done && a.t > 5.6) { a.done = true; this.say(pickOne(['Ach, DA ist der!', 'Wem gehört denn das?', 'Hatschi! Ist das staubig.'])); } if (a.t > 9.4) a.dir = VEC[a.it.facing]; }
+    if (a.junk) { if (!a.done && a.t > 5.6) { a.done = true; this.say(pickOne([tr('Ach, DA ist der!'), tr('Wem gehört denn das?'), tr('Hatschi! Ist das staubig.')])); } if (a.t > 9.4) a.dir = VEC[a.it.facing]; }
     if (a.sow && !a.done && a.t > 1.6) { a.done = true; this.life.sow(a.sow); }
-    if (a.eat && a.eat.worm && !a.done && a.t > 2.2) { a.done = true; this.say('Huch, da wohnt schon jemand!'); }
+    if (a.eat && a.eat.worm && !a.done && a.t > 2.2) { a.done = true; this.say(tr('Huch, da wohnt schon jemand!')); }
     if (a.t < a.kind.dur) return;
     if (a.it.type === 'tree' && (a.eat || !a.kind.end)) { // nach dem Schütteln eine Frucht holen, manchmal noch eine
       const [one, many] = a.eat ? FRUIT_NAME[a.eat.kind] : FRUIT_NAME[fruitOf(this.m, a.it) ?? 'apple'], left = this.life.fruits.resting.filter((d) => Math.hypot(d.at[0] - f.x, d.at[1] - f.y) < 3).sort((p, q) => Math.hypot(p.at[0] - f.x, p.at[1] - f.y) - Math.hypot(q.at[0] - f.x, q.at[1] - f.y)), more = !a.eat || (++this.treats < 3 && Math.random() < 0.5);
-      const auto = a.auto, was = a.eat; this.stop(); const go = more && left.some((d) => this.eat(d, auto)); this.say(!was ? (go ? pickOne([`Oh, ${many}!`, 'Mmh, die sehen gut aus.']) : 'Da komme ich nicht dran.') : go ? 'Eine geht noch.'.replace('Eine', was.kind === 'apple' ? 'Einer' : 'Eine') : was.worm ? 'Den Rest darf der Wurm behalten.' : pickOne([`Lecker, so ${one === 'Apfel' ? 'ein' : 'eine'} ${one}!`, 'Schmeckt nach Sommer.', 'Direkt vom Baum schmeckt es am besten.'])); return;
+      const auto = a.auto, was = a.eat; this.stop(); const go = more && left.some((d) => this.eat(d, auto)); this.say(!was ? (go ? pickOne([tr`Oh, ${many}!`, tr('Mmh, die sehen gut aus.')]) : tr('Da komme ich nicht dran.')) : go ? (was.kind === 'apple' ? tr('Einer geht noch.') : tr('Eine geht noch.')) : was.worm ? tr('Den Rest darf der Wurm behalten.') : pickOne([tr`Lecker, so ${was.kind === 'apple' ? tr('ein') : tr('eine')} ${one}!`, tr('Schmeckt nach Sommer.'), tr('Direkt vom Baum schmeckt es am besten.')])); return;
     }
     if (/washing_machine|dryer|dishwasher/.test(a.it.type) && !this.machine(a.it.id)) this.machines.set(a.it.id, { it: a.it, level: a.level, until: time + 9, sock: false });
     if (a.it.part === 'slide' && a.pose === 'sit') { // unten aufstehen und gleich noch einmal, höchstens dreimal
       const p = nearestFree(this.m, a.level, ...slideEnd(a.it.whole!), 0.6), v = VEC[a.it.facing], n = a.round ?? 1; if (p) { f.x = p[0]; f.y = p[1]; f.z = f.floor(); f.dx = v[0]; f.dy = v[1]; } this.stop();
-      if (n < 3 && this.start(a.it, a.level, a.auto) && this.next) { (this.next as NonNullable<Acts['next']>).round = n + 1; this.say(pickOne(['Nochmal!', 'Und gleich wieder hoch!'])); } else this.say(pickOne(['Das reicht. Mir brennt der Hosenboden.', 'Rutschen macht hungrig.'])); return;
+      if (n < 3 && this.start(a.it, a.level, a.auto) && this.next) { (this.next as NonNullable<Acts['next']>).round = n + 1; this.say(pickOne([tr('Nochmal!'), tr('Und gleich wieder hoch!')])); } else this.say(pickOne([tr('Das reicht. Mir brennt der Hosenboden.'), tr('Rutschen macht hungrig.')])); return;
     }
+    if ((a.it.type === 'fireplace' || a.it.type === 'wood_stove') && this.fires) { const on = a.auto || this.fires.toggle(a.it.id), it = a.it, auto = a.auto; this.stop(); this.say(on ? pickOne([tr('Jetzt wird es gemütlich.'), tr('Knister, knister.')]) : tr('Aus. Die Glut lasse ich ausgehen.')); if (!auto) this.finished(it); return; }
     let end = a.kind.end ? pickOne(a.kind.end) : ''; if (a.it.type === 'car' || a.it.type === 'wallbox') end = this.plug(a.it);
     const { it, auto } = a; this.stop(); if (end) this.say(end); if (!auto) this.finished(it);
   }
-  private things(t: ItemType) { return [...this.m.house.outside.items, ...this.m.levels[this.m.ground].level.furniture].filter((i) => i.type === t); }
+  private things(t: ItemType) { return [...this.m.house.outside.items, ...this.m.levels[this.m.ground].level.furniture].filter((i) => i.type === t && i.id !== this.shared.absent); }
+  set absent(id: string | undefined) { this.shared.absent = id; }
   /** zu Beginn hängt das Auto schon am Kabel, wenn die Wallbox in der Nähe ist */
   plugIn() { const all = this.things('wallbox').flatMap((w) => this.things('car').map((c) => route(this.m, w, c))).filter((r) => r !== null).sort((a, b) => a.length - b.length)[0]; if (all && all.length <= 15) { this.plugged = { w: all.w.id, c: all.c.id }; this.cable = all; } }
   /** unsichtbar, weil im Schuppen */ get hidden() { const a = this.cur; return !!a?.junk && a.t > 1.4 && a.t < 9.4; }
   /** an- oder abstecken. Gibt zurück, was die Figur dazu sagt. */
   private plug(it: Item): string {
-    if (this.plugged && (this.plugged.w === it.id || this.plugged.c === it.id)) { this.plugged = null; this.pulled = true; return 'Abgesteckt.'; }
-    const car = it.type === 'car', other = this.things(car ? 'wallbox' : 'car'); if (!other.length) return car ? 'Brumm! Und wo ist die Wallbox?' : 'Und wo ist das Auto?';
+    if (this.plugged && (this.plugged.w === it.id || this.plugged.c === it.id)) { this.plugged = null; this.pulled = true; return tr('Abgesteckt.'); }
+    const car = it.type === 'car', other = this.things(car ? 'wallbox' : 'car'); if (!other.length && this.shared.absent) return tr('Das Auto ist unterwegs.'); if (!other.length) return car ? tr('Brumm! Und wo ist die Wallbox?') : tr('Und wo ist das Auto?');
     const best = other.map((o) => (car ? route(this.m, o, it) : route(this.m, it, o))).filter((r) => r !== null).sort((a, b) => a.length - b.length)[0];
-    if (!best) return 'Da komme ich mit dem Kabel nicht hin.'; if (best.length > REACH) return `So lang ist das Kabel nicht. Das wären ${Math.round(best.length)} Meter.`;
-    this.plugged = { w: best.w.id, c: best.c.id }; this.cable = best; this.pulled = false; return best.length > 12 ? 'Steckt. Puh, ist das Kabel lang!' : 'Steckt. Volle Ladung!';
+    if (!best) return tr('Da komme ich mit dem Kabel nicht hin.'); if (best.length > REACH) return tr`So lang ist das Kabel nicht. Das wären ${Math.round(best.length)} Meter.`;
+    this.plugged = { w: best.w.id, c: best.c.id }; this.cable = best; this.pulled = false; return best.length > 12 ? tr('Steckt. Puh, ist das Kabel lang!') : tr('Steckt. Volle Ladung!');
   }
   /** Kabelweg, nach einer Änderung am Haus neu gesucht */
   private line(): Cable | null {
@@ -201,9 +209,9 @@ export class Acts {
   }
 
   /** laufende Maschinen und das Ladekabel, für alle gemeinsam */
-  props(q: Mesh, atlas: Atlas, time: number, soc: number, shown: (level: number) => boolean) {
+  props(q: Mesh, atlas: Atlas, time: number, soc: number, shown: (level: number) => boolean, running: { it: Item; level: number }[] = []) {
     const S = (at: V3, n: string) => q.sprite(at, art(atlas, n, 0), false, 0.3);
-    for (const w of this.machines.values()) if (shown(w.level)) {
+    for (const w of [...this.machines.values(), ...running.filter((r) => !this.machines.has(r.it.id)).map((r) => ({ ...r, sock: false }))]) if (shown(w.level)) {
       const z = this.m.levels[w.level].level.elevation, k = Math.floor(time * 16), v = VEC[w.it.facing]; q.level = w.level;
       if (!w.sock) furniture(q, { ...w.it, at: [w.it.at[0] + ((k % 3) - 1) * 0.012 + v[0] * 0.02, w.it.at[1] + ((k % 2) - 0.5) * 0.024 + v[1] * 0.02], size: [w.it.size[0] + 0.05, w.it.size[1] + 0.05], height: w.it.height + 0.02 + (k % 2) * 0.03 }, z, { atlas, soc, seed: 0, bare: false });
       else S([w.it.at[0] + v[0] * 0.55, w.it.at[1] + v[1] * 0.55, z], 'sock');
@@ -247,11 +255,11 @@ export class Acts {
       case 'grill': {
         const n = Math.floor(t / 1.9), u = (t % 1.9) / 1.9, top = floor + it.height * 0.66, done = t < 5 ? 0 : t < 13.5 ? 1 : 2; P('cook', blink); S([it.at[0], it.at[1], floor], 'grill', 1, 0.32);
         for (let i = 0; i < 4; i++) { const fly = n > 0 && n % 4 === i && u < 0.6 ? Math.sin((u / 0.6) * Math.PI) * 0.6 : 0, o = (i - 1.5) * 0.12; S([it.at[0] + c * o, it.at[1] + s * o, top + fly + (i % 2) * 0.05], 'sausage', done, 0.6, fly > 0.3); }
-        up('steam', it.at[0], it.at[1], top + 0.15, 1.3, 0.4, 5, 3, 0.18); if (t > 9 && t < 10.2) { S([it.at[0], it.at[1], top - 0.05], 'flame', Math.floor(t * 9) % 3, 0.7); if (!a.done) { a.done = true; this.say('Huch! Stichflamme!'); } } break;
+        up('steam', it.at[0], it.at[1], top + 0.15, 1.3, 0.4, 5, 3, 0.18); if (t > 9 && t < 10.2) { S([it.at[0], it.at[1], top - 0.05], 'flame', Math.floor(t * 9) % 3, 0.7); if (!a.done) { a.done = true; this.say(tr('Huch! Stichflamme!')); } } break;
       }
       case 'fire_bowl': {
         P(a.pose, blink, a.at, away ? 0.12 : 0.5); S([it.at[0], it.at[1], floor], 'firebowl', 1, 0.2); S([it.at[0], it.at[1], floor + 0.28], 'flame', Math.floor(time * 8) % 3, 0.35); up('spark', it.at[0], it.at[1], floor + 0.7, 1.1, 0.6, 3, 1, 0.15);
-        const l = Math.hypot(it.at[0] - a.at[0], it.at[1] - a.at[1]) || 1, r0 = Math.max(0.2, l - 0.3) / l, k = t < 4 ? 0 : t < 9 ? 1 : 2; if (t < 11.5) S([a.at[0] + (it.at[0] - a.at[0]) * r0, a.at[1] + (it.at[1] - a.at[1]) * r0, floor + 0.85 + Math.sin(t * 2) * 0.03], 'mallow', k, 0.55, (it.at[0] - a.at[0]) * c + (it.at[1] - a.at[1]) * s > 0); if (k === 2 && t < 10.6) { S([a.at[0] + (it.at[0] - a.at[0]) * r0, a.at[1] + (it.at[1] - a.at[1]) * r0, floor + 0.95], 'flame', Math.floor(t * 9) % 3, 0.6); if (!a.done) { a.done = true; this.say('Oh nein, er brennt!'); } } break;
+        const l = Math.hypot(it.at[0] - a.at[0], it.at[1] - a.at[1]) || 1, r0 = Math.max(0.2, l - 0.3) / l, k = t < 4 ? 0 : t < 9 ? 1 : 2; if (t < 11.5) S([a.at[0] + (it.at[0] - a.at[0]) * r0, a.at[1] + (it.at[1] - a.at[1]) * r0, floor + 0.85 + Math.sin(t * 2) * 0.03], 'mallow', k, 0.55, (it.at[0] - a.at[0]) * c + (it.at[1] - a.at[1]) * s > 0); if (k === 2 && t < 10.6) { S([a.at[0] + (it.at[0] - a.at[0]) * r0, a.at[1] + (it.at[1] - a.at[1]) * r0, floor + 0.95], 'flame', Math.floor(t * 9) % 3, 0.6); if (!a.done) { a.done = true; this.say(tr('Oh nein, er brennt!')); } } break;
       }
       case 'lounger': {
         if (a.pose !== 'head') { P('stand', blink); break; } const v = a.dir, B = -it.size[1] / 2, br = Math.sin(t * 1.4) > 0 ? 0.02 : 0, f = new Frame(q, it.at[0], it.at[1], floor, v[1], -v[0]); P('head', 1, a.at, 0.35); S([a.at[0], a.at[1], a.at[2] + 0.36], 'shades', 0, 0.6, flip);
@@ -261,7 +269,7 @@ export class Acts {
       case 'stove': {
         P('cook', blink); const top = floor + it.height, n = Math.floor(t / 2.4), u = (t % 2.4) / 2.4, stick = n % 4 === 2, roof = floor + quad.height - 0.12; let z = top + 0.08, k = 0;
         const x = it.at[0], y = it.at[1]; S([x, y, top + (u < 0.12 ? 0.06 : 0)], 'pan', 0, 0.45, flip);
-        if (stick) { if (u < 0.18) z = top + 0.1 + (roof - top - 0.1) * (u / 0.18); else if (u < 0.78) { z = roof; k = 2; } else z = roof - (roof - top - 0.1) * ((u - 0.78) / 0.22) ** 2; if (u > 0.2 && u < 0.26 && !a.done) { a.done = true; this.say('Ups. Der klebt.'); } } else if (u < 0.7) { const w = u / 0.7; z = top + 0.1 + Math.sin(w * Math.PI) * 0.95; k = Math.floor(t * 9) % 2; }
+        if (stick) { if (u < 0.18) z = top + 0.1 + (roof - top - 0.1) * (u / 0.18); else if (u < 0.78) { z = roof; k = 2; } else z = roof - (roof - top - 0.1) * ((u - 0.78) / 0.22) ** 2; if (u > 0.2 && u < 0.26 && !a.done) { a.done = true; this.say(tr('Ups. Der klebt.')); } } else if (u < 0.7) { const w = u / 0.7; z = top + 0.1 + Math.sin(w * Math.PI) * 0.95; k = Math.floor(t * 9) % 2; }
         S([x, y, z], 'pancake', k, 0.55); up('steam', x, y, top + 0.2, 0.8, 0.5, 3, 3); break;
       }
       case 'shower': P('shower', Math.floor(t * 5) % 8, a.at, 0.3); if (!/boy|girl/.test(h.figure.kind)) { const y = 0.5 + Math.sin(t * 2.3) * 0.05, x = Math.sin(t * 3.1) * 0.06; S([a.at[0] + c * x, a.at[1] + s * x, z0 + y], 'censor', 0, 0.45); S([a.at[0] + c * (x + Math.sin(t * 0.9) * 0.45), a.at[1] + s * (x + Math.sin(t * 0.9) * 0.45), z0 + y + 0.44], 'duckling', 0, 0.5, Math.cos(t * 0.9) < 0); } for (let i = 0; i < 9; i++) { const u = (t * 1.7 + i * 0.23) % 1; S([a.at[0] + Math.sin(i * 2.4) * 0.3, a.at[1] + Math.cos(i * 3.1) * 0.3, floor + it.height - 0.15 - u * (it.height - 0.3)], 'drop', 0, 0.4); }

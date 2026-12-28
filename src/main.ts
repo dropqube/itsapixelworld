@@ -11,8 +11,8 @@ import { isConfigured } from './config/store';
 import { bindSetup, openSetup } from './ui/setup';
 import { translatePage } from './ui/page';
 import { real, demo } from './data/snapshot';
-import { connectLive, disconnectLive, hasSession, hasStoredLogin, liveDataset, logout, onHomeAssistant } from './data/live';
-import { onControlChange, setUnlocked, toggleLamp } from './data/control';
+import { connectLive, disconnectLive, hasSession, hasStoredLogin, liveDataset, logout, onHomeAssistant, scope } from './data/live';
+import { onControlChange, sendNow, setUnlocked, toggleLamp } from './data/control';
 import { HW, HX, WW } from './scene/constants';
 import { weather } from './scene/weather';
 import { W, K, OY, cam, camT, still, setView } from './scene/view';
@@ -29,18 +29,20 @@ import { updateHud } from './ui/hud';
 import { bindLens, renderLens } from './ui/lens';
 import { bindStats, openStats } from './ui/statistics';
 import { bindMachine, openMachine, updateMachine } from './ui/machine';
-import { bindCurve, renderCurve } from './ui/curve';
+import { bindCurve, openCurve, renderCurve } from './ui/curve';
 import { bindWeather, openWeather } from './ui/weatherStation';
 import { bindTrophies } from './ui/trophies';
-import { shelf } from './data/party';
-import { bindBubble, say, updateBubble } from './ui/bubble';
+import { reportReady, shelf } from './data/party';
+import { bindBubble, hints, say, updateBubble } from './ui/bubble';
 import { bindTestPanel, updateTestPanel } from './ui/testpanel';
-import { dryerOn, ext, resetManual } from './data/extras';
+import { deco, dryerOn, ext, fireworks, resetManual } from './data/extras';
+import { openEntity } from './ui/entity';
 import { hotspot } from './scene/living';
 import { openTrophies } from './ui/trophies';
 import { bindReport, openReport } from './ui/report';
 import { bindCelebrate, refreshAchievements } from './ui/celebrate';
-import { embedded, runEmbed, tell } from './ui/embed';
+import { keepFresh } from './data/fresh';
+import { embedded, runEmbed, tell, wish } from './ui/embed';
 import { bindView3d } from './ui/view3d';
 import { bindWall } from './ui/wall';
 import { bindTimeTravel, updateTimeTravel } from './ui/timetravel';
@@ -50,8 +52,33 @@ import { refreshRoof } from './scene/roof';
 import { CAT_GOAL, keepSecret, secrets } from './data/records';
 import { isConnected } from './data/live';
 
+const things = () => {
+  const x = ext();
+  return {
+    fridge: x.fridgeW === null ? L.house.fridgeSilent : L.house.fridge(power(x.fridgeW)),
+    dryer: x.dryerW === null ? L.house.dryerSilent : dryerOn() ? L.house.dryerRuns(power(x.dryerW)) : L.house.dryerOff,
+    dish: x.dish === null ? L.house.dishSilent : x.dish === 'run'
+      ? L.house.dishRunning + (x.dishProgress === null ? '' : L.house.dishPercent(x.dishProgress)) + (x.dishEnd === null ? '' : L.house.dishUntil(clockS(x.dishEnd)))
+      : x.dish === 'done' ? L.house.dishDone : L.house.dishIdle,
+  };
+};
+/** Hinweise und Geräte an die 3D-Seite, nur wenn sich etwas geändert hat */
+let told = '';
+function report3d() {
+  if (embedded !== 'check' || mode !== 'live') return;
+  const t = things(), facts = {
+    hints: hints(), report: reportReady(), deco: deco() ?? '', fireworks: fireworks(), dryerOn: dryerOn(), dishOn: ext().dish === 'run',
+    // nicht verknüpfte Geräte bleiben leer, dann sagt die Figur nichts dazu
+    fridge: has('fridge') ? t.fridge : '', dryer: has('dryer') ? t.dryer : '', dish: has('dish') ? t.dish : '',
+  };
+  const key = JSON.stringify(facts);
+  if (key !== told) { told = key; tell({ facts }); }
+}
+
 function update() {
   weather();
+  // unsichtbarer Beobachter der 3D-Version: nichts zu zeichnen
+  if (embedded === 'check') return report3d();
   updateSigns();
   updateHud();
   renderLens();
@@ -64,7 +91,7 @@ function update() {
 }
 
 /** Tageswerte nachladen (Ersparnis, Regal, Erfolge) und danach neu zeichnen */
-const records = () => { checkHouse(); return refreshAchievements().then(update); };
+const records = () => { checkHouse(); return refreshAchievements().then(() => { update(); if (embedded === 'check') tell({ shelf: [...shelf] }); }); };
 
 /* ---------- Zeitreise ---------- */
 let before: Mode = 'real';
@@ -132,6 +159,7 @@ async function goLive(url?: string, token?: string) {
     },
   });
   show('live');
+  if (scope.moved) say(L.setup.moved);
   // beim ersten Verbinden gleich zur Einrichtung
   if (!isConfigured() && !embedded) openSetup();
 }
@@ -226,7 +254,6 @@ function pet() {
 
 /** anklickbare Dinge in der Szene */
 function use(spot: string) {
-  const x = ext();
   if (spot === 'sofa' || spot === 'bed' || spot === 'bath' || spot === 'swing') { if (ch.present) relax(spot); }
   else if (spot === 'ladder') useLadder();
   else if (spot === 'tv') openStats();
@@ -237,11 +264,7 @@ function use(spot: string) {
   else if (spot === 'heatpump') openMachine();
   else if (spot === 'sky' || spot === 'radar' || spot === 'beacon') openOutlook();
   else if (spot === 'wardrobe' || spot === 'socket') toggleLamp(spot).then((text) => { update(); say(text); });
-  else if (spot === 'fridge') say(x.fridgeW === null ? L.house.fridgeSilent : L.house.fridge(power(x.fridgeW)));
-  else if (spot === 'dryer') say(x.dryerW === null ? L.house.dryerSilent : dryerOn() ? L.house.dryerRuns(power(x.dryerW)) : L.house.dryerOff);
-  else if (spot === 'dish') say(x.dish === null ? L.house.dishSilent : x.dish === 'run'
-    ? L.house.dishRunning + (x.dishProgress === null ? '' : L.house.dishPercent(x.dishProgress)) + (x.dishEnd === null ? '' : L.house.dishUntil(clockS(x.dishEnd)))
-    : x.dish === 'done' ? L.house.dishDone : L.house.dishIdle);
+  else if (spot === 'fridge' || spot === 'dryer' || spot === 'dish') say(things()[spot]);
 }
 
 view.addEventListener('pointerdown', (e) => {
@@ -350,17 +373,50 @@ weather();
 resize();
 update();
 if (!embedded) startEngine();
+// neue Fassung auf dem Server? Nicht mitten in einem Fenster und nicht, wenn das Neuladen eine Token-Anmeldung verlöre
+if (!embedded) keepFresh('version-2d.json', 'index.html', () => !document.querySelector('dialog[open]') && !connecting && (mode !== 'live' || hasStoredLogin()));
 records();
 
 // gespeicherte Anmeldung oder Rückkehr vom HA-Login: direkt live gehen
-const started = hasSession() ? reconnect() : undefined;
+const started = hasSession() && !wish('demo') ? reconnect() : undefined;
+
+/** das Fenster eines Schilds als Dialog, für die 3D-Version */
+function openLens(sign: string) {
+  const need = { temp: 'outdoor', pv: 'pv', grid: 'grid', batt: 'batt', home: 'house', wp: 'wp', car: 'car', dhw: 'tank', vent: 'vent' } as const;
+  if (sign === 'room' ? !has('living') && !has('heat') : !(sign in need) || !has(need[sign as keyof typeof need])) return;
+  const box = document.createElement('dialog');
+  box.id = 'lensbox';
+  box.append($('#lens'));
+  document.body.append(box);
+  box.showModal();
+  $('#lens .x').addEventListener('click', () => box.close());
+  box.addEventListener('close', () => { setSel(null); });
+  setSel(sign);
+  update();
+}
+
+/** Zeitreise der 3D-Version: ein Tag, ohne Verbindung nur auf Wunsch erfunden */
+async function sendDay(wanted: string) {
+  try {
+    const [y, m, d] = wanted.split('-').map(Number);
+    if (wanted !== 'summer' && wanted !== 'winter' && !isConnected() && !wish('demo')) throw new Error(L.connect.travelFailed);
+    const day = wanted === 'summer' ? demo() : wanted === 'winter' ? real() : await pastDataset(new Date(y, m - 1, d), D);
+    tell({ day: {
+      label: day.stamp, base: +day.base, rise: day.rise, set: day.set, pts: day.pts, wx: Array.from({ length: 49 }, (_, i) => day.wx(i / 2)),
+      sum: { pv: day.day.pv, imp: day.day.imp, exp: day.day.exp },
+    } });
+  } catch (err) {
+    tell({ dayFailed: (err as { message?: string }).message || L.connect.travelFailed });
+  }
+}
 
 // in der 3D-Version eingeblendet: nur das gewünschte Fenster zeigen
 if (embedded) {
   await started;
-  await runEmbed({
+  if (embedded === 'day') await sendDay(wish('date'));
+  else await runEmbed({
     stats: openStats, trophies: openTrophies, machine: openMachine, weather: openWeather, outlook: openOutlook, report: openReport,
-    care: openCaretaker,
-  });
-  if (embedded === 'check') { await records(); tell({ shelf: [...shelf] }); }
+    care: openCaretaker, lens: () => openLens(wish('sign')), curve: openCurve, entity: () => openEntity(wish('entity'), wish('label')),
+  }, sendNow);
+  if (embedded === 'check') await records();
 }

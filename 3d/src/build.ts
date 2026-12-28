@@ -109,7 +109,7 @@ export function shell(mesh: Mesh, m: Model, li: number, inside: boolean, look: L
     const head = e + o.sill + o.height;
     if (o.sill > 0 || li === m.ground) col(g.s0, g.s1, z0, (s) => Math.min(top(s), e + o.sill - (o.sill ? 0 : 0.01)));
     if (T > head) col(g.s0, g.s1, head, top);
-    if (T >= head - 0.02) frame(mesh, g, o, e, lv.rooms, inside);
+    if (T >= head - 0.02) frame(mesh, g, o, e, lv.rooms, inside, m.dark);
     if (o.type !== 'window' && o.type !== 'passage' && T >= head - 0.02) {
       const ra = g.a, swing = g.out ? (-g.out as 1 | -1) : ra >= 0 && lv.rooms[ra].use !== 'hall' ? 1 : -1;
       leaves.push({ level: li, o, w, swing, top: head });
@@ -123,7 +123,7 @@ function slanted(mesh: Mesh, p: [V3, V3, V3, V3], n: V3, mt: [string, string], i
   for (let i = 0; i < tmp.n; i++) { const o = i * 15, d = tmp.data; mesh.vert([d[o], d[o + 1], d[o + 2]], n, d[o + 6], -d[o + 2] * PZ, [d[o + 8], d[o + 9], d[o + 10]], 0, d[o + 12], d[o + 13]); }
 }
 /** Rahmen, Glas, Fensterbank und Vorhang */
-function frame(mesh: Mesh, g: Seg, o: Opening, e: number, rooms: Model['house']['levels'][0]['rooms'], inside: boolean) {
+function frame(mesh: Mesh, g: Seg, o: Opening, e: number, rooms: Model['house']['levels'][0]['rooms'], inside: boolean, dark?: Set<string>) {
   const w = g.w, t = w.wall.thickness / 2, c = wallAt(w, o.offset + o.width / 2), z = e + o.sill, W = o.width, H = o.height, b = 0.07;
   const f = new Frame(mesh, c[0], c[1], z, w.ux, w.uy); // x entlang der Wand, y zur Seite a
   const col = o.type === 'garage_door' ? '#c4cad8' : FRAME;
@@ -141,7 +141,9 @@ function frame(mesh: Mesh, g: Seg, o: Opening, e: number, rooms: Model['house'][
   }
   if (glass) {
     mesh.obj = 29;
-    const x0 = o.type === 'window' ? -W / 2 : 0, E = (k: number) => (g.out === k || g.both ? 2 : g.out === 0 ? 0 : 3);
+    const x0 = o.type === 'window' ? -W / 2 : 0, E = (k: number) => {
+      if (g.out !== k && !g.both) return g.out === 0 ? 0 : 3; const q = wallAt(w, o.offset + o.width / 2, -(t + 0.1) * k), r = dark?.size ? rooms.find((v) => inPoly(v.outline, ...q)) : undefined; return r && dark!.has(r.id) ? 3 : 2;
+    };
     f.box(x0, -0.02, 0, W / 2 - x0, 0.04, H, { front: { d: 'window', e: E(1) }, back: { d: 'window', e: E(-1) } });
   }
   if (o.curtain && inside && g.out) {
@@ -303,6 +305,12 @@ export function roof(mesh: Mesh, m: Model, r: Roof, atlas: Atlas, cut = 99) { //
     for (let i = 0; i < columns; i++) for (let j = 0; j < rows; j++) { mesh.newObj(); const a = (i - columns / 2) * mw + 0.03, b = mid + (j - rows / 2) * mh + 0.03, A = mw - 0.06, H = mh - 0.06;
       mesh.quad(Q(a, b + H), Q(a + A, b + H), Q(a + A, b), Q(a, b), nn, { d: 'solar' }, 1, [22, 40]); }
   }
+}
+/** Ebene der PV-Module: Punkt a quer, b die Schräge hinauf, dazu die halbe Größe des Felds */
+export function solarField(r: Roof): { at: (a: number, b: number, up?: number) => V3; n: V3; A: number; b0: number; b1: number } | null {
+  if (!r.solar || !solarSpace(r)) return null; const { side, columns, rows } = r.solar, v = VEC[side], flat = r.type === 'flat', al = flat ? 0 : (r.pitch * Math.PI) / 180, [ax, ay, w, d] = r.area, half = side === 'top' || side === 'bottom' ? d / 2 : w / 2, run = flat || r.type === 'shed' ? half * 2 : half, mid = run / 2 / Math.cos(al), cu = Math.cos(al), su = Math.sin(al);
+  const ex = ax + w / 2 + v[0] * half, ey = ay + d / 2 + v[1] * half, uu: P2 = [v[1], -v[0]], ez = r.eaves + (flat ? 0.3 : 0.16), n: V3 = [v[0] * su, v[1] * su, cu];
+  return { n, A: (columns * 1.1) / 2, b0: mid - (rows * 1.75) / 2, b1: mid + (rows * 1.75) / 2, at: (a, b, up = 0.09) => [ex + uu[0] * a - v[0] * b * cu + n[0] * up, ey + uu[1] * a - v[1] * b * cu + n[1] * up, ez + b * su + n[2] * up] };
 }
 export function chimneys(mesh: Mesh, m: Model) {
   for (const [x, y] of m.house.chimneys) {

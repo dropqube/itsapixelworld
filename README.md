@@ -13,8 +13,8 @@ A dashboard for Home Assistant that shows your home as a pixel-art house with li
 > The dashboard can switch things in your house (heating, hot water, ventilation, heating curve, lamps). Climate, ventilation and heating curve controls are locked until you unlock them; lamps switch with one click. Check your entity links carefully and use it at your own risk.
 
 > [!TIP]
-> ## New: your home in 3D (preview)
-> Let an AI turn your floor plan into a pixel-art model you can walk through, with garden, floors and the same live values. The 3D view and its step-by-step guide are available in German only for now: **[README-3D.de.md](README-3D.de.md)**.
+> ## New in 0.4.0: your home in 3D
+> Let an AI turn your floor plan into a pixel-art model you can walk through, with garden, floors and the same live values. Step-by-step guide: **[README-3D.md](README-3D.md)**.
 
 ![The house on a winter evening with Christmas lights](docs/screenshots/winter-night-en.png)
 
@@ -63,7 +63,7 @@ The dashboard is meant to be looked at, but also played with. Much of it only ap
 ### ✨ Collect things
 - **Fireflies** appear in the dark when it is dry. Catch them and they light up in the jar above the trophy shelf (up to 10 a day).
 - **Finds** sparkle somewhere around the house (up to 3 a day). Some hang high up, so jump. There are ten: some only turn up in spring, summer, autumn or winter, one only in the rain, one only at night.
-- Your collection is kept in the **album** in the trophy window, in the browser of the device you play on.
+- Your collection is kept in the **album** in the trophy window and saved in your Home Assistant user. Finds from several devices are merged.
 
 ### 🏆 Trophies
 - Bronze, silver and gold for your own records: sunniest day and month, self-sufficiency, streaks, export, heat pump efficiency, total yield, money saved, the coldest day you got through. They come from your Home Assistant long-term statistics.
@@ -134,8 +134,9 @@ For development: `npm run dev`, then connect with your Home Assistant address an
 Press **⚙ Setup**. “Fill in suggestions” reads your energy dashboard and some common integrations (Solcast, Forecast.Solar, Ecowitt and similar stations, DWD, Vallox, Samsung EHS-Sentinel, Home Connect, cars with a location and charge level). It only fills empty fields. **Please check every suggestion**, then save.
 
 - An AI assistant connected through MCP can prepare the whole setup for you: see [AI_SETUP.md](AI_SETUP.md).
-- The setup is stored with your Home Assistant user and in the browser.
-- Use **Export** and **Import** to copy it to another user, for example a wall tablet.
+- If an administrator saves the setup **for all users**, it applies to everyone in your Home Assistant, including a wall tablet with its own user. With **Only for me** it applies only to you. Older versions of Home Assistant can only save per user.
+- Trophies, finds, caretaker notes and chart style stay per user. They are stored with your Home Assistant user and in the browser.
+- Use **Export** and **Import** to copy the setup to another Home Assistant or to back it up.
 - The export file contains your entity IDs, car name and tariffs. Do not publish it.
 - Bin colours are guessed from the calendar entry names. If a local name is not recognised, choose the bin type in the setup under “Waste collection”.
 - Under “Family and pets” you link the people and choose figures, hair colours, pet and swing. The suggestions fill in the people, you choose the figures. With the swing the garden is wider, so the house is a little smaller on wide screens.
@@ -161,7 +162,7 @@ The texts are JSON files in `public/lang/` (after the build: `lang/`). You can e
 
 ## Privacy
 
-The dashboard talks only to your Home Assistant. It sends nothing anywhere else. The browser keeps the sign-in of Home Assistant, the setup, trophies and finds in its local storage. A long-lived token is only kept in memory.
+The dashboard talks only to your Home Assistant. It sends nothing anywhere else. The browser keeps the sign-in of Home Assistant, the setup, trophies and finds in its local storage. Everything except the sign-in is also stored in Home Assistant, the setup for all users or only for you, as you choose. A long-lived token is only kept in memory.
 
 ## Your own graphics
 

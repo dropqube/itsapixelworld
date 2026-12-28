@@ -13,7 +13,7 @@ Ein Dashboard für Home Assistant, das dein Zuhause als Pixel-Haus mit Live-Wert
 > Das Dashboard kann in deinem Haus schalten (Heizung, Warmwasser, Lüftung, Heizkurve, Lampen). Heizung, Lüftung und Heizkurve sind gesperrt, bis du sie entsperrst; Lampen schalten mit einem Klick. Prüfe die Verknüpfungen sorgfältig. Nutzung auf eigene Verantwortung.
 
 > [!TIP]
-> ## Neu: dein Haus in 3D (Vorabversion)
+> ## Neu in 0.4.0: dein Haus in 3D
 > Lass dir von einer KI aus deinem Grundriss ein begehbares Pixel-Modell bauen, mit Garten, Etagen und denselben Live-Werten. Ausführliche Anleitung Schritt für Schritt: **[README-3D.de.md](README-3D.de.md)**.
 
 ![Das Haus an einem Winterabend mit Weihnachtsbeleuchtung](docs/screenshots/winter-night-de.png)
@@ -63,7 +63,7 @@ Das Dashboard ist zum Anschauen da, aber auch zum Spielen. Vieles erscheint erst
 ### ✨ Sammeln
 - **Glühwürmchen** tauchen im Dunkeln auf, wenn es trocken ist. Fang sie ein, dann leuchten sie im Glas über dem Pokalregal (bis zu 10 am Tag).
 - **Fundstücke** funkeln irgendwo rund ums Haus (bis zu 3 am Tag). Manche hängen weit oben, also springen. Es gibt zehn: einige nur im Frühling, Sommer, Herbst oder Winter, eines nur bei Regen, eines nur nachts.
-- Deine Sammlung steht im **Album** im Pokalfenster und wird im Browser des Geräts gespeichert, auf dem du spielst.
+- Deine Sammlung steht im **Album** im Pokalfenster und wird in deinem Home-Assistant-Benutzer gespeichert. Funde von mehreren Geräten werden zusammengeführt.
 
 ### 🏆 Erfolge
 - Bronze, Silber und Gold für deine eigenen Rekorde: sonnigster Tag und Monat, Selbstversorger-Tag, Serien, Einspeisung, Arbeitszahl der Wärmepumpe, Gesamtertrag, gespartes Geld, der kälteste überstandene Tag. Die Werte kommen aus der Langzeitstatistik von Home Assistant.
@@ -134,8 +134,9 @@ Zum Entwickeln: `npm run dev`, dann mit der Adresse deines Home Assistant und ei
 **⚙ Einrichtung** öffnen. „Vorschläge eintragen“ liest das Energie-Dashboard und einige verbreitete Integrationen aus (Solcast, Forecast.Solar, Ecowitt und ähnliche Stationen, DWD, Vallox, Samsung EHS-Sentinel, Home Connect, Autos mit Standort und Ladestand). Es füllt nur leere Felder. **Bitte jeden Vorschlag prüfen**, dann speichern.
 
 - Ein per MCP verbundener KI-Assistent kann die ganze Einrichtung vorbereiten: siehe [AI_SETUP.md](AI_SETUP.md) (englisch).
-- Die Einrichtung wird in deinem Home-Assistant-Benutzer und im Browser gespeichert.
-- Mit **Exportieren** und **Importieren** überträgst du sie auf einen anderen Benutzer, etwa ein Wandtablet.
+- Speichert ein Administrator die Einrichtung **für alle Benutzer**, gilt sie für jeden in deinem Home Assistant, auch für ein Wandtablet mit eigenem Benutzer. Mit **Nur für mich** gilt sie nur für dich. Ältere Fassungen von Home Assistant können nur je Benutzer speichern.
+- Erfolge, Fundstücke, Hausmeister-Merkzettel und Diagrammstil bleiben je Benutzer. Sie liegen in deinem Home-Assistant-Benutzer und im Browser.
+- Mit **Exportieren** und **Importieren** überträgst du die Einrichtung auf ein anderes Home Assistant oder sicherst sie.
 - Die Exportdatei enthält deine Entitätsnamen, den Namen des Autos und deine Tarife. Nicht veröffentlichen.
 - Die Tonnenfarben werden aus den Namen im Abfallkalender geraten. Wird ein örtlicher Name nicht erkannt, wählst du die Tonnenart in der Einrichtung unter „Müllabfuhr“.
 - Unter „Familie und Haustiere“ verknüpfst du die Personen und wählst Figuren, Haarfarben, Haustier und Schaukel. Die Vorschläge tragen Personen ein, die Figuren wählst du selbst. Mit Schaukel ist der Garten breiter und das Haus auf breiten Bildschirmen etwas kleiner.
@@ -161,7 +162,7 @@ Die Texte sind JSON-Dateien in `public/lang/` (nach dem Bauen: `lang/`). Du kann
 
 ## Datenschutz
 
-Das Dashboard spricht nur mit deinem Home Assistant und sendet nichts woanders hin. Der Browser behält die Anmeldung bei Home Assistant, die Einrichtung, Erfolge und Fundstücke in seinem lokalen Speicher. Ein Long-Lived Token bleibt nur im Arbeitsspeicher.
+Das Dashboard spricht nur mit deinem Home Assistant und sendet nichts woanders hin. Der Browser behält die Anmeldung bei Home Assistant, die Einrichtung, Erfolge und Fundstücke in seinem lokalen Speicher. Alles außer der Anmeldung liegt zusätzlich in Home Assistant, die Einrichtung je nach Wahl für alle Benutzer oder nur für dich. Ein Long-Lived Token bleibt nur im Arbeitsspeicher.
 
 ## Eigene Grafiken
 

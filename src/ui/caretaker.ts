@@ -8,6 +8,7 @@ import { L } from '../i18n';
 import { filterOverdue, mode } from '../state';
 import { $, esc } from '../format';
 import { isConnected, queryAll, type RawState } from '../data/live';
+import { keep } from '../data/cloud';
 import { say } from './bubble';
 
 const KEY = 'ipwCaretaker';
@@ -17,7 +18,7 @@ const C = L.caretaker;
 
 interface Memory { known: string[] | null; ignored: string[]; announced: string[] }
 const load = (): Memory => ({ known: null, ignored: [], announced: [], ...JSON.parse(localStorage.getItem(KEY) || '{}') });
-const save = (m: Memory) => localStorage.setItem(KEY, JSON.stringify(m));
+const save = (m: Memory) => keep(KEY, m);
 
 interface Entry { id: string; name: string; note: string }
 interface Report { fresh: Entry[]; old: Entry[]; ignored: Entry[]; batteries: Entry[] }

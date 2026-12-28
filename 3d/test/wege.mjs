@@ -1,6 +1,6 @@
 // läuft in einem Haus in jeden Raum jeder Ebene, rechnerisch mit fester Schrittweite: node test/wege.mjs datei ...
 import { chromium } from 'playwright'; import { readFileSync } from 'node:fs';
-const b = await chromium.launch(), p = await b.newPage({ viewport: { width: 1280, height: 800 } }); p.on('pageerror', (e) => { console.log('FEHLER', e.message); process.exitCode = 1; });
+const b = await chromium.launch(), p = await b.newPage({ locale: 'de-DE', viewport: { width: 1280, height: 800 } }); p.on('pageerror', (e) => { console.log('FEHLER', e.message); process.exitCode = 1; });
 await p.goto('file://' + new URL('../dist/pixelhaus3d.html', import.meta.url).pathname);
 for (const f of process.argv.slice(2)) {
   const r = await p.evaluate((t) => { proto.tryLoad(t); const s = proto.scene, m = s.m, g = s.fig, out = []; if (!proto.current.house) return 'nicht geladen';

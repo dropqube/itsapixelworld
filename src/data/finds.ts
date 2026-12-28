@@ -1,4 +1,5 @@
 /* Sammelalbum: Fundstücke und Glühwürmchen, gespeichert im Browser */
+import { keep } from './cloud';
 import { L } from '../i18n';
 export interface Treasure {
   id: string; icon: string; name: string;
@@ -38,6 +39,6 @@ export function collect(id: string): Album {
   const a = album();
   if (id === 'firefly') { a.fireflies++; a.today.fireflies++; }
   else { a.found[id] = (a.found[id] || 0) + 1; a.today.treasures++; }
-  localStorage.setItem(KEY, JSON.stringify(a));
+  keep(KEY, a);
   return a;
 }

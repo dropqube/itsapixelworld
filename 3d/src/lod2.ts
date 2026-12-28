@@ -1,3 +1,4 @@
+import { tr } from './i18n';
 /* Bezugsquellen für amtliche 3D-Gebäudemodelle (LoD2). Erscheint im Programm und in UNTERLAGEN.md. Gefunden per Websuche im Dezember 2026, die Seiten selbst wurden nicht einzeln geöffnet. */
 export const LOD2: [string, string][] = [
   ['Baden-Württemberg', 'https://www.lgl-bw.de/Produkte/3D-Produkte/3D-Gebaeudemodelle/LoD2/index.html'],
@@ -11,11 +12,11 @@ export const LOD2: [string, string][] = [
   ['Niedersachsen', 'https://www.lgln.niedersachsen.de/startseite/geodaten_karten/3d_geobasisdaten/3d_gebaudemodelle/3d-gebaudemodelle-lod1-und-lod2-142891.html'],
   ['Nordrhein-Westfalen', 'https://www.opengeodata.nrw.de/produkte/geobasis/3dg/lod2_gml/lod2_gml/'],
   ['Rheinland-Pfalz', 'https://lvermgeo.rlp.de/produktinformationen/geotopografie/3d-geodaten/3d-gebaeudemodell'],
-  ['Saarland (Katalogeintrag)', 'https://www.metaver.de/trefferanzeige?docuuid=65f8568a-f59f-484e-a0f1-98bad2cce647'],
+  [tr('Saarland (Katalogeintrag)'), 'https://www.metaver.de/trefferanzeige?docuuid=65f8568a-f59f-484e-a0f1-98bad2cce647'],
   ['Sachsen', 'https://www.geodaten.sachsen.de/downloadbereich-digitale-3d-stadtmodelle-4875.html'],
   ['Sachsen-Anhalt', 'https://www.lvermgeo.sachsen-anhalt.de/de/gdp-download-lod2.html'],
   ['Schleswig-Holstein', 'https://geodaten.schleswig-holstein.de/gaialight-sh/_apps/dladownload/dl-lod2.html'],
-  ['Thüringen (Katalogeintrag)', 'https://geomis.geoportal-th.de/geonetwork/geonetwork/api/records/97d152b8-9e00-49f3-9ae4-8bbb30873562'],
-  ['Österreich: nur Wien gefunden', 'https://www.wien.gv.at/stadtplanung/generalisiertes-dachmodell'],
-  ['Schweiz: swissBUILDINGS3D', 'https://www.swisstopo.admin.ch/de/landschaftmodell-swissbuildings3d-3-0-beta'],
+  [tr('Thüringen (Katalogeintrag)'), 'https://geomis.geoportal-th.de/geonetwork/geonetwork/api/records/97d152b8-9e00-49f3-9ae4-8bbb30873562'],
+  [tr('Österreich: nur Wien gefunden'), 'https://www.wien.gv.at/stadtplanung/generalisiertes-dachmodell'],
+  [tr('Schweiz: swissBUILDINGS3D'), 'https://www.swisstopo.admin.ch/de/landschaftmodell-swissbuildings3d-3-0-beta'],
 ];

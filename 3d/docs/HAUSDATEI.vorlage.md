@@ -37,7 +37,7 @@ Der Prototyp prüft in vier Stufen: lesbares JSON, Aufbau und Wertebereiche, Zus
 | Treppe über 65° steil, ohne Platz am Antritt oder Austritt (vorn oder seitlich) | Treppe über 42° ohne `"type": "space_saving"`, sehr dicke Decke |
 | Ebenen durchdringen sich | umbaute Fläche ohne Raum, Fenster ragt in die Dachschräge |
 
-Auf der Kommandozeile (Node.js 20 oder neuer): `node pruefen.mjs haus.json`. Für Editoren mit JSON-Schema liegt `haus.schema.json` bei. Das Schema kennt nur Aufbau und Wertebereiche, keine Geometrie.
+Auf der Kommandozeile (Node.js 20 oder neuer): `node pruefen.mjs haus.json`, mit englischen Meldungen `IPW_LANG=en node pruefen.mjs haus.json`. Für Editoren mit JSON-Schema liegt `haus.schema.json` bei. Das Schema kennt nur Aufbau und Wertebereiche, keine Geometrie.
 
 ## Felder
 
@@ -95,6 +95,10 @@ Mit `on` ergibt sich die Höhe von selbst, und mit `corner` wandert das Gerät m
 Mehrere Werte an derselben Wetterstation stehen auf einem Schild. `wind` treibt das Windrad an, `wind_dir` stellt die Fahne (Grad, aus denen der Wind kommt, 0 = Norden).
 
 Die Warnleuchte (`warning_light`) braucht keinen Wert in der Datei. Sie leuchtet, wenn in der 2D-Version der Warnsensor des Deutschen Wetterdienstes verknüpft ist und eine Warnung meldet.
+
+### Kommen und Wegfahren
+
+Wer laut Home Assistant das Haus verlässt oder heimkommt, geht im Bild zwischen Haustür und Rand des Grundstücks. Das Auto sucht sich seinen Weg vom Stellplatz zum Rand. Beide bevorzugen Wege (`path`) und Einfahrt (`drive`), die deshalb bis zum Rand von `plot` reichen sollten. Ist das Auto zugebaut, verschwindet es einfach. Bewegt wird das Auto mit dem Schild vom Typ `car`, sonst das erste.
 
 ### Was sich von selbst ergibt
 

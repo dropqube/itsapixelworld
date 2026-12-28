@@ -1,16 +1,20 @@
-/* Verbindung zu Home Assistant, NUR LESEND: Es gibt hier keinen Aufruf, der ein Gerät schaltet.
+/* Verbindung zu Home Assistant. Geschaltet werden hier nur Lampen, und nur auf einen Klick des Nutzers (toggle).
+   Heizung, Warmwasser, Lüftung und Heizkurve schalten die eingeblendeten 2D-Fenster, dort mit Sperre.
    Anmeldung und Zuordnung stammen aus der 2D-Version im selben Ordner (gleiche Adresse, also gleicher Browser-Speicher). */
+import { pickHouse, type Stored } from './cloud';
+import { locale, tr } from './i18n';
+import { LAMP_ID } from './lamps';
 import { snowCover } from './weather';
 import { Auth, createConnection, subscribeEntities, ERR_INVALID_AUTH, type AuthData, type Connection, type HassEntities, type HassEntity } from 'home-assistant-js-websocket';
 import { roomAt } from './model';
 import type { House, Value } from './spec';
 import { BIN_KINDS, binName, detectBinKind, type BinKind } from './aus2d/bins';
 
-const TOKENS = 'ipwAuth', CONFIG = 'ipwConfig', CONFIG_KEY = 'itsapixelworld', HOUSE_KEY = 'itsapixelworld3d';
+const TOKENS = 'ipwAuth', CONFIG = 'ipwConfig', CONFIG_KEY = 'itsapixelworld', HOUSE_KEY = 'itsapixelworld3d', LIFE_KEY = 'itsapixelworld3d-life';
 /** file: ohne Server geöffnet · login: in 2D nicht angemeldet · other: 2D ist mit einer anderen Adresse verbunden */
 export type Status = 'file' | 'login' | 'other' | 'wait' | 'live' | 'lost' | 'retry';
 export interface Reading { x: number | string | null; unit: string; note?: string }
-export interface Setup { entities: Record<string, string>; invertGrid: boolean; invertBattery: boolean; binKinds: Record<string, BinKind>; people: { kind: string; hair: string }[] }
+export interface Setup { entities: Record<string, string>; invertGrid: boolean; invertBattery: boolean; binKinds: Record<string, BinKind>; pet: 'cat' | 'dog' | 'both'; showNames: boolean; carName: string; people: { key: string; kind: string; hair: string }[] }
 export interface Choice { id: string; name: string; area: string; state: string }
 
 /* ---------- Einheiten ---------- */
@@ -31,11 +35,11 @@ const ID = /^[a-z0-9_]+\.[a-z0-9_]+$/, KIND = ['classic', 'man', 'woman', 'boy',
 export function readSetup(raw: unknown): Setup | null {
   const r = raw as { version?: unknown; entities?: Record<string, unknown>; options?: Record<string, unknown> } | null;
   if (!r || typeof r !== 'object' || r.version !== 1 || !r.entities || typeof r.entities !== 'object') return null;
-  const out: Setup = { entities: {}, invertGrid: r.options?.invertGrid === true, invertBattery: r.options?.invertBattery === true, binKinds: {}, people: [] };
+  const out: Setup = { entities: {}, invertGrid: r.options?.invertGrid === true, invertBattery: r.options?.invertBattery === true, binKinds: {}, pet: r.options?.pet === 'dog' || r.options?.pet === 'both' ? r.options.pet : 'cat', showNames: r.options?.showNames === true, carName: typeof r.options?.carName === 'string' ? r.options.carName.slice(0, 40) : '', people: [] };
   for (const [n, k] of Object.entries((r.options?.binKinds ?? {}) as Record<string, unknown>).slice(0, 40)) if (n !== '__proto__' && BIN_KINDS.includes(k as BinKind)) out.binKinds[n] = k as BinKind;
   for (const [k, v] of Object.entries(r.entities)) if (/^\w+$/.test(k) && typeof v === 'string' && ID.test(v)) out.entities[k] = v;
   const looks = Array.isArray(r.options?.people) ? (r.options!.people as { kind?: string; hair?: string }[]) : [];
-  ['me', 'p2', 'p3', 'p4', 'p5', 'p6'].forEach((k, i) => { if (!out.entities[k]) return; const l = looks[i]; out.people.push({ kind: KIND.includes(l?.kind ?? '') ? l.kind! : 'classic', hair: HAIRS.includes(l?.hair ?? '') ? l.hair! : 'brown' }); });
+  ['me', 'p2', 'p3', 'p4', 'p5', 'p6'].forEach((k, i) => { if (!out.entities[k]) return; const l = looks[i]; out.people.push({ key: k, kind: KIND.includes(l?.kind ?? '') ? l.kind! : 'classic', hair: HAIRS.includes(l?.hair ?? '') ? l.hair! : 'brown' }); });
   return out;
 }
 const parse = (key: string): unknown => { try { return JSON.parse(localStorage.getItem(key) ?? 'null'); } catch { return null; } };
@@ -66,8 +70,9 @@ function useOf(v: Value, h: House): string {
 
 export class Live {
   status: Status = 'file'; states: HassEntities = {}; setup: Setup | null = null; /** letzte Werte */ at = 0;
-  /** im Home-Assistant-Benutzer abgelegte Hausdatei */ house: string | null = null;
+  /** in Home Assistant abgelegte Hausdatei, die hier gilt */ house: Stored | null = null; /** die gemeinsame, falls es eine gibt */ common: Stored | null = null; /** im Benutzer liegt noch ein früherer, anderer Stand als der gemeinsame */ older = false; /** Administrator? */ admin = false; /** Home Assistant kann für alle Benutzer speichern */ able = false; /** dort hat sich Haus oder „Leben“ geändert */ onStored: () => void = () => {};
   private conn: Connection | null = null; private temp = '°C'; private stop = false; private wait = 0; private areas = new Map<string, string>(); private plan = new Map<string, string>(); private planOf: House | null = null;
+  /** Standort des Hauses aus Home Assistant, nur für den Sonnenstand; wird nirgends gespeichert */ place: { lat: number; lon: number } | null = null;
   onChange: (first: boolean) => void = () => {};
   get on() { return this.at > 0 && (this.status === 'live' || this.status === 'lost' || this.status === 'retry'); }
   private set(s: Status) { if (s !== this.status) { this.status = s; this.onChange(false); } }
@@ -83,7 +88,7 @@ export class Live {
     if (this.stop) { c.close(); return; } this.wait = 0; this.conn = c;
     c.addEventListener('disconnected', () => this.set('lost')); c.addEventListener('ready', () => { this.set('live'); void this.refresh(); });
     c.addEventListener('reconnect-error', (_, e) => { if (e === ERR_INVALID_AUTH) { this.end(); this.set('login'); } });
-    await this.refresh(true); void this.loadBins(); void this.loadSnow(); if (!this.binTimer) this.binTimer = window.setInterval(() => { void this.loadBins(); void this.loadSnow(); }, 30 * 60_000); let queued = false;
+    await this.refresh(true); this.watch(c); void this.loadBins(); void this.loadSnow(); if (!this.binTimer) this.binTimer = window.setInterval(() => { void this.loadBins(); void this.loadSnow(); }, 30 * 60_000); let queued = false;
     subscribeEntities(c, (all) => { this.states = all; const first = !this.at; this.at = Date.now(); if (first) { this.status = 'live'; this.onChange(true); return; } if (queued) return; queued = true; setTimeout(() => { queued = false; if (this.conn === c) this.onChange(false); }, 500); });
   }
   end() { this.stop = true; this.conn?.close(); this.conn = null; this.at = 0; this.states = {}; this.bins = []; this.snow = null; }
@@ -92,13 +97,34 @@ export class Live {
   private ask<T>(m: { type: string; [k: string]: unknown }, or: T): Promise<T> { return this.conn ? this.conn.sendMessagePromise<T>(m).catch(() => or) : Promise.resolve(or); }
   /** Einrichtung neu lesen: zuerst aus dem Benutzer in Home Assistant, sonst aus dem Browser-Speicher der 2D-Version */
   async refresh(all = false) {
-    const [cfg, core, house] = await Promise.all([this.ask<{ value?: unknown }>({ type: 'frontend/get_user_data', key: CONFIG_KEY }, {}), all ? this.ask<{ unit_system?: { temperature?: string } }>({ type: 'get_config' }, {}) : null, all ? this.ask<{ value?: { text?: unknown } }>({ type: 'frontend/get_user_data', key: HOUSE_KEY }, {}) : null]);
-    const s = readSetup(cfg.value) ?? readSetup(parse(CONFIG)); const changed = JSON.stringify(s) !== JSON.stringify(this.setup); this.setup = s; this.planOf = null;
-    if (core?.unit_system?.temperature) this.temp = core.unit_system.temperature; if (house && typeof house.value?.text === 'string') this.house = house.value.text;
+    const [mine, every, core] = await Promise.all([this.ask<{ value?: unknown }>({ type: 'frontend/get_user_data', key: CONFIG_KEY }, {}), this.ask<{ value?: unknown }>({ type: 'frontend/get_system_data', key: CONFIG_KEY }, {}), all ? this.ask<{ unit_system?: { temperature?: string }; latitude?: number; longitude?: number }>({ type: 'get_config' }, {}) : null]);
+    // dieselbe Reihenfolge wie in 2D: ausdrücklich eigene, gemeinsame, sonstige eigene
+    const own = readSetup(mine.value), s = ((mine.value as { personal?: unknown } | null | undefined)?.personal === true ? own : null) ?? readSetup(every.value) ?? own ?? readSetup(parse(CONFIG)); const changed = JSON.stringify(s) !== JSON.stringify(this.setup); this.setup = s; this.planOf = null;
+    if (typeof core?.latitude === 'number' && typeof core.longitude === 'number') this.place = { lat: core.latitude, lon: core.longitude };
+    if (core?.unit_system?.temperature) this.temp = core.unit_system.temperature;
     if (changed && this.at) { this.onChange(false); void this.loadBins(); void this.loadSnow(); }
   }
-  /** legt die Hausdatei im angemeldeten Home-Assistant-Benutzer ab (dort liegt auch die 2D-Einrichtung) */
-  async keepHouse(text: string | null): Promise<boolean> { if (!this.conn) return false; try { await this.conn.sendMessagePromise({ type: 'frontend/set_user_data', key: HOUSE_KEY, value: text === null ? null : { version: 1, text } }); this.house = text; return true; } catch { return false; } }
+  /** Ablage im angemeldeten Benutzer lesen (dort liegt auch die 2D-Einrichtung). Wirft, wenn Home Assistant nicht antwortet: „nichts da“ und „weiß nicht“ sind zweierlei. */
+  private async stored(key: string, kind: 'user' | 'system' = 'user'): Promise<Record<string, unknown> | null> { if (!this.conn) throw new Error('offline'); const r = await this.conn.sendMessagePromise<{ value?: unknown }>({ type: `frontend/get_${kind}_data`, key }), v = r?.value; return v && typeof v === 'object' ? (v as Record<string, unknown>) : null; }
+  async readHouse(): Promise<Stored | null> {
+    // Ältere Fassungen von Home Assistant kennen den gemeinsamen Ort nicht. Jeder andere Fehler heißt „weiß nicht“ und bricht ab.
+    const [user, system, me] = await Promise.all([this.stored(HOUSE_KEY), this.stored(HOUSE_KEY, 'system').then((v) => { this.able = true; return v; }, (e: { code?: unknown }) => { if (e?.code !== 'unknown_command') throw e; this.able = false; return null; }), this.ask<{ is_admin?: boolean }>({ type: 'auth/current_user' }, {})]);
+    this.admin = me.is_admin === true; const r = pickHouse(user, system); this.common = r.all; this.older = r.older; return (this.house = r.house);
+  }
+  /** darf dieser Benutzer für alle speichern? */ get forAll() { return this.admin && this.able; } /** darf er den Stand ändern, der hier gilt? */ get write() { return !this.house?.shared || this.forAll; }
+  async readLife(): Promise<{ at: number; prefs: unknown } | null> { const v = await this.stored(LIFE_KEY); return v ? { at: typeof v.at === 'number' ? v.at : 0, prefs: v.prefs } : null; }
+  async keepLife(at: number, prefs: unknown) { await this.conn?.sendMessagePromise({ type: 'frontend/set_user_data', key: LIFE_KEY, value: { version: 1, at, prefs } }); }
+  /** Änderungen von anderen Geräten sofort hören. Ältere Fassungen von Home Assistant kennen das nicht, dort hilft das Nachsehen beim Öffnen und alle zehn Minuten. */
+  private watch(c: Connection) { const on = (kind: 'user' | 'system', key: string, f: () => void) => void c.subscribeMessage(() => { if (this.conn === c) f(); }, { type: `frontend/subscribe_${kind}_data`, key }).catch(() => {}); on('user', HOUSE_KEY, () => this.onStored()); on('system', HOUSE_KEY, () => this.onStored()); on('user', LIFE_KEY, () => this.onStored()); on('user', CONFIG_KEY, () => void this.refresh()); on('system', CONFIG_KEY, () => void this.refresh()); }
+  /** all = für alle Benutzer, own = ausdrücklich nur für diesen, user = für diesen, bis es ein gemeinsames gibt. text null löscht dort. */
+  async keepHouse(text: string | null, to: 'all' | 'own' | 'user'): Promise<boolean> {
+    if (!this.conn) return false; const c = this.conn, put = (kind: 'user' | 'system', value: unknown) => c.sendMessagePromise({ type: `frontend/set_${kind}_data`, key: HOUSE_KEY, value }), value = text === null ? null : { version: 1, auto: true, text };
+    try {
+      // erst nach dem Schreiben für alle verschwindet das eigene, sonst käme es nach einem späteren Löschen als alter Stand wieder
+      if (to === 'all') { await put('system', value); if (value) await put('user', null); } else await put('user', value && { ...value, own: to === 'own' });
+      const s: Stored | null = text === null ? null : { text, auto: true, shared: to === 'all', own: to === 'own' }; if (to === 'all') this.common = s; this.older = false; this.house = s ?? (to === 'all' ? null : this.common); return true;
+    } catch { return false; }
+  }
 
   /* ---------- Werte ---------- */
   private state(id: string | undefined): HassEntity | null { const s = id ? this.states[id] : undefined; return s && s.state !== 'unavailable' && s.state !== 'unknown' ? s : null; }
@@ -126,8 +152,8 @@ export class Live {
     switch (v.kind) {
       case 'pv': return fit(this.num('pv', 'W'), 'W');
       case 'wp': return fit(this.num('wp', 'W'), 'W');
-      case 'batt': { if (to === '%') return fit(this.num('soc', '%'), '%'); const b = this.battery() ?? null; return { ...fit(b === null ? null : Math.abs(b), 'W'), note: b ? (b > 0 ? 'entlädt' : 'lädt') : '' }; }
-      case 'grid': { const g = this.grid() ?? null; return { ...fit(g === null ? null : Math.abs(g), 'W'), note: g ? (g > 0 ? 'Bezug' : 'Einspeisung') : '' }; }
+      case 'batt': { if (to === '%') return fit(this.num('soc', '%'), '%'); const b = this.battery() ?? null; return { ...fit(b === null ? null : Math.abs(b), 'W'), note: b ? (b > 0 ? tr('entlädt') : tr('lädt')) : '' }; }
+      case 'grid': { const g = this.grid() ?? null; return { ...fit(g === null ? null : Math.abs(g), 'W'), note: g ? (g > 0 ? tr('Bezug') : tr('Einspeisung')) : '' }; }
       case 'home': { const g = this.grid(), b = this.battery(), p = this.has('pv') ? this.num('pv', 'W') : 0; return fit(typeof g !== 'number' || b === null || p === null ? null : Math.max(0, p + g + (b ?? 0)), 'W'); }
       case 'dhw': return fit(first(this.num('dhw', '°C'), this.warm('water', 'current_temperature')), '°C');
       case 'car': return to === '%' ? fit(this.num('carSoc', '%'), '%') : fit(this.num('car', 'W'), 'W');
@@ -145,12 +171,22 @@ export class Live {
   private direct(id: string, to: string): Reading {
     const s = this.state(id); if (!s) return { x: null, unit: to }; const d = id.split('.')[0], a = s.attributes;
     if (d === 'climate' || d === 'water_heater' || d === 'weather') { const n = d === 'weather' ? a.temperature : a.current_temperature; return typeof n === 'number' ? convert(n, d === 'weather' ? a.temperature_unit ?? this.temp : this.temp, to) : { x: null, unit: to }; }
-    if (d === 'fan' && to === '%') return { x: s.state === 'off' ? 0 : typeof a.percentage === 'number' ? a.percentage : 'an', unit: typeof a.percentage === 'number' || s.state === 'off' ? '%' : '' };
-    if (s.state === 'on' || s.state === 'off') return { x: s.state === 'on' ? 'an' : 'aus', unit: '' };
+    if (d === 'fan' && to === '%') return { x: s.state === 'off' ? 0 : typeof a.percentage === 'number' ? a.percentage : tr('an'), unit: typeof a.percentage === 'number' || s.state === 'off' ? '%' : '' };
+    if (s.state === 'on' || s.state === 'off') return { x: s.state === 'on' ? tr('an') : tr('aus'), unit: '' };
     const u = String(a.unit_of_measurement ?? ''), n = Number(s.state); return s.state.trim() && Number.isFinite(n) ? convert(n, u, to) : { x: s.state.slice(0, 40), unit: '' };
   }
   /** null = in 2D nicht verknüpft oder gerade unbekannt */
   get plugged(): boolean | null { const s = this.state(this.setup?.entities.carPlug)?.state; return s === 'on' ? true : s === 'off' ? false : null; }
+  /** zuletzt bekannter Aufenthalt, überbrückt kurze Aussetzer wie in 2D */ private seen = new Map<string, { home: boolean; at: number }>();
+  /** nur „home“ zählt als daheim. null = nicht verknüpft oder länger unbekannt */
+  private atHome(k: string): boolean | null {
+    const id = this.setup?.entities[k]; if (!id) return null; const s = this.state(id)?.state; if (s) { this.seen.set(id, { home: s === 'home', at: Date.now() }); return s === 'home'; }
+    const l = this.seen.get(id); return l && Date.now() - l.at < 6e5 ? l.home : null;
+  }
+  /** Wer wohnt hier laut 2D? null = dort ist niemand verknüpft */
+  family(): { key: string; kind: string; hair: string; name: string; home: boolean }[] | null { const l = this.setup?.people ?? []; return l.length ? l.map((p) => ({ ...p, name: this.name(p.key) ?? '', home: this.atHome(p.key) === true })) : null; }
+  /** Steht das Auto daheim? Regel wie in 2D: Standort, sonst Ladekabel, sonst ja */
+  get carHome(): boolean { return this.atHome('carTracker') ?? (this.has('carPlug') ? this.plugged !== false : true); }
   get dark(): boolean | null { const s = this.states['sun.sun']?.state; return s === 'below_horizon' ? true : s === 'above_horizon' ? false : null; }
 
   /* ---------- Warnungen, Tonnen, Fakten für Warnleuchte und Tafel ---------- */
@@ -158,7 +194,7 @@ export class Live {
   warnings(): Warning[] | null {
     if (!this.has('dwdWarning') && !this.has('dwdAdvance')) return null; const now = Date.now();
     const read = (k: string, advance: boolean) => { const a = this.states[this.setup?.entities[k] ?? '']?.attributes as Record<string, unknown> | undefined, time = (v: unknown) => { const t = Date.parse(String(v)); return Number.isFinite(t) ? t : null; };
-      return Array.from({ length: Math.min(20, Number(a?.warning_count) || 0) }, (_, i): Warning => { const g = (q: string) => a![`warning_${i + 1}_${q}`]; return { level: Math.max(1, Math.min(4, Number(g('level')) || 1)), advance, title: String(g('headline') || g('name') || 'Warnung'), end: time(g('end')) }; }); };
+      return Array.from({ length: Math.min(20, Number(a?.warning_count) || 0) }, (_, i): Warning => { const g = (q: string) => a![`warning_${i + 1}_${q}`]; return { level: Math.max(1, Math.min(4, Number(g('level')) || 1)), advance, title: String(g('headline') || g('name') || tr('Warnung')), end: time(g('end')) }; }); };
     return [...read('dwdWarning', false), ...read('dwdAdvance', true)].filter((w) => w.end === null || w.end > now).sort((a, b) => +a.advance - +b.advance || b.level - a.level);
   }
   private binTimer = 0; /** Abholtermine: Name ohne Zusatz, Art, Tag (JJJJ-MM-TT) */ bins: Bin[] = [];
@@ -186,6 +222,18 @@ export class Live {
   /** Temperatur oder Wind aus der Wetter-Entität, wenn kein eigener Sensor verknüpft ist */
   weatherAttr(k: 'temperature' | 'wind_speed'): number | null { const n = this.attr('weather', k), to = k === 'temperature' ? '°C' : 'km/h'; if (n === null) return null; const c = convert(n, String(this.states[this.setup?.entities.weather ?? '']?.attributes[k + '_unit'] ?? to), to); return c.unit === to ? c.x : null; }
   linked(k: string) { return this.has(k); }
+  /** Lampe an? null = nicht erreichbar */
+  lit(id: string): boolean | null { const s = this.state(id)?.state; return s === 'on' ? true : s === 'off' ? false : null; }
+  title(id: string) { return String(this.states[id]?.attributes.friendly_name ?? ''); }
+  /** Lampe umschalten. Gibt '' zurück oder den Grund, warum es nicht ging. */
+  async toggle(id: string): Promise<string> {
+    if (!LAMP_ID.test(id) || !this.conn || this.status !== 'live') return tr('keine Verbindung');
+    try { await this.conn.sendMessagePromise({ type: 'call_service', domain: 'homeassistant', service: 'toggle', service_data: {}, target: { entity_id: id } }); return ''; } catch (e) { return String((e as { message?: string }).message ?? tr('unbekannter Fehler')).slice(0, 200); }
+  }
+  /** Entitäten, die sich als Lampe eignen */
+  lampChoices(): Choice[] { return Object.values(this.states).filter((s) => LAMP_ID.test(s.entity_id)).map((s) => ({ id: s.entity_id, name: String(s.attributes.friendly_name ?? s.entity_id), area: this.areas.get(s.entity_id) ?? '', state: s.state === 'on' ? tr('an') : s.state === 'off' ? tr('aus') : '–' })).sort((a, b) => Number(!a.id.startsWith('light.')) - Number(!b.id.startsWith('light.')) || a.name.localeCompare(b.name, locale)); }
+  /** Soll-Temperatur von Heizung oder Warmwasser in °C, null = verknüpft, aber ohne Wert */
+  target(k: 'heat' | 'water') { return this.warm(k, 'temperature'); }
   /** Zahl eines 2D-Felds in der gewünschten Einheit */
   number(k: string, base: string) { return this.num(k, base); }
   text(k: string): string | null { return this.state(this.setup?.entities[k])?.state ?? null; }
@@ -207,7 +255,7 @@ export class Live {
 }
 export interface Warning { level: number; advance: boolean; title: string; end: number | null }
 export interface Bin { name: string; kind: BinKind; day: string }
-export const LEVELS = ['', 'Wetterwarnung', 'Markantes Wetter', 'Unwetterwarnung', 'Extremes Unwetter'];
+export const LEVELS = ['', tr('Wetterwarnung'), tr('Markantes Wetter'), tr('Unwetterwarnung'), tr('Extremes Unwetter')];
 export const warnColor = (w: { level: number; advance: boolean }) => (w.advance ? '#ff9ac0' : ['#ffe14a', '#ffe14a', '#ff9a2e', '#ff4252', '#c46bff'][w.level] ?? '#ff4252');
 export const dayOf = (plus: number) => { const n = new Date(), d = new Date(n.getFullYear(), n.getMonth(), n.getDate() + plus); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 const plain = (s: string) => s.toLowerCase().replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss').replace(/[^a-z0-9]+/g, ' ').trim();

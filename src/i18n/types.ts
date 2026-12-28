@@ -648,6 +648,18 @@ export interface Dict {
     save: string;
     saved: string;
     savedLocal: string;
+    cloudSaved: string;
+    cloudFailed: string;
+    scopeAll: string;
+    scopeMine: string;
+    scopeNone: string;
+    scopeRead: string;
+    onlyMe: string;
+    useShared: string;
+    useOwn: string;
+    savedAll: string;
+    savedMine: string;
+    moved: string;
     export: string;
     import: string;
     imported: string;

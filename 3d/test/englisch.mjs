@@ -1,0 +1,25 @@
+// Englische Oberfläche: Sprachwahl, alle Fenster ohne deutsche Reste, Fehlerbericht, Handybreite. node test/englisch.mjs [bildordner]
+import { chromium } from 'playwright'; import { readFileSync } from 'node:fs';
+let bad = 0; const ok = (t, n, x = '') => { if (!t) bad++; console.log(`${t ? 'ok    ' : 'FEHLER'} ${n} ${t ? '' : x}`); }, dir = process.argv[2], url = 'file://' + new URL('../dist/pixelhaus3d.html', import.meta.url).pathname;
+const b = await chromium.launch(), GERMAN = /[äöüßÄÖÜ„]|\b(der|die|das|und|oder|nicht|ein|eine|ist|sind|mit|ohne|von|zum|zur|wird|hier|kein|keine|auf|aus|heute|morgen|Haus|Wand|Werte|Leben|Garten|Hinweis|Fehler|Raum|Ebene|Strom|Netz)\b/;
+const open = async (o) => { const c = await b.newContext({ viewport: { width: 1280, height: 800 }, ...o }), p = await c.newPage(); p.on('pageerror', (e) => ok(false, 'Skriptfehler', e.message)); await p.goto(url); await p.waitForFunction(() => window.proto?.current); return p; };
+const rest = (s) => s.replace(/🌐 Deutsch|Baden-Württemberg|Thüringen|mein-haus\.css|Mecklenburg-Vorpommern/g, '').split('\n').filter((l) => GERMAN.test(l)).slice(0, 5).join(' | ');
+const p = await open({ locale: 'en-US' }), shot = async (n, q = p) => dir && q.screenshot({ path: `${dir}/en-${n}.png` });
+ok(await p.evaluate(() => document.documentElement.lang) === 'en', 'Browser auf Englisch: Oberfläche englisch');
+ok(await p.evaluate(() => proto.current.house.name) === 'Sample House', 'englisches Beispielhaus'); await p.waitForTimeout(700); await shot('haupt');
+const page = () => p.evaluate(() => document.body.innerText + '\n' + [...document.querySelectorAll('[aria-label],[title],[placeholder],img[alt]')].flatMap((e) => ['aria-label', 'title', 'placeholder', 'alt'].map((a) => e.getAttribute(a) ?? '')).join('\n'));
+let r = rest(await page()); ok(!r, 'Hauptansicht ohne deutsche Reste', r);
+for (const id of ['values', 'more-views', 'board-open', 'load', 'life', 'device', 'facade', 'report', 'perf']) {
+  await p.evaluate((i) => { document.querySelector('#' + i).click(); document.querySelectorAll('details').forEach((d) => (d.open = true)); }, id); await p.waitForTimeout(150); r = rest(await page()); ok(!r, `Fenster ${id}`, r); await shot(id); await p.evaluate(() => document.querySelector('#dlg').close?.());
+}
+const broken = JSON.parse(readFileSync(new URL('../beispiele/sample-house.json', import.meta.url), 'utf8')); broken.levels[0].walls[0].to[0] = 1100; broken.levels[0].furniture[0].type = 'soffa'; delete broken.levels[0].rooms[0].use; broken.levels[0].openings[1].wall = 'nope';
+await p.evaluate((t) => proto.tryLoad(t), JSON.stringify(broken)); await p.waitForTimeout(150); const t = await page(); r = rest(t); ok(/Not loaded: \d+ errors/.test(t) && /Did you mean "sofa"/.test(t) && !r, 'Fehlerbericht englisch', r); await shot('fehler');
+const all = await p.evaluate(() => { const j = proto.sample(); return proto.check(j.replace('"Living room"', '"12 Main Street"')).messages.map((m) => m.text).join(); }); ok(/looks like an address/.test(all), 'englische Anschrift wird erkannt', all);
+await p.evaluate(() => { document.querySelector('#dlg').close(); const l = document.querySelector('#lang'); l.value = 'de'; l.dispatchEvent(new Event('change')); }); await p.waitForTimeout(600); await p.waitForFunction(() => window.proto?.current);
+ok(await p.evaluate(() => document.documentElement.lang === 'de' && /Hausdatei/.test(document.querySelector('#load').textContent)), 'Umschalten auf Deutsch bleibt nach dem Neuladen');
+const q = await open({ locale: 'de-DE' }); await q.evaluate(() => localStorage.setItem('ipwLang', 'en')); await q.reload(); await q.waitForFunction(() => window.proto?.current); ok(await q.evaluate(() => document.documentElement.lang) === 'en', 'Sprache der 2D-Version gilt');
+await q.evaluate(() => localStorage.setItem('ipwLang', 'fr')); await q.reload(); await q.waitForFunction(() => window.proto?.current); ok(await q.evaluate(() => document.documentElement.lang) === 'fr', 'andere Sprache der 2D-Version gilt auch'); await q.evaluate(() => localStorage.setItem('ipwLang', 'tr')); await q.reload(); await q.waitForFunction(() => window.proto?.current); ok(await q.evaluate(() => document.documentElement.lang) === 'en', 'nicht übersetzte Sprache: Englisch');
+const h = await open({ locale: 'en-GB', viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }); await h.waitForTimeout(500); await shot('handy', h); await h.evaluate(() => document.querySelector('#more').click()); await shot('handy-menue', h);
+const wide = async (n) => ok(await h.evaluate(() => document.documentElement.scrollWidth <= innerWidth && [...document.querySelectorAll('header *, footer *, dialog[open] *')].every((e) => { const x = e.getBoundingClientRect(); return !x.width || e.closest('table,svg,pre') || x.right <= innerWidth + 1; })), `Handybreite: ${n}`); await wide('Menü');
+await h.evaluate(() => document.querySelector('#life').click()); await wide('Leben'); await shot('handy-leben', h); await h.evaluate(() => document.querySelector('#load').click()); await wide('Hausdatei');
+await b.close(); process.exit(bad ? 1 : 0);

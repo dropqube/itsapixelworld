@@ -1,5 +1,6 @@
 /* Obst an Laubbäumen: hängt, fällt beim Schütteln, liegt im Gras, wird gegessen und wächst nach. Reine Spielerei ohne Angaben in der Hausdatei;
    wer den echten Baum kennt, trägt "fruit" ein. */
+import { tr } from './i18n';
 import { rnd } from './aus2d/draw';
 import type { Season } from './art';
 import { cellOf, inPoly, type Model } from './model';
@@ -8,7 +9,7 @@ import type { FRUITS, Item, P2 } from './spec';
 
 export type FruitKind = Exclude<keyof typeof FRUITS, 'none'>;
 const KINDS: FruitKind[] = ['apple', 'pear', 'plum', 'cherry'];
-export const FRUIT_NAME: Record<FruitKind, [string, string]> = { apple: ['Apfel', 'Äpfel'], pear: ['Birne', 'Birnen'], plum: ['Pflaume', 'Pflaumen'], cherry: ['Kirsche', 'Kirschen'] };
+export const FRUIT_NAME: Record<FruitKind, [string, string]> = { apple: [tr('Apfel'), tr('Äpfel')], pear: [tr('Birne'), tr('Birnen')], plum: [tr('Pflaume'), tr('Pflaumen')], cherry: [tr('Kirsche'), tr('Kirschen')] };
 /** Ohne Angabe wechseln sich die Sorten ab */
 export function fruitOf(m: Model, it: Item): FruitKind | null { if (it.type !== 'tree' || it.fruit === 'none') return null; if (it.fruit) return it.fruit; return KINDS[m.house.outside.items.filter((i) => i.type === 'tree').indexOf(it) % 4] ?? 'apple'; }
 /** Kirschen sind im Herbst schon weg */

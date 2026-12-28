@@ -1,6 +1,6 @@
 // Raumspartreppe mit seitlichem Antritt: per Klickweg und nur mit Tasten hinauf und hinunter, Raum sichtbar
 import { chromium } from 'playwright'; import { readFileSync } from 'node:fs'; const u = (f) => new URL(f, import.meta.url).pathname, b = await chromium.launch(); let bad = 0;
-await Promise.all(['', '-first-y', '-walmdach'].map(async (n) => { const p = await b.newPage({ viewport: { width: 1000, height: 700 } }); p.on('pageerror', (e) => { console.log('FEHLER', e.message); bad++; });
+await Promise.all(['', '-first-y', '-walmdach'].map(async (n) => { const p = await b.newPage({ locale: 'de-DE', viewport: { width: 1000, height: 700 } }); p.on('pageerror', (e) => { console.log('FEHLER', e.message); bad++; });
   await p.goto('file://' + u('../dist/pixelhaus3d.html')); const r = await p.evaluate((t) => { proto.tryLoad(t); const s = proto.scene, m = s.m, g = s.fig, st = m.stairs[1], out = {}, run = (k, n) => { for (let i = 0; i < n; i++) g.update(1 / 60, k); };
     const through = () => { const i = Math.floor((g.x - m.x0) / 0.1), j = Math.floor((g.y - m.y0) / 0.1); return !g.stair && m.levels[g.level].solid[j * m.nx + i]; }; let wall = 0;
     const loft = m.levels[2].level.furniture[1].at, ok = g.goTo(2, loft) || g.goTo(2, st.head); for (let i = 0; i < 3000 && (g.legs.length || g.stair); i++) { g.update(1 / 60, null); if (through()) wall++; } out.klick = ok && g.level === 2 && !wall;

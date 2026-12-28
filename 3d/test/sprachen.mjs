@@ -1,0 +1,12 @@
+// Jede Sprache im Browser: startet, alle Fenster ohne deutsche Reste, nichts ragt aus dem Handybild. node test/sprachen.mjs <Bilderordner> cs da …
+import { chromium } from 'playwright'; import { readFileSync } from 'node:fs';
+const [out, ...langs] = process.argv.slice(2), u = new URL('../dist/pixelhaus3d.html', import.meta.url).href, b = await chromium.launch(); let bad = 0; const ok = (c, n, x = '') => { console.log((c ? 'ok     ' : 'FEHLER ') + n + (c ? '' : ' ' + JSON.stringify(x))); if (!c) bad++; };
+for (const l of langs) {
+  const d = JSON.parse(readFileSync(new URL(`../src/lang/${l}.json`, import.meta.url), 'utf8')), german = Object.keys(d).filter((k) => k.length > 5 && d[k] !== k && !/\{/.test(k)).map((k) => k.replace(/<[^>]+>/g, '').trim()), errs = [], p = await (await b.newContext({ locale: 'de-DE', viewport: { width: 390, height: 800 } })).newPage(); p.on('pageerror', (e) => errs.push(e.message));
+  await p.addInitScript((k) => localStorage.setItem('pixelhaus3d.lang', k), l); await p.goto(u); await p.waitForFunction(() => window.proto?.current); const rest = new Set(), wide = [];
+  const look = async (n) => { const r = await p.evaluate((g) => { const t = [], w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); for (let x = w.nextNode(); x; x = w.nextNode()) if (!/SCRIPT|STYLE|TEXTAREA/.test(x.parentElement.tagName)) t.push(x.nodeValue.trim()); const s = new Set(t); const e = document.querySelector('#dlg[open]') ?? document.documentElement; return [g.filter((k) => s.has(k)), document.documentElement.scrollWidth > innerWidth || e.scrollWidth > e.clientWidth + 1]; }, german); r[0].forEach((k) => rest.add(k)); if (r[1]) wide.push(n); };
+  await look('start'); await p.evaluate(() => document.querySelector('#more').click()); await look('menü'); if (out) await p.screenshot({ path: `${out}/sp-${l}-m.png` });
+  for (const id of ['values', 'more-views', 'load', 'life', 'device', 'facade', 'report', 'perf']) { await p.evaluate((i) => document.querySelector('#' + i).click(), id); await p.waitForTimeout(150); await look(id); if (out && id === 'life') await p.screenshot({ path: `${out}/sp-${l}.png` }); await p.evaluate(() => document.querySelector('#dlg').close()); }
+  ok(await p.evaluate(() => document.documentElement.lang) === l && !errs.length, `${l}: läuft`, errs); ok(!rest.size, `${l}: keine deutschen Reste`, [...rest]); ok(!wide.length, `${l}: passt aufs Handy`, wide); await p.context().close();
+}
+await b.close(); process.exit(bad ? 1 : 0);

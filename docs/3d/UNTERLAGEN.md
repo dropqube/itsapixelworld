@@ -27,15 +27,15 @@ Drei erfundene Beispiele. Deine dürfen anders aussehen, wichtig ist nur, dass d
 
 **Grundriss mit Maßen.** Gut zu erkennen: Maßketten außen, Raumnamen mit Fläche, Türen mit Öffnungsbogen, Treppe mit Pfeil.
 
-![Erfundener Grundriss mit Maßketten](vorlage-grundriss.png)
+![Erfundener Grundriss mit Maßketten](beispiele/vorlage-grundriss.png)
 
 **Lageplan.** Er zeigt Grundstück, Abstände, Nordpfeil und alles, was draußen steht. Dass er anders gedreht ist als der Grundriss, ist normal.
 
-![Erfundener Lageplan mit Nordpfeil](vorlage-lageplan.png)
+![Erfundener Lageplan mit Nordpfeil](beispiele/vorlage-lageplan.png)
 
 **Skizze von Hand.** Kästen mit Namen, Länge und Breite des Hauses, F für Fenster, T für Tür, H für Haustür. Mehr braucht es nicht.
 
-![Erfundene Handskizze mit wenigen Maßen](vorlage-handskizze.png)
+![Erfundene Handskizze mit wenigen Maßen](beispiele/vorlage-handskizze.png)
 
 ## Kein Plan da? Eine Skizze reicht
 
@@ -60,6 +60,7 @@ Raumhöhe je Geschoss / Deckendicke:
 Fassade (Putz, Klinker, Mauerwerk, Holz) und Farbe:
 Dach: Form, Neigung, Farbe, Kniestock, Dachüberstand:
 Schornstein (wo):
+Kamin oder Kaminofen (Raum, Wand, echt oder nur als Deko):
 Vordach oder Veranda (Lage, Breite, Tiefe, Höhe außen, an der Wand oder auf Stützen, läuft das Hausdach weiter?):
 
 GRUNDSTÜCK

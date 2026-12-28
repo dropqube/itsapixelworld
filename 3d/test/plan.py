@@ -1,6 +1,9 @@
 # zeichnet einen erfundenen, vermaßten Grundriss (cm) für die Erprobung des KI-Prompts
 from PIL import Image,ImageDraw,ImageFont
 import sys
+import re
+EN={'Terrassentür 201/213': 'Patio door 201/213', 'Haustür 101/213': 'Front door 101/213', '27⁵ ab Trennwand': '27⁵ from partition', '88⁵/201, 15 ab Wand': '88⁵/201, 15 from wall', '16 Stg 17⁵/26, Laufbreite 100': '16 risers 17⁵/26, width 100', 'Podest': 'Landing', 'Wohnen': 'Living', 'Kochen / Essen': 'Kitchen / dining', 'HWR': 'Utility', 'Diele': 'Hall', 'Schlafen': 'Bedroom', 'Kind': 'Child', 'Bad': 'Bath', 'Flur': 'Hallway', 'Küchenzeile 260×60': 'Kitchen units 260×60', 'Wanne 180×80': 'Bathtub 180×80', 'ERDGESCHOSS  M 1:100 (Maße in cm)': 'GROUND FLOOR  1:100 (dimensions in cm)', 'OBERGESCHOSS  M 1:100 (Maße in cm)': 'UPPER FLOOR  1:100 (dimensions in cm)', 'Erfundener Übungsplan: Einfamilienhaus, tragende Innenwand 24, leichte Trennwände 11⁵, Außenwände 36⁵': 'Made-up practice plan: detached house, load-bearing inner wall 24, light partitions 11⁵, outer walls 36⁵', 'RH 2,50': 'height 2.50'}
+L=lambda s:(EN.get(s) or re.sub(r'(\d),(\d)',r'\1.\2',s)) if len(sys.argv)>2 and sys.argv[2]=='en' else s  # python3 plan.py ziel.png en
 f=lambda s:ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf',s)
 S=1.0; W,H=2500,1240; im=Image.new('RGB',(W,H),'white'); d=ImageDraw.Draw(im); K='black'
 def plan(ox,oy,title,og):
@@ -13,6 +16,7 @@ def plan(ox,oy,title,og):
         if v: [d.line([X(a),Y(y0),X(a),Y(y1)],fill=K,width=2) for a in (x0,(x0+x1)/2,x1)]
         else: [d.line([X(x0),Y(a),X(x1),Y(a)],fill=K,width=2) for a in (y0,(y0+y1)/2,y1)]
     def t(x,y,s,sz=17,rot=0,a='mm'):
+        s=L(s)
         if rot:
             q=Image.new('RGBA',(200,30),(0,0,0,0)); ImageDraw.Draw(q).text((100,15),s,font=f(sz),fill=K,anchor='mm'); q=q.rotate(90,expand=True); im.paste(q,(int(X(x)-15),int(Y(y)-100)),q)
         else: d.text((X(x),Y(y)),s,font=f(sz),fill=K,anchor=a)
@@ -60,5 +64,5 @@ def plan(ox,oy,title,og):
         d.rectangle([X(e+155),Y(e+225),X(e+335),Y(e+398)],outline=K) if 0 else None; d.rectangle([X(e+640),Y(e+168),X(e+820),Y(e+248)],outline=K,width=2); t(e+730,e+208,'Wanne 180×80',13)
     t(B/2,T+165,title,26)
 plan(210,130,'ERDGESCHOSS  M 1:100 (Maße in cm)',False); plan(1420,130,'OBERGESCHOSS  M 1:100 (Maße in cm)',True)
-d.text((W/2,H-60),'Erfundener Übungsplan: Einfamilienhaus, tragende Innenwand 24, leichte Trennwände 11⁵, Außenwände 36⁵',font=f(20),fill=K,anchor='mm')
+d.text((W/2,H-60),L('Erfundener Übungsplan: Einfamilienhaus, tragende Innenwand 24, leichte Trennwände 11⁵, Außenwände 36⁵'),font=f(20),fill=K,anchor='mm')
 im.save(sys.argv[1])

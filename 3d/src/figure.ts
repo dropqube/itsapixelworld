@@ -83,9 +83,9 @@ export class Figure {
     }
   }
   /** Bild passend zur Laufrichtung auf dem Schirm */
-  draw(mesh: Mesh, atlas: Atlas, c: number, s: number, time: number, outfit: Outfit = 'mild') {
+  draw(mesh: Mesh, atlas: Atlas, c: number, s: number, time: number, outfit: Outfit = 'mild', shades = false) {
     const rx = this.dx * c + this.dy * s, ry = -this.dx * s + this.dy * c, away = ry < -0.25;
     const pose = this.moving ? 2 + (Math.floor(this.dist / 0.36) % 4) : time % 4.2 < 0.14 ? 1 : 0;
-    mesh.level = this.level; mesh.sprite([this.x, this.y, this.z], atlas.figure(this.look, pose, away, outfit), rx < 0, 0.16);
+    mesh.level = this.level; mesh.sprite([this.x, this.y, this.z], atlas.figure(this.look, pose, away, outfit, shades), rx < 0, 0.16);
   }
 }

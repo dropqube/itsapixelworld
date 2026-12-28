@@ -1,7 +1,7 @@
 // node test/haus.mjs datei.json präfix "name=js" ... : lädt eine Hausdatei und macht Bilder
 import { chromium } from 'playwright'; import { readFileSync } from 'node:fs';
 const [,, file, pre, ...shots] = process.argv, u = (f) => new URL(f, import.meta.url).pathname;
-const b = await chromium.launch(), p = await b.newPage({ viewport: { width: 1280, height: 800 } });
+const b = await chromium.launch(), p = await b.newPage({ locale: 'de-DE', viewport: { width: 1280, height: 800 } });
 p.on('pageerror', (e) => console.log('[fehler]', e.message));
 await p.goto('file://' + u('../dist/pixelhaus3d.html')); await p.waitForTimeout(500);
 await p.setInputFiles('#file', file); await p.waitForTimeout(900);

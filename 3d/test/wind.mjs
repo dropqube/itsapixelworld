@@ -1,0 +1,31 @@
+// Browsertest: Windpfeil, Windlinien, Regen. Die erwartete Richtung wird hier unabhängig vom Programm aus der Formatbeschreibung berechnet:
+// north = wohin Norden auf dem Plan zeigt, im Uhrzeigersinn (0 oben, 90 rechts); wind_dir = Himmelsrichtung, aus der der Wind kommt.
+import { chromium } from 'playwright'; import { readFileSync } from 'node:fs';
+const u = (f) => new URL(f, import.meta.url).pathname; let bad = 0; const ok = (c, t, x = '') => { console.log(`${c ? 'ok    ' : 'FEHLER'} ${t}${c ? '' : ' → ' + JSON.stringify(x)}`); if (!c) bad++; };
+const b = await chromium.launch(), p = await b.newPage({ locale: 'de-DE', viewport: { width: 1100, height: 760 } }); p.on('pageerror', (e) => ok(false, 'Seitenfehler', e.message));
+await p.goto('file://' + u('../dist/pixelhaus3d.html')); await p.waitForTimeout(500);
+const base = JSON.parse(readFileSync(u('../beispiele/beispielhaus.json'), 'utf8')), names = ['Nord', 'Ost', 'Süd', 'West'];
+const load = async (north, dir, kmh) => {
+  const h = structuredClone(base); h.north = north; h.outside.items = h.outside.items.filter((i) => i.type !== 'weather_station'); h.values = h.values.filter((v) => !/^(wind|wind_dir)$/.test(v.kind) && h.outside.items.concat(h.levels.flatMap((l) => l.furniture ?? []), h.levels.flatMap((l) => l.rooms), h.roofs).some((i) => i.id === v.at));
+  const [x, y, w, d] = h.plot; h.outside.items.push({ id: 'wetter', type: 'weather_station', at: [x + w - 1.2, y + d - 1.2] }); if (dir !== null) h.values.push({ id: 'v-dir', kind: 'wind_dir', label: 'Windrichtung', at: 'wetter', example: dir, unit: '°' }); h.values.push({ id: 'v-wind', kind: 'wind', label: 'Wind', at: 'wetter', example: kmh, unit: 'km/h' });
+  await p.evaluate((t) => { proto.tryLoad(t); document.querySelector('dialog').close(); }, JSON.stringify(h)); return p.evaluate(() => !!proto.scene.m.house.outside.items.find((i) => i.id === 'wetter'));
+};
+/** misst in der gezeichneten Szene: rote Spitze gegen gelbe Fahne und die Bewegung der Windlinien, in Plan-Koordinaten (x rechts, y unten) */
+const look = () => p.evaluate(() => { const s = proto.scene, it = s.m.house.outside.items.find((i) => i.id === 'wetter'), S = 15, near = (a, b) => Math.abs(a - b) < 0.02, grab = (r, g, b) => { const d = s.dyn.data; let x = 0, y = 0, n = 0; for (let k = 0; k < s.dyn.n; k++) { const o = k * S; if (near(d[o + 8], r / 255) && near(d[o + 9], g / 255) && near(d[o + 10], b / 255) && Math.hypot(d[o] - it.at[0], d[o + 1] - it.at[1]) < 1 && d[o + 2] > it.z + it.height) { x += d[o]; y += d[o + 1]; n++; } } return n ? [x / n - it.at[0], y / n - it.at[1]] : null; };
+  s.frame(0, 0, null); const red = grab(255, 59, 92), yellow = grab(255, 194, 51), lines = () => { const d = s.dyn.data, l = []; for (let k = 0; k < s.dyn.n; k += 6) { const o = k * S; if (d[o + 12] === -1 && Math.abs(d[o + 11] - 0.55) < 0.001) l.push([d[o] - it.at[0], d[o + 1] - it.at[1], d[o + 2]]); } return l; };
+  // jeder Punkt in der Mitte und sein nächster Nachbar einen Augenblick später; Median, weil die Linien auch wackeln und sich einrollen
+  const mv = []; for (let i = 0; i < 6; i++) { s.frame(0, 10 + i * 0.7, null); const a = lines().filter((q) => Math.hypot(q[0], q[1]) < 1.4); s.frame(0, 10 + i * 0.7 + 0.004, null); const b = lines(); for (const q of a) { let m = 9, w = null; for (const r of b) { const e = Math.hypot(r[0] - q[0], r[1] - q[1], r[2] - q[2]); if (e < m) { m = e; w = r; } } if (w) mv.push([w[0] - q[0], w[1] - q[1]]); } }
+  const med = (k) => mv.map((m) => m[k]).sort((x, y) => x - y)[mv.length >> 1] ?? 0; s.frame(0, 10, null); return { red, yellow, n: lines().length, move: [med(0), med(1)] }; });
+const angle = (v) => ((Math.atan2(v[0], -v[1]) * 180) / Math.PI + 360) % 360, off = (a, b) => Math.abs(((a - b + 540) % 360) - 180);
+const part = process.argv[2] ?? '', turnTo = (north, dir, kmh) => p.evaluate(([n, d, k]) => { const h = proto.scene.m.house; h.north = n; for (const v of h.values) if (v.at === 'wetter') v.example = v.kind === 'wind_dir' ? d : k; }, [north, dir, kmh]);
+if (!part || part === 'richtung') { await load(0, 270, 22);
+let worst = 0, flow = 0; for (const north of [0, 30, 90, 200, 270]) for (const dir of [0, 45, 90, 180, 225, 270]) { await turnTo(north, dir, 22); const r = await look(), want = (north + dir) % 360; worst = Math.max(worst, off(angle(r.red), want), 180 - off(angle(r.yellow), want)); flow = Math.max(flow, off(angle(r.move), (want + 180) % 360)); }
+ok(worst < 8, 'rote Spitze zeigt dorthin, wo der Wind herkommt, die gelbe Fahne gegenüber (30 Fälle)', worst); ok(flow < 12, 'Windlinien ziehen dorthin, wo der Wind hinweht (30 Fälle)', flow);
+await turnTo(0, 270, 22); const at = []; for (let i = 0; i < 4; i++) { at.push((await look()).red.map((v) => Math.round(v * 5))); await p.evaluate(() => { proto.scene.rotate(1); for (let i = 0; i < 9; i++) proto.scene.frame(0.1, 20 + i / 10, null); }); } ok(at.every((a) => a.join() === at[0].join()), 'Haus drehen ändert die Himmelsrichtung nicht', at);
+const n = []; for (const k of [0, 5, 20, 60]) { await turnTo(0, 270, k); n.push((await look()).n); } ok(n[0] === 0 && n[1] > 0 && n[2] > n[1] && n[3] > n[2], 'Windstille ohne Linien, mehr Wind mehr Linien', n); console.log('Punkte bei 0/5/20/60 km/h: ' + n);
+await turnTo(0, 250, 45); const cost = await p.evaluate(() => { const s = proto.scene, t = performance.now(); for (let i = 0; i < 30; i++) s.frame(0.016, 30 + i / 60, null); return (performance.now() - t) / 30; }); console.log('Rechenzeit je Bild ' + cost.toFixed(2) + ' ms'); }
+// zum Ansehen
+if (!part || part === 'bilder') { await load(0, 0, 14);
+await p.evaluate(() => { document.querySelector('#signs').style.display = 'none'; });
+for (let d = +(process.argv[3] ?? 0); d < 4; d += process.argv[3] ? 4 : 1) { await turnTo(0, d * 90, [8, 14, 30, 60][d]); await p.evaluate(() => { const s = proto.scene, it = s.m.house.outside.items.find((i) => i.id === 'wetter'); s.zoom = 1; s.pan = [0, 0]; s.frame(0, 5, null); s.zoom = 2.4; const a = s.project(...it.at, 2), W = s.cam.W, H = s.cam.H; s.frame(0, 5, null); s.pan = [s.cam.W / 2 - (a[0] + s.cam.ox), s.cam.H / 2 - (a[1] + s.cam.oy)]; s.dirty = true; void W; void H; }); await p.waitForTimeout(500); await p.screenshot({ path: u(`bilder/wind-${d}.png`), timeout: 40000 }); } }
+await b.close(); process.exit(bad ? 1 : 0);

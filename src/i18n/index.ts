@@ -3,17 +3,20 @@
    fehlt, kommt aus der englischen. Ein Wechsel lädt die Seite neu. */
 import type { Dict } from './types';
 import { PARAMS } from './params';
+import { wish } from '../ui/embed';
 
 export const LANG_KEY = 'ipwLang';
 type Tree = { [key: string]: unknown };
 
+/** Englisch und Deutsch stecken auch in der index.html selbst (scripts/one-file.mjs), in der Entwicklung leer */
+const embeddedTexts = JSON.parse(document.querySelector('#texts')?.textContent || '{}') as Record<string, Tree>;
+
 async function file(name: string): Promise<Tree | null> {
   try {
     const response = await fetch(`./lang/${name}.json`, { cache: 'no-cache' });
-    return response.ok ? await response.json() : null;
-  } catch {
-    return null;
-  }
+    if (response.ok) return await response.json();
+  } catch { /* vom PC geöffnet oder Datei fehlt: eingebettete Fassung */ }
+  return embeddedTexts[name] ?? null;
 }
 
 /** verfügbare Sprachen aus lang/index.json: Kürzel und Eigenname */
@@ -27,7 +30,8 @@ export function toLang(tag: string | null | undefined): string | null {
   return codes.find((c) => c.toLowerCase() === wanted) ?? codes.find((c) => c.toLowerCase() === base) ?? codes.find((c) => c.toLowerCase().split('-')[0] === base) ?? 'en';
 }
 
-export const lang = toLang(localStorage.getItem(LANG_KEY)) ?? toLang(navigator.language) ?? 'en';
+// in der 3D-Version eingeblendet gilt deren Sprache
+export const lang = toLang(wish('lang')) ?? toLang(localStorage.getItem(LANG_KEY)) ?? toLang(navigator.language) ?? 'en';
 
 const isTree = (v: unknown): v is Tree => !!v && typeof v === 'object' && !Array.isArray(v);
 

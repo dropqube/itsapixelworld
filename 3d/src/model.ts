@@ -1,5 +1,6 @@
 /* Geometrie des Hauses ohne Grafik: Wände mit Öffnungen, Dachhöhen, Treppen, Raster und Laufwege.
    Bild (build.ts), Prüfung (check.ts) und Figur (figure.ts) benutzen dieselben Daten. */
+import type { Route } from './drive';
 import { AREAS, ITEMS, OPENINGS, type House, type Item, type Level, type Opening, type P2, type Roof, type Side, type Stair, type Wall } from './spec';
 
 export const CELL = 0.1;
@@ -186,6 +187,9 @@ export interface LevelModel { level: Level; index: number; walls: WallLine[]; bl
 export interface Model {
   house: House; levels: LevelModel[]; stairs: StairModel[]; ground: number;
   x0: number; y0: number; nx: number; ny: number; // Raster über das Grundstück
+  /** Räume, in denen das Licht aus ist (id) */ dark?: Set<string>;
+  /** Zellen, die nur das geparkte Auto versperrt, je Auto */ under: Map<string, number[]>;
+  /** Weg des Autos (drive.ts) und die Fläche dazu */ route?: Route | null; lane?: Uint8Array;
 }
 export const roomAt = (l: Level, x: number, y: number) => l.rooms.findIndex((r) => inPoly(r.outline, x, y));
 export const inPlot = (h: House, x: number, y: number) => x > h.plot[0] && y > h.plot[1] && x < h.plot[0] + h.plot[2] && y < h.plot[1] + h.plot[3];
@@ -199,7 +203,7 @@ export function groundIndex(h: House) {
 /** Wo ein Aufgang die Decke darüber durchbricht */
 export const holeTreads = (s: StairModel, h: House) => s.treads.filter((t) => t.z > h.levels[s.to].elevation - 2.25);
 
-function blockRect(m: { x0: number; y0: number; nx: number; ny: number }, grid: Uint8Array, r: Rect, grow: number, v = 1) {
+export function blockRect(m: { x0: number; y0: number; nx: number; ny: number }, grid: Uint8Array, r: Rect, grow: number, v = 1) {
   const c = corners({ ...r, hw: r.hw + grow, hd: r.hd + grow });
   const ix = (x: number) => Math.floor((x - m.x0) / CELL), iy = (y: number) => Math.floor((y - m.y0) / CELL);
   const a = Math.max(0, ix(Math.min(...c.map((p) => p[0])))), b = Math.min(m.nx - 1, ix(Math.max(...c.map((p) => p[0]))));
@@ -235,6 +239,7 @@ export function buildModel(house: House): Model {
   const [px, py, pw, pd] = house.plot, x0 = px, y0 = py, nx = Math.round(pw / CELL), ny = Math.round(pd / CELL);
   const g = { x0, y0, nx, ny }, ground = groundIndex(house);
   const stairs = house.stairs.map((s) => stairModel(s, house.levels)).filter((s): s is StairModel => !!s);
+  const under = new Map<string, number[]>();
   const levels = house.levels.map((level, index): LevelModel => {
     const walls = level.walls.map((w) => wallLine(w, level.walls, level.openings));
     const blocked = new Uint8Array(nx * ny), solid = new Uint8Array(nx * ny), room = new Int16Array(nx * ny).fill(-1);
@@ -255,7 +260,7 @@ export function buildModel(house: House): Model {
       if (!edgeShared(level, r.id, a, b)) blockRect(g, blocked, { cx: (a[0] + b[0]) / 2, cy: (a[1] + b[1]) / 2, ux: (b[0] - a[0]) / l, uy: (b[1] - a[1]) / l, hw: l / 2, hd: 0.03 }, RADIUS); }); });
     const items = [...level.furniture, ...(index === ground ? house.outside.items : [])];
     for (const it of items) {
-      if (isFlat(it) || isMounted(it)) continue;
+      if (isFlat(it) || isMounted(it) || it.type === 'car') continue;
       if (it.type === 'carport') posts(it).forEach((r) => blockRect(g, blocked, r, 0.15));
       else if (it.type === 'play_tower') playRects(it).forEach((r) => blockRect(g, blocked, r, 0.15));
       else blockRect(g, blocked, itemRect(it), 0.15);
@@ -267,9 +272,11 @@ export function buildModel(house: House): Model {
       if (s.from === index) s.treads.forEach((t) => blockRect(g, blocked, t, 0.12));
       if (s.to === index) holeTreads(s, house).forEach((t) => blockRect(g, blocked, t, 0.12));
     }
+    // Autos zuletzt: So ist bekannt, was frei wird, wenn eines wegfährt
+    for (const it of items) if (it.type === 'car') { const was = blocked.slice(); blockRect(g, blocked, itemRect(it), 0.15); under.set(it.id, [...blocked.keys()].filter((k) => blocked[k] !== was[k])); }
     return { level, index, walls, blocked, room, solid };
   });
-  const m: Model = { house, levels, stairs, ground, x0, y0, nx, ny };
+  const m: Model = { house, levels, stairs, ground, x0, y0, nx, ny, under };
   // Antritt und Austritt: geradeaus, sonst von der Seite. Nie durch eine Wand hindurch.
   for (const s of stairs) {
     const find = (l: number, end: P2, ux: number, uy: number, front: P2): { at: P2; side: boolean } | null => { // u zeigt in die Treppe hinein

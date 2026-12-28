@@ -63,7 +63,7 @@ const decals: Record<string, [number, number, Draw]> = {
   picture2: [20, 15, () => { solid(1, 1, 18, 13, '#8a5a6a'); r(3, 3, 14, 9, '#f8e0d0'); disc(10, 6, 3, '#d86a8a', 2); r(10, 8, 1, 4, '#3a7a58'); r(8, 10, 2, 1, '#3a7a58'); }],
   nesthole: [16, 13, () => { r(0, 0, 16, 13, '#b97c4e'); for (const x of [4, 9, 13]) r(x, 0, 1, 13, '#9a6238'); disc(8, 6, 3, '#3a2430'); }],
   snowedge: [T, 12, () => { r(0, 0, T, 12, '#5a3b3a'); r(0, 0, T, 5, '#eef4ff'); r(0, 5, T, 2, '#c3d3f0'); for (let x = 0; x < T; x += 3) r(x, 6, 2, 1 + rnd(x, 36) * 3, '#dbe6fb'); }],
-  clock: [11, 11, () => { r(0, 0, 11, 11, '#8a5a40'); r(1, 1, 9, 9, '#fff6e4'); r(5, 2, 1, 4, '#5a3a30'); r(5, 5, 3, 1, '#5a3a30'); for (const [x, y] of [[5, 1], [9, 5], [5, 9], [1, 5]]) r(x, y, 1, 1, '#e2607a'); }],
+  clock: [11, 11, () => { r(0, 0, 11, 11, '#8a5a40'); r(1, 1, 9, 9, '#fff6e4'); for (const [x, y] of [[5, 1], [9, 5], [5, 9], [1, 5]]) r(x, y, 1, 1, '#e2607a'); }],
   quilt: [32, 30, () => { r(0, 0, 32, 30, '#d96a8c'); const p = ['#f08fae', '#8a8ae0', '#f2c14e', '#6fc0bd']; for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) r(1 + i * 8, 1 + j * 7.5, 7, 6, (i + j) % 2 ? '#d96a8c' : p[(i * 3 + j) % 4]); }],
   foam: [32, 12, () => { r(0, 0, 32, 12, '#bfe6f8'); for (let i = 0; i < 26; i++) disc(2 + rnd(i, 71) * 28, 1 + rnd(i, 72) * 10, 1 + rnd(i, 73) * 2, i % 3 ? '#ffffff' : '#dff2ff'); }],
   rug: [40, 28, () => { r(0, 0, 40, 28, '#b8484e'); r(2, 2, 36, 24, '#f2c14e'); r(3, 3, 34, 22, '#b8484e'); for (let x = 6; x < 36; x += 8) for (let y = 6; y < 24; y += 8) { r(x, y, 4, 4, '#f4e4c8'); r(x + 1, y + 1, 2, 2, '#8a2c42'); } }],
@@ -121,7 +121,7 @@ export class Atlas {
   private map = new Map<string, Sprite>();
   private x = 0; private y = 0; private row = 0;
   dirty = true;
-  /** Tonnen nach Abfallart, von links */ bins: BinKind[] = ['residual', 'organic', 'paper', 'packaging']; /** gelten sie laut Kalender? Dann stehen genau diese Tonnen da */ counted = false; /** Pokale im Regal, 3 = Gold */ cups: number[] = [];
+  /** Tonnen nach Abfallart, von links */ bins: BinKind[] = ['residual', 'organic', 'paper', 'packaging']; /** gelten sie laut Kalender? Dann stehen genau diese Tonnen da */ counted = false; /** Pokale im Regal, 3 = Gold */ cups: number[] = []; /** ausgeschaltete Lampen */ dead = new Set<string>();
   constructor(public season: Season = 'summer') {}
   add(key: string, w: number, h: number, draw: Draw) {
     const known = this.map.get(key);
@@ -177,15 +177,16 @@ export class Atlas {
       solid(c - 5, h - 9, 11, 8, '#c86a4a'); r(c - 4, h - 7, 9, 1, '#e89070');
     });
   }
-  lantern(h: number) { h = Math.round(h * 24.5); return this.add('lantern' + h, 19, h, () => { r(7, h - 4, 7, 4, '#3a3f5a'); r(9, 18, 3, h - 20, '#4c5478'); r(11, 18, 1, h - 20, '#8a94bc'); solid(4, 9, 12, 12, '#3a3f5a'); r(6, 11, 8, 8, '#ffe9a8'); poly([[1, 9], [10, 0], [19, 9]], '#3a3f5a'); }); }
+  lantern(h: number, on = true) { h = Math.round(h * 24.5); return this.add((on ? 'lantern' : 'lantaus') + h, 19, h, () => { r(7, h - 4, 7, 4, '#3a3f5a'); r(9, 18, 3, h - 20, '#4c5478'); r(11, 18, 1, h - 20, '#8a94bc'); solid(4, 9, 12, 12, '#3a3f5a'); r(6, 11, 8, 8, on ? '#ffe9a8' : '#8f96a8'); poly([[1, 9], [10, 0], [19, 9]], '#3a3f5a'); }); }
   cat() { return this.add('cat', 20, 10, () => map(['...........o...o', '..........okoooko', '....ooooooonkkkno', '..ookKKKKkokkkkkko', '.okKKkkkkkokookooko', 'okKkkkkkkkokkknkkko', 'okkkkkkkkkkowwwwko', '.ooKKKKKKKooooooo', '...ooooooooo'], 0, 1, { o: '#1a1222', k: '#3e2e42', K: '#5e4866', w: '#ecdccc', n: '#ee90a0' })); }
   /** Laufbilder der 2D-Figur, von vorn und (neu) von hinten */
-  figure(f: Pick<House['figure'], 'kind' | 'hair'>, pose: number, away: boolean, outfit: Outfit = 'mild') {
-    return this.add(`fig${f.kind}${f.hair}${pose}${away}${outfit}`, FIG_W + 4, FIG_H + 2, () => {
+  figure(f: Pick<House['figure'], 'kind' | 'hair'>, pose: number, away: boolean, outfit: Outfit = 'mild', shades = false) {
+    return this.add(`fig${f.kind}${f.hair}${pose}${away}${outfit}${shades}`, FIG_W + 4, FIG_H + 2, () => {
       const look = lookOf(f.kind, f.hair, outfit);
-      drawFigureFrame(pose, 2, 1, false, 0, outfit, false, away ? rear(look) : look);
+      drawFigureFrame(pose, 2, 1, false, 0, outfit, shades && !away, away ? rear(look) : look);
     });
   }
+  /** die schlafende Katze ist unterwegs */ catAway = false;
   frames = FIG_FRAMES;
   data() { return this.ctx.getImageData(0, 0, ATLAS, ATLAS); }
 }

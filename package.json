@@ -2,11 +2,11 @@
   "name": "itsapixelworld",
   "private": true,
   "license": "MIT",
-  "version": "0.4.0-beta.1",
+  "version": "0.4.0",
   "type": "module",
   "scripts": {
     "dev": "vite --port 5173 --strictPort",
-    "build": "node scripts/check-lang.mjs && tsc --noEmit && vite build",
+    "build": "node scripts/check-lang.mjs && tsc --noEmit && vite build && node scripts/one-file.mjs",
     "vorlagen": "node scripts/vorlagen.mjs",
     "check-lang": "node scripts/check-lang.mjs"
   },

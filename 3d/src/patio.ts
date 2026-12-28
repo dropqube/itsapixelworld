@@ -1,5 +1,6 @@
 /* Gartenmöbel: leere Terrassen passend zur Größe einrichten und einzelne Stücke so hinstellen, dass nichts anstößt.
    Türen, Wege und der Platz davor bleiben frei. Was der Prototyp selbst aufstellt, steht nicht in der Hausdatei. */
+import { tr } from './i18n';
 import { ITEMS, OPENINGS, type House, type Item, type ItemType, type P2, type Side } from './spec';
 import { CELL, VEC, buildModel, cellOf, cellPos, corners, inPoly, itemRect, isFlat, isMounted, playRects, porch, posts, rectDist, roofZ, roomAt, segDist, wallAt, type Model, type Rect } from './model';
 
@@ -23,20 +24,20 @@ const solidOf = (it: Item): Rect[] => (it.type === 'carport' ? posts(it) : it.ty
 /** Passt es genau hier? Liefert sonst, was stört. */
 function clash(m: Model, it: Item, skip = ''): string | null {
   const h = m.house, [x, y, w, d] = h.plot, g = m.levels[m.ground], own = solidOf(it);
-  if (own.some((r) => corners(r).some(([a, b]) => a < x + 0.05 || b < y + 0.05 || a > x + w - 0.05 || b > y + d - 0.05))) return 'Das ragt über das Grundstück hinaus.';
-  if (own.some((r) => dots(r).some(([a, b]) => { const k = cellOf(m, a, b); return k < 0 || g.solid[k] || (g.room[k] >= 0 && !g.level.rooms[g.room[k]].open) || h.outside.areas.some((q) => q.type === 'water' && inPoly(q.outline, a, b)); }))) return 'Hier ist zu wenig Platz. Tippe etwas weiter weg von Haus und Teich.';
+  if (own.some((r) => corners(r).some(([a, b]) => a < x + 0.05 || b < y + 0.05 || a > x + w - 0.05 || b > y + d - 0.05))) return tr('Das ragt über das Grundstück hinaus.');
+  if (own.some((r) => dots(r).some(([a, b]) => { const k = cellOf(m, a, b); return k < 0 || g.solid[k] || (g.room[k] >= 0 && !g.level.rooms[g.room[k]].open) || h.outside.areas.some((q) => q.type === 'water' && inPoly(q.outline, a, b)); }))) return tr('Hier ist zu wenig Platz. Tippe etwas weiter weg von Haus und Teich.');
   const rest = [...h.outside.items.filter((o) => o.id !== skip && !isFlat(o) && !isMounted(o)).flatMap(solidOf), ...h.roofs.flatMap((r) => (r.porch ? porch(r).posts : []))];
   const R = (r: Rect) => Math.hypot(r.hw, r.hd), close = (r: Rect, o: Rect) => Math.hypot(r.cx - o.cx, r.cy - o.cy) < R(r) + R(o) + 0.05; /* nur Nachbarn genau prüfen */
-  if (own.some((r) => rest.some((o) => close(r, o) && (dots(r).some((p) => rectDist(o, ...p) < 0.03) || dots(o).some((p) => rectDist(r, ...p) < 0.03))))) return 'Da steht schon etwas. Tippe daneben.';
+  if (own.some((r) => rest.some((o) => close(r, o) && (dots(r).some((p) => rectDist(o, ...p) < 0.03) || dots(o).some((p) => rectDist(r, ...p) < 0.03))))) return tr('Da steht schon etwas. Tippe daneben.');
   return null;
 }
 /** Stelle in der Nähe suchen und sinnvoll drehen: Sitzmöbel zum Tisch oder mit dem Rücken zum Haus */
 export function settle(m: Model, type: ItemType, q: P2, opt: { size?: P2; keep?: Side; id?: string; view?: P2 } = {}): { at: P2; facing: Side; height?: number } | string {
   const h = m.house, g = m.ground, open = sky(h, ...q, g);
-  if (!open && (type === 'grill' || type === 'fire_bowl')) return 'Unter einem Dach ist offenes Feuer keine gute Idee. Tippe auf eine Stelle im Freien.';
-  if (!open && type === 'parasol') return 'Hier ist schon ein Dach. Der Schirm braucht freien Himmel.';
-  if (type === 'grill' || type === 'fire_bowl') { if (wallDist(m, ...q) < 0.8) return 'Zu nah an der Hauswand. Rücke das Feuer etwas ab.'; }
-  if (!open && type === 'play_tower') return 'Der Spielturm ist zu hoch für ein Dach. Tippe auf eine Stelle im Freien.';
+  if (!open && (type === 'grill' || type === 'fire_bowl')) return tr('Unter einem Dach ist offenes Feuer keine gute Idee. Tippe auf eine Stelle im Freien.');
+  if (!open && type === 'parasol') return tr('Hier ist schon ein Dach. Der Schirm braucht freien Himmel.');
+  if (type === 'grill' || type === 'fire_bowl') { if (wallDist(m, ...q) < 0.8) return tr('Zu nah an der Hauswand. Rücke das Feuer etwas ab.'); }
+  if (!open && type === 'play_tower') return tr('Der Spielturm ist zu hoch für ein Dach. Tippe auf eine Stelle im Freien.');
   let want = opt.keep;
   if (!want) {
     const mate = h.outside.items.filter((i) => i.id !== opt.id && (i.type === 'garden_table' || i.type === 'fire_bowl') && Math.hypot(i.at[0] - q[0], i.at[1] - q[1]) < 2.2).sort((a, b) => Math.hypot(a.at[0] - q[0], a.at[1] - q[1]) - Math.hypot(b.at[0] - q[0], b.at[1] - q[1]))[0];
@@ -44,7 +45,7 @@ export function settle(m: Model, type: ItemType, q: P2, opt: { size?: P2; keep?:
     want = TURN.map((s) => [s, VEC[s][0] * d[0] + VEC[s][1] * d[1]] as const).sort((a, b) => b[1] - a[1])[0][0];
   }
   const near: P2[] = [[0, 0]]; for (let r = 0.1; r <= (type === 'play_tower' ? 1.2 : 0.6) + 1e-6; r += 0.1) for (let k = 0; k < 16; k++) near.push([Math.cos((k * Math.PI) / 8) * r, Math.sin((k * Math.PI) / 8) * r]);
-  let why = 'Hier ist zu wenig Platz.'; const turns = opt.keep ? [want] : [want, ...TURN.filter((s) => s !== want)];
+  let why = tr('Hier ist zu wenig Platz.'); const turns = opt.keep ? [want] : [want, ...TURN.filter((s) => s !== want)];
   for (const f of turns) for (const [i, o] of near.entries()) { const it = make('neu', type, [q[0] + o[0], q[1] + o[1]], f, opt.size), c = clash(m, it, opt.id); if (!c) return { at: it.at, facing: f, ...(type === 'garden_table' && !open ? { height: 0.74 } : {}) }; if (!i && f === want) why = c; }
   return why;
 }

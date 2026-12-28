@@ -16,8 +16,10 @@ export function dome(m: Mesh, it: Item, on: { color: string; level: number } | n
   flash.push(it.at[0], it.at[1], z + 0.12, 34, r, g, b, 0.6 * pulse);
   for (const s of [0, Math.PI]) for (const [d, size, k] of [[0.45, 16, 0.55], [0.95, 22, 0.4], [1.6, 28, 0.25]]) flash.push(it.at[0] + Math.cos(turn + s) * d, it.at[1] + Math.sin(turn + s) * d, z + 0.12, size, r, g, b, k);
 }
+/** Tonne, die bald abgeholt wird: Platz in der Reihe, Tage bis dahin, Farbe */
+export interface Due { i: number; days: number; color: string }
 /** Stelle über der i-ten Tonne */
 export function binTop(a: Atlas, it: Item, i: number, time: number): V3 {
   const n = a.counted ? a.bins.length : Math.max(1, Math.round(it.size[0] / 0.6)), s = Math.min(it.size[0] / n, 0.72), x = -(s * n) / 2 + (Math.min(i, n - 1) + 0.5) * s, v = VEC[it.facing];
-  return [it.at[0] + v[1] * x, it.at[1] - v[0] * x, it.z + it.height + 0.12 + Math.abs(Math.sin(time * 3)) * 0.12];
+  return [it.at[0] + v[1] * x, it.at[1] - v[0] * x, it.z + it.height + 0.12 + Math.abs(Math.sin(time * 3)) * 0.22];
 }

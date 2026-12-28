@@ -1,4 +1,5 @@
 /* Tageswerte und daraus die Erfolge: Stufen, Rekorde und Geheimnisse */
+import { keep } from './cloud';
 import { E } from '../entities';
 import { L, locale } from '../i18n';
 import { realData } from '../config/features';
@@ -87,7 +88,7 @@ export function loadDays(force = false): Promise<History> {
 const SECRETS = 'ipwSecrets';
 export interface Secrets { cat: number; night: boolean; travel: boolean }
 export const secrets = (): Secrets => ({ cat: 0, night: false, travel: false, ...JSON.parse(localStorage.getItem(SECRETS) || '{}') });
-export const keepSecret = (change: Partial<Secrets>) => localStorage.setItem(SECRETS, JSON.stringify({ ...secrets(), ...change }));
+export const keepSecret = (change: Partial<Secrets>) => keep(SECRETS, { ...secrets(), ...change });
 export const CAT_GOAL = 10;
 
 /* ---------- Erfolge ---------- */

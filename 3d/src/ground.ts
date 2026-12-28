@@ -120,17 +120,17 @@ export function paintFloors(m: Model, season: Season = 'summer') {
   for (const it of h.outside.items) {
     if (it.type === 'carport') { near(itemRect(it), 0.1, (k) => dim(0, k, 0.72)); posts(it).forEach((r) => near(r, 0.1, (k) => dim(0, k, 0.8))); }
     else if (it.type === 'play_tower') playRects(it).forEach((r) => near(r, 0.1, (k) => dim(0, k, 0.8)));
-    else if (!isMounted(it) && !isFlat(it)) { const r = itemRect(it), tree = it.type === 'tree' || it.type === 'conifer', s = tree ? it.height * 0.22 : 0; near(tree ? { ...r, hw: 0, hd: 0 } : r, tree ? s : 0.14, (k) => dim(0, k, 0.72)); }
+    else if (!isMounted(it) && !isFlat(it)) { const r = itemRect(it), tree = it.type === 'tree' || it.type === 'conifer', s = tree ? it.height * 0.22 : 0; near(tree ? { ...r, hw: 0, hd: 0 } : r, tree ? s : 0.14, (k) => dim(0, k, tree ? 0.86 : 0.72)); }
   }
   return { W, H, n, data: out };
 }
 
 /* ---------- Licht ---------- */
-/** R = alle Lampen (abends), G = Tageslicht, B = nur Außenlampen und Hauseingang, für die Hauswand von außen. Wände werfen Schatten, durch Türen und Fenster fällt Licht. */
-export function paintLight(m: Model, off: { level: number; room: number }[] = []) {
+/** R = alle Lampen (abends), G = Tageslicht, A = unter freiem Himmel (dort gilt der Sonnenschatten), B = nur Außenlampen und Hauseingang, für die Hauswand von außen. Wände werfen Schatten, durch Türen und Fenster fällt Licht. */
+export function paintLight(m: Model, off: { level: number; room: number }[] = [], dead: Set<string> = new Set()) {
   const { nx, ny, x0, y0 } = m, n = m.levels.length, data = new Uint8Array(nx * ny * 4 * n);
   m.levels.forEach((lm, li) => {
-    const lamp = new Float32Array(nx * ny), front = new Float32Array(nx * ny), day = new Float32Array(nx * ny), lv = lm.level;
+    const open = (k: number) => { const r = lm.room[k]; return r < 0 || lv.rooms[r].open; }, lamp = new Float32Array(nx * ny), front = new Float32Array(nx * ny), day = new Float32Array(nx * ny), lv = lm.level;
     for (let k = 0; k < nx * ny; k++) { const r = lm.room[k]; day[k] = r < 0 || lv.rooms[r].open ? 1 : 0.62; }
     const cast = (t: Float32Array, x: number, y: number, rad: number, power: number) => {
       const q = Math.ceil(rad / CELL), ci = Math.floor((x - x0) / CELL), cj = Math.floor((y - y0) / CELL);
@@ -143,9 +143,9 @@ export function paintLight(m: Model, off: { level: number; room: number }[] = []
       }
     };
     const out = (x: number, y: number) => off.some((o) => o.level === li && inPoly(lv.rooms[o.room].outline, x, y));
-    for (const r of lv.rooms) if (r.light && !r.open && !off.some((o) => o.level === li && lv.rooms[o.room] === r)) { const p = innerPoint(r.outline), s = Math.sqrt(areaOf(r.outline)); cast(lamp, p[0], p[1], Math.max(2.6, Math.min(6.5, s * 1.35)), 0.72); }
+    for (const r of lv.rooms) if (r.light && !r.open && !dead.has(r.id) && !off.some((o) => o.level === li && lv.rooms[o.room] === r)) { const p = innerPoint(r.outline), s = Math.sqrt(areaOf(r.outline)); cast(lamp, p[0], p[1], Math.max(2.6, Math.min(6.5, s * 1.35)), 0.72); }
     for (const it of [...lv.furniture, ...(li === m.ground ? h().outside.items : [])]) {
-      if (out(...it.at)) continue;
+      if (out(...it.at) || dead.has(it.id)) continue;
       if (it.type === 'wall_lamp') { const v = VEC[it.facing], x = it.at[0] + v[0] * 0.2, y = it.at[1] + v[1] * 0.2; cast(lamp, x, y, 3.6, 0.9); cast(front, x, y, 3.6, 0.9); }
       if (it.type === 'floor_lamp') cast(lamp, ...it.at, 3.2, 0.7);
       if (it.type === 'nightstand') cast(lamp, ...it.at, 2, 0.6);
@@ -159,7 +159,7 @@ export function paintLight(m: Model, off: { level: number; room: number }[] = []
         if (rp < 0 && rq >= 0 && o.type === 'entrance') { cast(lamp, ...p, 3.4, 0.85); cast(front, ...p, 3.4, 0.85); }
       }
     }
-    for (let k = 0; k < nx * ny; k++) { const o = (li * nx * ny + k) * 4; data[o + 2] = Math.min(1, front[k]) * 255; data[o + 3] = 255; data[o] = Math.min(1, lamp[k]) * 255; data[o + 1] = Math.min(1, day[k]) * 255; }
+    for (let k = 0; k < nx * ny; k++) { const o = (li * nx * ny + k) * 4; data[o + 2] = Math.min(1, front[k]) * 255; data[o + 3] = open(k) ? 255 : 0; data[o] = Math.min(1, lamp[k]) * 255; data[o + 1] = Math.min(1, day[k]) * 255; }
   });
   function h() { return m.house; }
   return { nx, ny, n, data };

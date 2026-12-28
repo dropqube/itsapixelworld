@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os'; import { join } from 'node:path';
 const u = (f) => new URL(f, import.meta.url).pathname; let bad = 0;
 const ok = (c, t, x = '') => { console.log(`${c ? 'ok    ' : 'FEHLER'} ${t}${c || x === '' ? '' : ' → ' + JSON.stringify(x)}`); if (!c) bad++; };
 const dir = mkdtempSync(join(tmpdir(), 'merken-')), page = join(dir, 'app', 'pixelhaus3d.html'), prof = join(dir, 'profil'); mkdirSync(join(dir, 'app')); copyFileSync(u('../dist/pixelhaus3d.html'), page);
-let c, p; const boot = async () => { c = await chromium.launchPersistentContext(prof, { viewport: { width: 1100, height: 760 } }); p = await c.newPage(); p.on('pageerror', (e) => ok(false, 'Seitenfehler', e.message)); p.on('console', (m) => m.type() === 'error' && !/ERR_FILE_NOT_FOUND/.test(m.text()) && ok(false, 'Konsole', m.text())); await p.goto('file://' + page); await p.waitForTimeout(500); };
+let c, p; const boot = async () => { c = await chromium.launchPersistentContext(prof, { locale: 'de-DE', viewport: { width: 1100, height: 760 } }); p = await c.newPage(); p.on('pageerror', (e) => ok(false, 'Seitenfehler', e.message)); p.on('console', (m) => m.type() === 'error' && !/ERR_FILE_NOT_FOUND/.test(m.text()) && ok(false, 'Konsole', m.text())); await p.goto('file://' + page); await p.waitForTimeout(500); };
 const name = () => p.evaluate(() => proto.current.house.name), close = () => p.evaluate(() => document.querySelector('dialog').close()), again = async () => { await p.reload(); await p.waitForTimeout(500); }, store = () => p.evaluate(() => JSON.parse(localStorage.getItem('pixelhaus3d.haus')));
 const file = u('../beispiele/testhaus-veranda.json'), own = JSON.parse(readFileSync(file, 'utf8')).name;
 try {
