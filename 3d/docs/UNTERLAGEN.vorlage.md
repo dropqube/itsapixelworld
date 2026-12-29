@@ -109,7 +109,7 @@ Stand Dezember 2026, per Websuche zusammengestellt. Die Seiten können umziehen,
 
 ### So kommt nur dein Haus zur KI, ohne Adresse
 
-Die Daten kommen meist als Kachel mit allen Gebäuden der Umgebung (CityGML, Endung `.gml`). Darin stehen Koordinaten und, soweit vorhanden, die Adresse jedes Gebäudes. **Gib diese Datei nicht der KI.** Der Prototyp wertet sie auf deinem Gerät aus:
+Die Daten kommen meist als Kachel mit allen Gebäuden der Umgebung (CityGML, Endung `.gml`). Darin stehen Koordinaten und, soweit vorhanden, die Adresse jedes Gebäudes. **Gib diese Datei nicht der KI.** 3D wertet sie auf deinem Gerät aus:
 
 1. **Hausdatei → Dachform und Höhen aus LoD2-Daten → LoD2-Datei auswerten**, dann die `.gml`-Datei auswählen (ZIP vorher entpacken).
 2. Straße und Hausnummer eingeben. Hat dein Gebäude keine Adresse in den Daten, such mit Länge x Breite, zum Beispiel `9,0 x 7,6`.

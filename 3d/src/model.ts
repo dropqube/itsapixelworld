@@ -8,10 +8,12 @@ export const RADIUS = 0.2; // Platzbedarf der Figur
 export const VEC: Record<Side, P2> = { top: [0, -1], right: [1, 0], bottom: [0, 1], left: [-1, 0] };
 
 export function inPoly(p: P2[], x: number, y: number) {
-  let c = false;
-  for (let i = 0, j = p.length - 1; i < p.length; j = i++) {
-    const [ax, ay] = p[i], [bx, by] = p[j];
-    if (ay > y !== by > y && x < ((bx - ax) * (y - ay)) / (by - ay) + ax) c = !c;
+  // läuft beim Hausaufbau millionenfach: bewusst ohne Zerlegen der Punkte in Einzelwerte, das kostet hier ein Vielfaches
+  let c = false; const n = p.length; let b = p[n - 1];
+  for (let i = 0; i < n; i++) {
+    const a = p[i], ay = a[1], by = b[1];
+    if (ay > y !== by > y && x < ((b[0] - a[0]) * (y - ay)) / (by - ay) + a[0]) c = !c;
+    b = a;
   }
   return c;
 }
@@ -38,7 +40,7 @@ export function innerPoint(p: P2[]): P2 {
 export interface Rect { cx: number; cy: number; ux: number; uy: number; hw: number; hd: number } // u = Breitenrichtung
 export function rectDist(r: Rect, x: number, y: number) {
   const dx = x - r.cx, dy = y - r.cy, a = Math.abs(dx * r.ux + dy * r.uy) - r.hw, b = Math.abs(-dx * r.uy + dy * r.ux) - r.hd;
-  return a < 0 && b < 0 ? Math.max(a, b) : Math.hypot(Math.max(a, 0), Math.max(b, 0));
+  return a < 0 && b < 0 ? Math.max(a, b) : a <= 0 ? Math.max(b, 0) : b <= 0 ? a : Math.sqrt(a * a + b * b);
 }
 export const corners = (r: Rect): P2[] => [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => [
   r.cx + r.ux * r.hw * a - r.uy * r.hd * b, r.cy + r.uy * r.hw * a + r.ux * r.hd * b]);
@@ -151,6 +153,11 @@ export function porch(r: Roof) {
   const c = at((a + b) / 2, p.depth / 2), area: Rect = { cx: c[0], cy: c[1], ux: 1, uy: 0, hw: lying ? (b - a) / 2 : p.depth / 2, hd: lying ? p.depth / 2 : (b - a) / 2 };
   return { a, b, full, at, posts, area, pitch: (Math.atan2(r.eaves - p.height, p.depth) * 180) / Math.PI };
 }
+/** Krüppelwalm: wie weit der kleine Walm waagerecht vom Giebel bis zum First reicht. Er ist so steil wie das übrige Dach. */
+export function hipRun(r: Roof) {
+  const [, , w, d] = r.area, t = Math.tan((r.pitch * Math.PI) / 180), [half, len] = r.ridge === 'x' ? [d / 2, w] : [w / 2, d];
+  return Math.min(r.hip === undefined ? half / 3 : r.hip / t, half, len / 2);
+}
 export function roofZ(r: Roof, x: number, y: number): number | null {
   const [ax, ay, w, d] = r.area, e = 0.02;
   if (x < ax - e || y < ay - e || x > ax + w + e || y > ay + d + e) return null;
@@ -158,6 +165,7 @@ export function roofZ(r: Roof, x: number, y: number): number | null {
   if (r.type === 'flat') return r.eaves;
   if (r.type === 'shed') return r.eaves + t * { top: u, bottom: o, left: ri, right: l }[r.high];
   const main = r.ridge === 'x' ? Math.min(o, u) : Math.min(l, ri);
+  if (r.type === 'half_hip') { const half = (r.ridge === 'x' ? d : w) / 2, end = r.ridge === 'x' ? Math.min(l, ri) : Math.min(o, u); return r.eaves + t * Math.min(main, half - hipRun(r) + end); }
   return r.eaves + t * (r.type === 'hip' ? Math.min(l, ri, o, u) : main);
 }
 
@@ -191,7 +199,7 @@ export interface Model {
   /** Zellen, die nur das geparkte Auto versperrt, je Auto */ under: Map<string, number[]>;
   /** Weg des Autos (drive.ts) und die Fläche dazu */ route?: Route | null; lane?: Uint8Array;
 }
-export const roomAt = (l: Level, x: number, y: number) => l.rooms.findIndex((r) => inPoly(r.outline, x, y));
+export function roomAt(l: Level, x: number, y: number) { const q = l.rooms; for (let i = 0; i < q.length; i++) if (inPoly(q[i].outline, x, y)) return i; return -1; }
 export const inPlot = (h: House, x: number, y: number) => x > h.plot[0] && y > h.plot[1] && x < h.plot[0] + h.plot[2] && y < h.plot[1] + h.plot[3];
 
 /** Ebene, die an das Gelände anschließt: kleinste Höhe über oder nahe 0 */

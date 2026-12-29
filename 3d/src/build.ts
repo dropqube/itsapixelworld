@@ -4,7 +4,7 @@ import { Frame, Mesh, OBJ, PX, PZ, shade, type Mat, type V3 } from './mesh';
 import { furniture } from './furniture';
 import { solarSpace } from './check';
 import { PATIO, sky } from './patio';
-import { VEC, covers as roofCovers, holeTreads, inPoly, itemRect, porch, rectDist, roofZ, roomAt, segDist, wallAt, type Model, type WallLine } from './model';
+import { VEC, covers as roofCovers, hipRun, holeTreads, inPoly, itemRect, porch, rectDist, roofZ, roomAt, segDist, wallAt, type Model, type WallLine } from './model';
 import type { Item, Opening, P2, Roof, Side } from './spec';
 import { rnd } from './aus2d/draw';
 import { busyAt, meadow } from './meadow';
@@ -281,6 +281,17 @@ export function roof(mesh: Mesh, m: Model, r: Roof, atlas: Atlas, cut = 99) { //
     slope(A, 1); slope(B, 3);
     for (const s of [A, B]) { band(s[1], s[0], 0); band(s[2], s[1], 2); band(s[0], s[3], 4); }
     mesh.obj = 27; const f = new Frame(mesh, 0, 0, 0), zr = A[2][2]; if (r.ridge === 'x') f.box(X0, my - 0.1, zr - 0.05, X1 - X0, 0.2, 0.12, shade(r.color, 1.2)); else f.box(mx - 0.1, Y0, zr - 0.05, 0.2, Y1 - Y0, 0.12, shade(r.color, 1.2));
+  } else if (r.type === 'half_hip') {
+    // Satteldach, dessen Giebelspitzen oben abgewalmt sind. L = längs zum First, Q = quer dazu
+    const lies = r.ridge === 'x', run = hipRun(r), half = (lies ? d : w) / 2, mid = lies ? ay + d / 2 : ax + w / 2, [l0, l1, e0, e1, q0, q1] = lies ? [ax, bx, X0, X1, Y0, Y1] : [ay, by, Y0, Y1, X0, X1];
+    const V = (l: number, q: number): V3 => { const z = th + z0 + t * (half - Math.abs(q - mid)); return lies ? [l, q, z] : [q, l, z]; };
+    const a = Math.min(run + o, mid - q0, q1 - mid), R0 = V(l0 + run, mid), R1 = V(l1 - run, mid); // a = halbe Breite des Walms an seiner Traufe
+    const A = [V(e0, q1), V(e1, q1), V(e1, mid + a), R1, R0, V(e0, mid + a)], C = [V(e1, q0), V(e0, q0), V(e0, mid - a), R0, R1, V(e1, mid - a)];
+    const H0 = [V(e0, mid - a), V(e0, mid + a), R0], H1 = [V(e1, mid + a), V(e1, mid - a), R1];
+    slope(A, lies ? 1 : 2); slope(C, lies ? 3 : 4); slope(H0, lies ? 4 : 3); slope(H1, lies ? 2 : 1);
+    for (const s of [A, C]) { band(s[1], s[0], 0); band(s[2], s[1], 2); band(s[0], s[5], 4); }
+    for (const s of [H0, H1]) band(s[1], s[0], 0);
+    const long = l1 - l0 - 2 * run; mesh.obj = 27; if (long > 0.05 && R0[2] <= cut) { const f = new Frame(mesh, 0, 0, 0); if (lies) f.box(R0[0], mid - 0.1, R0[2] - 0.05, long, 0.2, 0.12, shade(r.color, 1.2)); else f.box(mid - 0.1, R0[1], R0[2] - 0.05, 0.2, long, 0.12, shade(r.color, 1.2)); }
   } else {
     const q = Math.min(w, d) / 2, mx = ax + w / 2, my = ay + d / 2, zr = th + z0 + t * q, ze = th + z0 - t * o, wide = w >= d;
     const R1: V3 = wide ? [ax + q, my, zr] : [mx, ay + q, zr], R2: V3 = wide ? [bx - q, my, zr] : [mx, by - q, zr], c = [[X0, Y0], [X1, Y0], [X1, Y1], [X0, Y1]].map(([x, y]) => [x, y, ze] as V3);
@@ -289,7 +300,7 @@ export function roof(mesh: Mesh, m: Model, r: Roof, atlas: Atlas, cut = 99) { //
     for (let i = 0; i < 4; i++) band(c[i], c[(i + 1) % 4], 0);
   }
   if (ext) {
-    const p = r.porch!, end = r.type === 'gable' || r.type === 'shed' ? o : 0, A = ext.a - (ext.a < 0.05 ? end : 0), len = p.side === 'top' || p.side === 'bottom' ? w : d, B = ext.b + (ext.b > len - 0.05 ? end : 0);
+    const p = r.porch!, end = r.type === 'gable' || r.type === 'half_hip' || r.type === 'shed' ? o : 0, A = ext.a - (ext.a < 0.05 ? end : 0), len = p.side === 'top' || p.side === 'bottom' ? w : d, B = ext.b + (ext.b > len - 0.05 ? end : 0);
     const flip = p.side === 'top' || p.side === 'right', [s, e] = flip ? [B, A] : [A, B], top = r.type === 'flat' ? z0 : z0 + th, V = (q: P2, z: number): V3 => [q[0], q[1], z], c = [V(ext.at(s, p.depth), p.height + th), V(ext.at(e, p.depth), p.height + th), V(ext.at(e, 0), top), V(ext.at(s, 0), top)];
     mesh.newObj(); slope(c, 0); band(c[1], c[0], 1); band(c[2], c[1], 2); band(c[0], c[3], 4);
     const f = new Frame(mesh, 0, 0, 0), wood: Mat = ['wood', '#a8744c'];

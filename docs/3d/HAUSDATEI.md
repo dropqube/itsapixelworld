@@ -1,6 +1,6 @@
 # Die Hausdatei
 
-Aus dieser einen JSON-Datei entstehen im Prototyp Bild, Türen, Laufwege, Schilder und Licht. Im Programm steht nichts Festes über ein bestimmtes Haus. Format-Version: 1 (Entwurf).
+Aus dieser einen JSON-Datei entstehen in 3D Bild, Türen, Laufwege, Schilder und Licht. Im Programm steht nichts Festes über ein bestimmtes Haus. Format-Version: 1 (Entwurf).
 
 Die Tabellen unten werden beim Bauen aus `src/spec.ts` erzeugt, ebenso `haus.schema.json` und die Referenz im KI-Prompt. Prüfung und Beschreibung können dadurch nicht auseinanderlaufen.
 
@@ -24,7 +24,7 @@ Die Tabellen unten werden beim Bauen aus `src/spec.ts` erzeugt, ebenso `haus.sch
 
 ## Wie geprüft wird
 
-Der Prototyp prüft in vier Stufen: lesbares JSON, Aufbau und Wertebereiche, Zusammenhänge und Geometrie, Erreichbarkeit. Eine fehlerhafte Datei ersetzt das angezeigte Haus nicht. Der Prüfbericht nennt außerdem Außenmaße, Raumflächen und Räume, die ohne Wand ineinander übergehen: Dort fällt eine vergessene Innenwand auf.
+3D prüft in vier Stufen: lesbares JSON, Aufbau und Wertebereiche, Zusammenhänge und Geometrie, Erreichbarkeit. Eine fehlerhafte Datei ersetzt das angezeigte Haus nicht. Der Prüfbericht nennt außerdem Außenmaße, Raumflächen und Räume, die ohne Wand ineinander übergehen: Dort fällt eine vergessene Innenwand auf.
 
 | Fehler (Datei wird nicht geladen) | Hinweis (Datei wird geladen) |
 | --- | --- |
@@ -133,7 +133,7 @@ Auf der Kommandozeile (Node.js 20 oder neuer): `node pruefen.mjs haus.json`, mit
 | `z` | nein | Zahl 0 bis 4 m | Unterkante über dem Boden, nur für Dinge an der Wand. Wetterstation, Satellitenschüssel und Vogelhaus hängen mit "z" an der Wand, ohne "z" stehen sie auf einem Mast. |
 | `color` | nein | Farbe `"#rrggbb"` | Hauptfarbe. |
 | `look` | nein | Name oder Autodatei | Nur bei car: Aussehen des Autos. Das trägt der Dialog 🚗 Auto ein, für ein neues Haus weglassen. |
-| `fruit` | nein | `apple`, `pear`, `plum`, `cherry`, `none` | Nur bei tree: Obst, das beim Schütteln herunterfällt. Fehlt die Angabe, sucht sich der Prototyp eine Sorte aus. none = kein Obstbaum. |
+| `fruit` | nein | `apple`, `pear`, `plum`, `cherry`, `none` | Nur bei tree: Obst, das beim Schütteln herunterfällt. Fehlt die Angabe, sucht sich 3D eine Sorte aus. none = kein Obstbaum. |
 | `entity` | nein | Text | Nur bei Lampen (wall_lamp, lantern, floor_lamp, nightstand): Entität aus Home Assistant, die ein Klick schaltet. Nur eintragen, wenn der Nutzer sie nennt, nie raten. |
 
 ### Treppe (`stair`)
@@ -152,9 +152,10 @@ Auf der Kommandozeile (Node.js 20 oder neuer): `node pruefen.mjs haus.json`, mit
 | Feld | Pflicht | Inhalt | Bedeutung |
 | --- | --- | --- | --- |
 | `id` | ja | Kennung | Eindeutige Kennung in der ganzen Datei: Kleinbuchstaben, Ziffern, _ und -. Fehlermeldungen nennen sie. |
-| `type` | ja | `gable`, `hip`, `shed`, `flat` | Satteldach, Walmdach, Pultdach, Flachdach. |
+| `type` | ja | `gable`, `hip`, `half_hip`, `shed`, `flat` | Satteldach, Walmdach, Krüppelwalmdach, Pultdach, Flachdach. half_hip = Satteldach, dessen Giebel oben abgewalmt sind. |
 | `area` | ja | `[x, y, Breite, Tiefe]` | Überdachte Fläche ohne Überstand [x, y, Breite, Tiefe], bis zur AUSSENSEITE der Wände. |
-| `ridge` | nein | `x`, `y` | Firstrichtung: x = waagerecht auf dem Plan, y = senkrecht (Satteldach, Walmdach). Vorgabe: `x`. |
+| `ridge` | nein | `x`, `y` | Firstrichtung: x = waagerecht auf dem Plan, y = senkrecht (Satteldach, Krüppelwalmdach; beim Walmdach immer längs). Vorgabe: `x`. |
+| `hip` | nein | Zahl 0.3 bis 15 m | Nur bei half_hip: Höhe der kleinen Walme, senkrecht vom First bis zu ihrer Traufe über dem Giebel. Fehlt sie, ist es ein Drittel der Dachhöhe. |
 | `high` | nein | `top`, `right`, `bottom`, `left` | Hohe Seite (nur Pultdach). Vorgabe: `top`. |
 | `pitch` | nein | Zahl 1 bis 70 ° | Dachneigung. Vorgabe: `35`. |
 | `eaves` | nein | Zahl 0 bis 40 m | Höhe der Traufe über dem Gelände. Fehlt sie, liegt das Dach auf der obersten Ebene darunter. Für ein ausgebautes Dachgeschoss: Fußbodenhöhe + Kniestock. |
@@ -196,7 +197,7 @@ Auf der Kommandozeile (Node.js 20 oder neuer): `node pruefen.mjs haus.json`, mit
 | `type` | ja | `terrace`, `path`, `drive`, `bed`, `water`, `sand` | Art des Belags. |
 | `outline` | ja | Liste von `[x, y]` | Umriss als Liste von Ecken [x, y]. |
 | `floor` | nein | `oak`, `walnut`, `tiles_light`, `tiles_blue`, `tiles_dark`, `stone`, `concrete`, `carpet`, `deck`, `paving`, `cobble`, `gravel`, `gravel_lawn`, `grass_grid`, `bark` | Belag, zum Beispiel gravel für Schotter, gravel_lawn für blühenden Schotterrasen oder deck für Holzplanken. Fehlt er, bestimmt type das Aussehen. |
-| `furnish` | nein | `dining`, `lounge`, `sun`, `none` | Nur für type terrace: Einrichtung, die der Prototyp selbst passend aufstellt. dining = Essplatz, lounge = Loungeecke, sun = Sonnenliegen, none = nichts. Fehlt das Feld und stehen dort keine Gartenmöbel in items, wählt er selbst etwas aus. |
+| `furnish` | nein | `dining`, `lounge`, `sun`, `none` | Nur für type terrace: Einrichtung, die 3D selbst passend aufstellt. dining = Essplatz, lounge = Loungeecke, sun = Sonnenliegen, none = nichts. Fehlt das Feld und stehen dort keine Gartenmöbel in items, wählt er selbst etwas aus. |
 
 ### Wert (Schild) (`value`)
 
@@ -340,17 +341,17 @@ Auf der Kommandozeile (Node.js 20 oder neuer): `node pruefen.mjs haus.json`, mit
 
 ### Terrasse einrichten
 
-`furnish` an einer Fläche vom Typ `terrace` ist freiwillig: `dining` (Essplatz), `lounge` (Loungeecke), `sun` (Sonnenliegen) oder `none` (nichts dazustellen). Der Prototyp wählt die größte Gruppe, die passt, und hält Haustüren, Terrassentüren und Wege frei. Unter einem Dach lässt er Schirm, Grill und Feuerschale weg.
+`furnish` an einer Fläche vom Typ `terrace` ist freiwillig: `dining` (Essplatz), `lounge` (Loungeecke), `sun` (Sonnenliegen) oder `none` (nichts dazustellen). 3D wählt die größte Gruppe, die passt, und hält Haustüren, Terrassentüren und Wege frei. Unter einem Dach lässt er Schirm, Grill und Feuerschale weg.
 
 - Fehlt `furnish` und steht dort noch kein Gartenmöbel, richtet er die Terrasse selbst ein. Auf sehr kleinen Terrassen bleibt es leer.
 - Fehlt `furnish` und stehen dort eigene Möbel aus `items`, kommt nichts dazu.
-- Diese Möbel stehen nicht in der Hausdatei. Erst wenn man eines davon unter **➕ Garten** versetzt, dreht oder entfernt oder dort selbst ein Möbel aufstellt, schreibt der Prototyp alle als `items` hinein und setzt `furnish` auf `none`.
+- Diese Möbel stehen nicht in der Hausdatei. Erst wenn man eines davon unter **➕ Garten** versetzt, dreht oder entfernt oder dort selbst ein Möbel aufstellt, schreibt 3D alle als `items` hinein und setzt `furnish` auf `none`.
 
 Der **Spielturm** (`play_tower`) braucht 5,2 × 3,6 m und dazu je 80 cm vor Rampe und Rutsche. Die Rutsche zeigt in Richtung `facing`; schaut man von vorn auf sie, liegt die Rampe links und die Schaukeln rechts.
 
 ### Geräte befestigen
 
-Wetterstation, Warnleuchte, Satellitenschüssel, Vogelhaus, Außenkamera und Außenleuchte sind freiwillig. Fehlen sie, ist die Datei trotzdem vollständig. Im Prototyp lassen sie sich unter **➕ Garten** nachträglich aufstellen und mit der Hausdatei speichern.
+Wetterstation, Warnleuchte, Satellitenschüssel, Vogelhaus, Außenkamera und Außenleuchte sind freiwillig. Fehlen sie, ist die Datei trotzdem vollständig. In 3D lassen sie sich unter **➕ Garten** nachträglich aufstellen und mit der Hausdatei speichern.
 
 | Standort | Angabe |
 | --- | --- |
@@ -382,7 +383,7 @@ Tiere, Jahreszeiten und benutzbare Dinge brauchen keine Angaben. Laubbäume (`tr
 
 ## Was Version 1 nicht kann
 
-- Dachgauben, Dachfenster, Mansard- und Krüppelwalmdächer. Mehrere einfache Dächer lassen sich kombinieren.
+- Dachgauben, Dachfenster und Mansarddächer. Beim Krüppelwalmdach haben die kleinen Walme dieselbe Neigung wie das übrige Dach. Mehrere einfache Dächer lassen sich kombinieren.
 - Halbgeschosse und Höhenversätze innerhalb einer Ebene, Galerien und Lufträume über zwei Geschosse (außer dem Treppenloch).
 - Gewendelte Stufen: Knicke der Lauflinie werden als Podest dargestellt. Spindeltreppen gehen nur näherungsweise.
 - Runde Wände (als kurze gerade Stücke möglich), Gelände mit Hanglage, Lichtschächte.

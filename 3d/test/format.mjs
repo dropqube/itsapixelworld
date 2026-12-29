@@ -29,6 +29,11 @@ for (const f of ['testhaus-spitzboden', 'testhaus-spitzboden-first-y', 'testhaus
   r = run((h) => { const w = h.levels[1].walls, t = w[w.length - 1], k = t.from[0] === t.to[0] ? 1 : 0, c = t.from[1 - k], e = (a, b) => (k ? [a, b] : [b, a]); for (const y of [4.4, 5.6]) w.push({ id: 'zu' + y * 10, from: e(c - 1.9, y), to: e(c, y), thickness: 0.1 }); }); ok(`${f}: eingemauerter Antritt ist ein Fehler`, !r.loads && /kein Platz zum Betreten/.test(r.text), r.text);
 }
 { const h = JSON.parse(readFileSync(at('beispiele/testhaus-spitzboden.json'), 'utf8')); h.roofs[0].type = 'hip'; const r = check(JSON.stringify(h)); ok('Fenster in der Dachschräge ergibt Hinweis', r.house && /in die Dachschräge/.test(forAI(r.messages)), forAI(r.messages)); }
+{ const h = JSON.parse(readFileSync(at('beispiele/testhaus-krueppelwalm.json'), 'utf8')), t = () => { const r = check(JSON.stringify(h)); return { house: r.house, text: forAI(r.messages), roofs: (r.report?.roofs ?? []).join(' | ') }; };
+  let r = t(); ok('Krüppelwalm mit Maß steht im Bericht', v(h) && r.house && /Krüppelwalmdach/.test(r.roofs) && /Krüppelwalm 1,3 m hoch/.test(r.roofs), r.roofs);
+  h.roofs[0].hip = 14; r = t(); ok('zu hoher Krüppelwalm ergibt Hinweis', r.house && /passen höchstens/.test(r.text), r.text);
+  h.roofs[0].hip = 1.3; h.roofs[0].type = 'gable'; r = t(); ok('hip am Satteldach ergibt Hinweis', r.house && /gilt nur für type "half_hip"/.test(r.text), r.text);
+  h.roofs[0].type = 'halfhip'; r = t(); ok('Tippfehler bei der Dachform', !v(h) && !r.house && /half_hip/.test(r.text), r.text); }
 { const h = JSON.parse(base), F = ['oak', 'walnut', 'tiles_light', 'tiles_blue', 'tiles_dark', 'stone', 'concrete', 'carpet', 'deck', 'paving', 'cobble', 'gravel', 'gravel_lawn', 'grass_grid', 'bark'];
   for (const f of F) { h.outside.areas[0].floor = f; const t = JSON.stringify(h), r = check(t); ok('Außenfläche mit floor ' + f, v(h) && r.house && !r.messages.length, forAI(r.messages)); }
   h.outside.areas[0].floor = 'dekc'; const r = check(JSON.stringify(h)); ok('Außenfläche mit falschem floor', !v(h) && !r.house && /Meintest du "deck"/.test(forAI(r.messages)), forAI(r.messages)); }

@@ -1,5 +1,5 @@
 /* Gartenmöbel: leere Terrassen passend zur Größe einrichten und einzelne Stücke so hinstellen, dass nichts anstößt.
-   Türen, Wege und der Platz davor bleiben frei. Was der Prototyp selbst aufstellt, steht nicht in der Hausdatei. */
+   Türen, Wege und der Platz davor bleiben frei. Was 3D selbst aufstellt, steht nicht in der Hausdatei. */
 import { tr } from './i18n';
 import { ITEMS, OPENINGS, type House, type Item, type ItemType, type P2, type Side } from './spec';
 import { CELL, VEC, buildModel, cellOf, cellPos, corners, inPoly, itemRect, isFlat, isMounted, playRects, porch, posts, rectDist, roofZ, roomAt, segDist, wallAt, type Model, type Rect } from './model';

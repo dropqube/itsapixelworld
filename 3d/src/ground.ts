@@ -7,7 +7,9 @@ import type { OUT_FLOORS } from './spec';
 import { areaOf } from './model';
 
 type C = [number, number, number];
-const hx = (h: string): C => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)) as C;
+/** Farbe als Zahlen. Jede kommt tausendfach vor, darum gemerkt. Das Ergebnis nicht verändern. */
+const known = new Map<string, [number, number, number]>();
+const hx = (h: string) => { let c = known.get(h); if (!c) { const n = parseInt(h.slice(1), 16); known.set(h, c = [n >> 16, (n >> 8) & 255, n & 255]); } return c; };
 const mul = (c: C, f: number): C => [c[0] * f, c[1] * f, c[2] * f];
 const mod = (a: number, b: number) => ((a % b) + b) % b;
 

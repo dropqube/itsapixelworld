@@ -121,7 +121,7 @@ Unter **🏠 Hausdatei** auf **Hausdatei speichern** tippen und die Datei gut au
 | Die KI kommt nach mehreren Runden nicht weiter | Neuen Chat öffnen, Prompt, Unterlagen und die letzte Datei zusammen hineingeben |
 | Hinweise (gelb) statt Fehler (rot) | Das Haus lädt trotzdem. Lies sie durch, oft ist ein Möbelstück zu nah an der Tür |
 
-**Sonderformen:** Ein Dach auf Stützen, eine Veranda oder ein Spitzboden gehen. Dachgauben, runde Wände und Hanglage noch nicht. Die KI soll dir dann die nächste einfache Form vorschlagen.
+**Sonderformen:** Ein Krüppelwalmdach, ein Dach auf Stützen, eine Veranda oder ein Spitzboden gehen. Dachgauben, runde Wände und Hanglage noch nicht. Die KI soll dir dann die nächste einfache Form vorschlagen.
 
 **Dachform unklar?** In Deutschland veröffentlichen die Vermessungsämter einfache 3D-Modelle der Gebäude, LoD2 genannt. Unter **🏠 Hausdatei → Dachform und Höhen aus LoD2-Daten** stehen die Bezugsquellen. Das Programm liest daraus auf deinem Gerät Maße, Dachform und Himmelsrichtung deines Hauses und macht einen Auszug **ohne Adresse** für die KI. Die heruntergeladene Datei selbst solltest du keiner KI geben, denn sie enthält Koordinaten und oft Adressen der ganzen Nachbarschaft.
 
@@ -233,7 +233,7 @@ Ob gespeichert ist, steht unter **🏠 Hausdatei**. Dort kannst du es auch absch
 
 ## 8. Grenzen
 
-- Nicht darstellbar: Dachgauben und Dachfenster, versetzte Halbgeschosse, Wendeltreppen (nur angenähert), runde Wände, Hanglage.
+- Nicht darstellbar: Dachgauben, Dachfenster und Mansarddächer, versetzte Halbgeschosse, Wendeltreppen (nur angenähert), runde Wände, Hanglage.
 - Die KI kann sich verlesen. Das Modell ist zum Anschauen da und ersetzt kein Aufmaß.
 - Nötig ist ein Browser mit WebGL2. Auf älteren Wandtablets kann es ruckeln, unter **⏱ Leistung** misst du es selbst.
 

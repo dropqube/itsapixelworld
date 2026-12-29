@@ -121,7 +121,7 @@ Tap **Save house file** under **🏠 House file** and keep the file safe. 3D als
 | The AI makes no progress after several rounds | Open a new chat and give it the prompt, documents and the latest file together |
 | Notes (yellow) instead of errors (red) | The house loads anyway. Read them, often a piece of furniture is too close to the door |
 
-**Special shapes:** a roof on posts, a veranda or a pointed attic work. Dormers, curved walls and sloping ground do not yet. The AI should suggest the nearest simple shape.
+**Special shapes:** a half-hipped roof, a roof on posts, a veranda or a pointed attic work. Dormers, curved walls and sloping ground do not yet. The AI should suggest the nearest simple shape.
 
 **Roof shape unclear?** In Germany the surveying authorities publish simple 3D models of buildings, called LoD2. The sources are listed under **🏠 House file → Roof shape and heights from LoD2 data**, along with Vienna and Switzerland. On your device the program reads dimensions, roof shape and compass direction of your house and makes an extract **without an address** for the AI. Do not give the downloaded file itself to any AI, because it contains coordinates and often addresses of the whole neighbourhood.
 
@@ -233,7 +233,7 @@ Under **🏠 House file** you can see whether it is saved and for whom. You can 
 
 ## 8. Limits
 
-- Not possible: dormers and roof windows, split levels, spiral stairs (only approximately), curved walls, sloping ground.
+- Not possible: dormers, roof windows and mansard roofs, split levels, spiral stairs (only approximately), curved walls, sloping ground.
 - The AI can misread things. The model is for looking at and does not replace a survey.
 - A browser with WebGL2 is required. It may be jerky on older wall tablets, you can measure it yourself under **⏱ Performance**.
 

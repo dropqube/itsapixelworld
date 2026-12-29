@@ -1,6 +1,6 @@
 # The house file
 
-This single JSON file produces the picture, doors, walking routes, signs and light in the prototype. Nothing about a particular house is fixed in the program. Format version: 1 (draft).
+This single JSON file produces the picture, doors, walking routes, signs and light in 3D. Nothing about a particular house is fixed in the program. Format version: 1 (draft).
 
 The tables below are generated from `src/spec.ts` during the build, as are `house.schema.json` and the reference in the AI prompt. Checks and description therefore cannot drift apart.
 
@@ -24,7 +24,7 @@ The tables below are generated from `src/spec.ts` during the build, as are `hous
 
 ## How it is checked
 
-The prototype checks in four stages: readable JSON, structure and value ranges, relationships and geometry, reachability. A faulty file does not replace the house on display. The check report also lists outer dimensions, room areas and rooms that run into each other without a wall, which is where a forgotten inner wall shows up.
+3D checks in four stages: readable JSON, structure and value ranges, relationships and geometry, reachability. A faulty file does not replace the house on display. The check report also lists outer dimensions, room areas and rooms that run into each other without a wall, which is where a forgotten inner wall shows up.
 
 | Error (file is not loaded) | Note (file is loaded) |
 | --- | --- |
@@ -66,17 +66,17 @@ On the command line (Node.js 20 or newer): `IPW_LANG=en node pruefen.mjs house.j
 
 ### Furnishing the terrace
 
-`furnish` on a surface of type `terrace` is optional: `dining` (dining area), `lounge` (lounge corner), `sun` (sun loungers) or `none` (add nothing). The prototype picks the largest group that fits and keeps front doors, patio doors and paths clear. Under a roof it leaves out parasol, barbecue and fire bowl.
+`furnish` on a surface of type `terrace` is optional: `dining` (dining area), `lounge` (lounge corner), `sun` (sun loungers) or `none` (add nothing). 3D picks the largest group that fits and keeps front doors, patio doors and paths clear. Under a roof it leaves out parasol, barbecue and fire bowl.
 
 - If `furnish` is missing and there is no garden furniture yet, it furnishes the terrace itself. Very small terraces stay empty.
 - If `furnish` is missing and there are pieces of your own from `items`, nothing is added.
-- This furniture is not in the house file. Only when you move, turn or remove one of the pieces under **➕ Garden**, or place one yourself there, does the prototype write all of them into the file as `items` and set `furnish` to `none`.
+- This furniture is not in the house file. Only when you move, turn or remove one of the pieces under **➕ Garden**, or place one yourself there, does 3D write all of them into the file as `items` and set `furnish` to `none`.
 
 The **play tower** (`play_tower`) needs 5.2 × 3.6 m plus 80 cm each in front of the ramp and the slide. The slide points towards `facing`; seen from the front, the ramp is on the left and the swings are on the right.
 
 ### Mounting devices
 
-Weather station, warning light, satellite dish, bird box, outdoor camera and outdoor light are optional. Without them the file is still complete. They can be added later in the prototype under **➕ Garden** and saved with the house file.
+Weather station, warning light, satellite dish, bird box, outdoor camera and outdoor light are optional. Without them the file is still complete. They can be added later in 3D under **➕ Garden** and saved with the house file.
 
 | Place | What to give |
 | --- | --- |
@@ -108,7 +108,7 @@ Animals, seasons and usable things need no information. Deciduous trees (`tree`)
 
 ## What version 1 cannot do
 
-- Dormers, roof windows, mansard and half-hipped roofs. Several simple roofs can be combined.
+- Dormers, roof windows and mansard roofs. On a half-hipped roof the small hips have the same pitch as the rest of the roof. Several simple roofs can be combined.
 - Split levels and height differences within a level, galleries and voids over two storeys (except the stairwell).
 - Winding steps: bends of the walking line are shown as landings. Spiral stairs only work approximately.
 - Curved walls (possible as short straight pieces), sloping ground, light wells.

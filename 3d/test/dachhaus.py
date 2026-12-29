@@ -34,6 +34,11 @@ def swap(x): # an der Diagonale spiegeln: First senkrecht
     for f in o['items']: f['at']=s(f['at']); f['facing']=D[f['facing']]
     x['figure']['at']=s(x['figure']['at']); return x
 y=swap(h); y['name']='Testhaus Spitzboden, First senkrecht'; save('testhaus-spitzboden-first-y',y)
+for n,b,hp in (('',h,1.3),('-first-y',y,None)): # Krüppelwalm: einmal mit Maß, einmal ohne
+    k=copy.deepcopy(b); k['name']='Testhaus Krüppelwalm'+(', First senkrecht' if n else ''); r=k['roofs'][0]; r['type']='half_hip'
+    if hp: r['hip']=hp
+    k['levels'][2]['openings'][0].update(sill=.15,height=.75) # das Giebelfenster bleibt unter dem kleinen Walm
+    save('testhaus-krueppelwalm'+n,k)
 z=copy.deepcopy(h); z['name']='Testhaus Spitzboden, Walmdach'; r=z['roofs'][0]; r['type']='hip'; r['solar'].update(columns=4,rows=2); d=z['levels'][2]; mv=lambda p:[p[0]+3,p[1]]
 d['rooms'][0]['outline']=[mv(p) for p in d['rooms'][0]['outline']]
 for w in d['walls']: w['from'],w['to']=mv(w['from']),mv(w['to'])

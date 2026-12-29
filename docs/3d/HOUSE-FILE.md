@@ -1,6 +1,6 @@
 # The house file
 
-This single JSON file produces the picture, doors, walking routes, signs and light in the prototype. Nothing about a particular house is fixed in the program. Format version: 1 (draft).
+This single JSON file produces the picture, doors, walking routes, signs and light in 3D. Nothing about a particular house is fixed in the program. Format version: 1 (draft).
 
 The tables below are generated from `src/spec.ts` during the build, as are `house.schema.json` and the reference in the AI prompt. Checks and description therefore cannot drift apart.
 
@@ -24,7 +24,7 @@ The tables below are generated from `src/spec.ts` during the build, as are `hous
 
 ## How it is checked
 
-The prototype checks in four stages: readable JSON, structure and value ranges, relationships and geometry, reachability. A faulty file does not replace the house on display. The check report also lists outer dimensions, room areas and rooms that run into each other without a wall, which is where a forgotten inner wall shows up.
+3D checks in four stages: readable JSON, structure and value ranges, relationships and geometry, reachability. A faulty file does not replace the house on display. The check report also lists outer dimensions, room areas and rooms that run into each other without a wall, which is where a forgotten inner wall shows up.
 
 | Error (file is not loaded) | Note (file is loaded) |
 | --- | --- |
@@ -133,7 +133,7 @@ On the command line (Node.js 20 or newer): `IPW_LANG=en node pruefen.mjs house.j
 | `z` | no | Number 0 to 4 m | Lower edge above the floor, only for things on a wall. Weather station, satellite dish and bird box hang on the wall with "z", without "z" they stand on a mast. |
 | `color` | no | Colour `"#rrggbb"` | Main colour. |
 | `look` | no | name or car file | Only for car: how the car looks. The 🚗 Car dialog fills this in, leave it out for a new house. |
-| `fruit` | no | `apple`, `pear`, `plum`, `cherry`, `none` | Only for tree: the fruit that falls when it is shaken. If missing, the prototype picks one. none = not a fruit tree. |
+| `fruit` | no | `apple`, `pear`, `plum`, `cherry`, `none` | Only for tree: the fruit that falls when it is shaken. If missing, 3D picks one. none = not a fruit tree. |
 | `entity` | no | Text | Only for lamps (wall_lamp, lantern, floor_lamp, nightstand): the Home Assistant entity that a click switches. Only enter it if the user names it, never guess. |
 
 ### Stairs (`stair`)
@@ -152,9 +152,10 @@ On the command line (Node.js 20 or newer): `IPW_LANG=en node pruefen.mjs house.j
 | Field | Required | Content | Meaning |
 | --- | --- | --- | --- |
 | `id` | yes | Identifier | Unique identifier in the whole file: lower-case letters, digits, _ and -. Error messages mention it. |
-| `type` | yes | `gable`, `hip`, `shed`, `flat` | Gable, hip, mono-pitch or flat roof. |
+| `type` | yes | `gable`, `hip`, `half_hip`, `shed`, `flat` | Gable roof, hip roof, half-hipped roof, mono-pitch roof, flat roof. half_hip = gable roof whose gables are cut back by a small hip at the top (also called jerkinhead). |
 | `area` | yes | `[x, y, width, depth]` | Covered area without overhang [x, y, width, depth], up to the OUTER SIDE of the walls. |
-| `ridge` | no | `x`, `y` | Ridge direction: x = horizontal on the plan, y = vertical (gable roof, hip roof). Default: `x`. |
+| `ridge` | no | `x`, `y` | Ridge direction: x = horizontal on the plan, y = vertical (gable and half-hipped roof; a hip roof always runs lengthwise). Default: `x`. |
+| `hip` | no | Number 0.3 to 15 m | Only for half_hip: height of the small hips, measured vertically from the ridge down to their eaves above the gable. If missing, it is one third of the roof height. |
 | `high` | no | `top`, `right`, `bottom`, `left` | High side (mono-pitch roof only). Default: `top`. |
 | `pitch` | no | Number 1 to 70 ° | Roof pitch. Default: `35`. |
 | `eaves` | no | Number 0 to 40 m | Height of the eaves above the ground. If missing, the roof rests on the topmost level below it. For a converted attic: floor height + knee wall. |
@@ -196,7 +197,7 @@ On the command line (Node.js 20 or newer): `IPW_LANG=en node pruefen.mjs house.j
 | `type` | yes | `terrace`, `path`, `drive`, `bed`, `water`, `sand` | Type of surface. |
 | `outline` | yes | List of `[x, y]` | Outline as a list of corners [x, y]. |
 | `floor` | no | `oak`, `walnut`, `tiles_light`, `tiles_blue`, `tiles_dark`, `stone`, `concrete`, `carpet`, `deck`, `paving`, `cobble`, `gravel`, `gravel_lawn`, `grass_grid`, `bark` | Surface, for example gravel, gravel_lawn for a flowering gravel lawn or deck for wooden planks. If missing, type determines the look. |
-| `furnish` | no | `dining`, `lounge`, `sun`, `none` | Only for type terrace: furnishing that the prototype sets up by itself. dining = dining area, lounge = lounge corner, sun = sun loungers, none = nothing. If the field is missing and there is no garden furniture from items, it picks something itself. |
+| `furnish` | no | `dining`, `lounge`, `sun`, `none` | Only for type terrace: furnishing that 3D sets up by itself. dining = dining area, lounge = lounge corner, sun = sun loungers, none = nothing. If the field is missing and there is no garden furniture from items, it picks something itself. |
 
 ### Value (sign) (`value`)
 
@@ -340,17 +341,17 @@ On the command line (Node.js 20 or newer): `IPW_LANG=en node pruefen.mjs house.j
 
 ### Furnishing the terrace
 
-`furnish` on a surface of type `terrace` is optional: `dining` (dining area), `lounge` (lounge corner), `sun` (sun loungers) or `none` (add nothing). The prototype picks the largest group that fits and keeps front doors, patio doors and paths clear. Under a roof it leaves out parasol, barbecue and fire bowl.
+`furnish` on a surface of type `terrace` is optional: `dining` (dining area), `lounge` (lounge corner), `sun` (sun loungers) or `none` (add nothing). 3D picks the largest group that fits and keeps front doors, patio doors and paths clear. Under a roof it leaves out parasol, barbecue and fire bowl.
 
 - If `furnish` is missing and there is no garden furniture yet, it furnishes the terrace itself. Very small terraces stay empty.
 - If `furnish` is missing and there are pieces of your own from `items`, nothing is added.
-- This furniture is not in the house file. Only when you move, turn or remove one of the pieces under **➕ Garden**, or place one yourself there, does the prototype write all of them into the file as `items` and set `furnish` to `none`.
+- This furniture is not in the house file. Only when you move, turn or remove one of the pieces under **➕ Garden**, or place one yourself there, does 3D write all of them into the file as `items` and set `furnish` to `none`.
 
 The **play tower** (`play_tower`) needs 5.2 × 3.6 m plus 80 cm each in front of the ramp and the slide. The slide points towards `facing`; seen from the front, the ramp is on the left and the swings are on the right.
 
 ### Mounting devices
 
-Weather station, warning light, satellite dish, bird box, outdoor camera and outdoor light are optional. Without them the file is still complete. They can be added later in the prototype under **➕ Garden** and saved with the house file.
+Weather station, warning light, satellite dish, bird box, outdoor camera and outdoor light are optional. Without them the file is still complete. They can be added later in 3D under **➕ Garden** and saved with the house file.
 
 | Place | What to give |
 | --- | --- |
@@ -382,7 +383,7 @@ Animals, seasons and usable things need no information. Deciduous trees (`tree`)
 
 ## What version 1 cannot do
 
-- Dormers, roof windows, mansard and half-hipped roofs. Several simple roofs can be combined.
+- Dormers, roof windows and mansard roofs. On a half-hipped roof the small hips have the same pitch as the rest of the roof. Several simple roofs can be combined.
 - Split levels and height differences within a level, galleries and voids over two storeys (except the stairwell).
 - Winding steps: bends of the walking line are shown as landings. Spiral stairs only work approximately.
 - Curved walls (possible as short straight pieces), sloping ground, light wells.

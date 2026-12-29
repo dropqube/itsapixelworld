@@ -1,6 +1,6 @@
 # Die Hausdatei
 
-Aus dieser einen JSON-Datei entstehen im Prototyp Bild, Türen, Laufwege, Schilder und Licht. Im Programm steht nichts Festes über ein bestimmtes Haus. Format-Version: 1 (Entwurf).
+Aus dieser einen JSON-Datei entstehen in 3D Bild, Türen, Laufwege, Schilder und Licht. Im Programm steht nichts Festes über ein bestimmtes Haus. Format-Version: 1 (Entwurf).
 
 Die Tabellen unten werden beim Bauen aus `src/spec.ts` erzeugt, ebenso `haus.schema.json` und die Referenz im KI-Prompt. Prüfung und Beschreibung können dadurch nicht auseinanderlaufen.
 
@@ -24,7 +24,7 @@ Die Tabellen unten werden beim Bauen aus `src/spec.ts` erzeugt, ebenso `haus.sch
 
 ## Wie geprüft wird
 
-Der Prototyp prüft in vier Stufen: lesbares JSON, Aufbau und Wertebereiche, Zusammenhänge und Geometrie, Erreichbarkeit. Eine fehlerhafte Datei ersetzt das angezeigte Haus nicht. Der Prüfbericht nennt außerdem Außenmaße, Raumflächen und Räume, die ohne Wand ineinander übergehen: Dort fällt eine vergessene Innenwand auf.
+3D prüft in vier Stufen: lesbares JSON, Aufbau und Wertebereiche, Zusammenhänge und Geometrie, Erreichbarkeit. Eine fehlerhafte Datei ersetzt das angezeigte Haus nicht. Der Prüfbericht nennt außerdem Außenmaße, Raumflächen und Räume, die ohne Wand ineinander übergehen: Dort fällt eine vergessene Innenwand auf.
 
 | Fehler (Datei wird nicht geladen) | Hinweis (Datei wird geladen) |
 | --- | --- |
@@ -66,17 +66,17 @@ Auf der Kommandozeile (Node.js 20 oder neuer): `node pruefen.mjs haus.json`, mit
 
 ### Terrasse einrichten
 
-`furnish` an einer Fläche vom Typ `terrace` ist freiwillig: `dining` (Essplatz), `lounge` (Loungeecke), `sun` (Sonnenliegen) oder `none` (nichts dazustellen). Der Prototyp wählt die größte Gruppe, die passt, und hält Haustüren, Terrassentüren und Wege frei. Unter einem Dach lässt er Schirm, Grill und Feuerschale weg.
+`furnish` an einer Fläche vom Typ `terrace` ist freiwillig: `dining` (Essplatz), `lounge` (Loungeecke), `sun` (Sonnenliegen) oder `none` (nichts dazustellen). 3D wählt die größte Gruppe, die passt, und hält Haustüren, Terrassentüren und Wege frei. Unter einem Dach lässt er Schirm, Grill und Feuerschale weg.
 
 - Fehlt `furnish` und steht dort noch kein Gartenmöbel, richtet er die Terrasse selbst ein. Auf sehr kleinen Terrassen bleibt es leer.
 - Fehlt `furnish` und stehen dort eigene Möbel aus `items`, kommt nichts dazu.
-- Diese Möbel stehen nicht in der Hausdatei. Erst wenn man eines davon unter **➕ Garten** versetzt, dreht oder entfernt oder dort selbst ein Möbel aufstellt, schreibt der Prototyp alle als `items` hinein und setzt `furnish` auf `none`.
+- Diese Möbel stehen nicht in der Hausdatei. Erst wenn man eines davon unter **➕ Garten** versetzt, dreht oder entfernt oder dort selbst ein Möbel aufstellt, schreibt 3D alle als `items` hinein und setzt `furnish` auf `none`.
 
 Der **Spielturm** (`play_tower`) braucht 5,2 × 3,6 m und dazu je 80 cm vor Rampe und Rutsche. Die Rutsche zeigt in Richtung `facing`; schaut man von vorn auf sie, liegt die Rampe links und die Schaukeln rechts.
 
 ### Geräte befestigen
 
-Wetterstation, Warnleuchte, Satellitenschüssel, Vogelhaus, Außenkamera und Außenleuchte sind freiwillig. Fehlen sie, ist die Datei trotzdem vollständig. Im Prototyp lassen sie sich unter **➕ Garten** nachträglich aufstellen und mit der Hausdatei speichern.
+Wetterstation, Warnleuchte, Satellitenschüssel, Vogelhaus, Außenkamera und Außenleuchte sind freiwillig. Fehlen sie, ist die Datei trotzdem vollständig. In 3D lassen sie sich unter **➕ Garten** nachträglich aufstellen und mit der Hausdatei speichern.
 
 | Standort | Angabe |
 | --- | --- |
@@ -108,7 +108,7 @@ Tiere, Jahreszeiten und benutzbare Dinge brauchen keine Angaben. Laubbäume (`tr
 
 ## Was Version 1 nicht kann
 
-- Dachgauben, Dachfenster, Mansard- und Krüppelwalmdächer. Mehrere einfache Dächer lassen sich kombinieren.
+- Dachgauben, Dachfenster und Mansarddächer. Beim Krüppelwalmdach haben die kleinen Walme dieselbe Neigung wie das übrige Dach. Mehrere einfache Dächer lassen sich kombinieren.
 - Halbgeschosse und Höhenversätze innerhalb einer Ebene, Galerien und Lufträume über zwei Geschosse (außer dem Treppenloch).
 - Gewendelte Stufen: Knicke der Lauflinie werden als Podest dargestellt. Spindeltreppen gehen nur näherungsweise.
 - Runde Wände (als kurze gerade Stücke möglich), Gelände mit Hanglage, Lichtschächte.

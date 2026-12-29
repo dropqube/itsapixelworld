@@ -3,7 +3,7 @@
 import { build } from 'esbuild'; import { readFileSync } from 'node:fs'; const at = (f) => new URL('../' + f, import.meta.url).pathname; let bad = 0;
 await build({ stdin: { contents: "export { check } from './src/check'; export { shell, roof } from './src/build'; export { Mesh, STRIDE } from './src/mesh'; export { roofZ, covers, reaches, buildModel } from './src/model';", resolveDir: at(''), loader: 'ts' }, bundle: true, platform: 'node', format: 'esm', outfile: at('dist/dach.mjs'), logLevel: 'error' });
 const { check, shell, roof, Mesh, STRIDE, roofZ, covers, reaches, buildModel } = await import(at('dist/dach.mjs')); const ok = (n, c, x = '') => { console.log((c ? 'ok     ' : 'FEHLER ') + n, c ? '' : x); if (!c) bad++; };
-for (const f of ['testhaus-spitzboden', 'testhaus-spitzboden-first-y', 'testhaus-spitzboden-walmdach', 'testhaus-keller-dachgeschoss', 'testhaus-veranda']) {
+for (const f of ['testhaus-spitzboden', 'testhaus-spitzboden-first-y', 'testhaus-spitzboden-walmdach', 'testhaus-krueppelwalm', 'testhaus-krueppelwalm-first-y', 'testhaus-keller-dachgeschoss', 'testhaus-veranda']) {
   const h = check(readFileSync(at(`beispiele/${f}.json`), 'utf8')).house, m = buildModel(h);
   h.levels.forEach((l, li) => { const own = h.roofs.filter((r) => r.eaves > l.elevation + 0.15 || covers(r, l)); for (const inside of [false, true]) { const q = new Mesh(); shell(q, m, li, inside, { x: 1, y: 1 }, 'full', []); let worst = -9;
     for (let i = 0; i < q.n; i++) { const [x, y, z] = q.data.subarray(i * STRIDE, i * STRIDE + 3), t = Math.max(-99, ...own.map((r) => roofZ(r, x, y) ?? -99)); if (t > -99) worst = Math.max(worst, z - t); }

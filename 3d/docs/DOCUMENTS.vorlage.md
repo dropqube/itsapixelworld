@@ -109,7 +109,7 @@ As of December 2026, compiled by web search. Most pages are in German. Pages can
 
 ### How only your house reaches the AI, without an address
 
-The data usually come as a tile with all buildings in the area (CityGML, extension `.gml`). It contains coordinates and, where available, the address of every building. **Do not give this file to the AI.** The prototype evaluates it on your device:
+The data usually come as a tile with all buildings in the area (CityGML, extension `.gml`). It contains coordinates and, where available, the address of every building. **Do not give this file to the AI.** 3D evaluates it on your device:
 
 1. **House file → Roof shape and heights from LoD2 data → Evaluate LoD2 file**, then choose the `.gml` file (unpack ZIP files first).
 2. Enter street and house number. If your building has no address in the data, search by length x width, for example `9.0 x 7.6`.

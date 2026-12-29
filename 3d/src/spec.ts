@@ -140,7 +140,7 @@ export const OPENINGS = {
 } as const;
 export type OpeningType = keyof typeof OPENINGS;
 
-/** Fassaden mit passenden Farbvorschlägen für die Auswahl im Prototyp */
+/** Fassaden mit passenden Farbvorschlägen für die Auswahl in 3D */
 export const FACADES = {
   plain: { de: tr('Verputzt'), colors: ['#f4ead8', '#f2d48c', '#e8b890', '#d8dce4', '#b8ccb0', '#a8c0d8'] },
   clinker: { de: tr('Klinker'), colors: ['#b05a44', '#8a4038', '#c8785a', '#6a5a60', '#d8b080', '#94705c'] },
@@ -246,7 +246,7 @@ export const SPEC: Spec = {
       z: { t: 'num', opt: true, min: 0, max: 4, unit: 'm', doc: tr('Unterkante über dem Boden, nur für Dinge an der Wand. Wetterstation, Satellitenschüssel und Vogelhaus hängen mit "z" an der Wand, ohne "z" stehen sie auf einem Mast.') },
       color: { t: 'color', opt: true, doc: tr('Hauptfarbe.') },
       look: { t: 'car', opt: true, doc: tr('Nur bei car: Aussehen des Autos. Das trägt der Dialog 🚗 Auto ein, für ein neues Haus weglassen.') },
-      fruit: { t: 'enum', values: Object.keys(FRUITS), opt: true, doc: tr('Nur bei tree: Obst, das beim Schütteln herunterfällt. Fehlt die Angabe, sucht sich der Prototyp eine Sorte aus. none = kein Obstbaum.') },
+      fruit: { t: 'enum', values: Object.keys(FRUITS), opt: true, doc: tr('Nur bei tree: Obst, das beim Schütteln herunterfällt. Fehlt die Angabe, sucht sich 3D eine Sorte aus. none = kein Obstbaum.') },
       entity: { t: 'str', opt: true, pattern: /^(light|switch|input_boolean|group)\.[a-z0-9_]+$/, doc: tr('Nur bei Lampen (wall_lamp, lantern, floor_lamp, nightstand): Entität aus Home Assistant, die ein Klick schaltet. Nur eintragen, wenn der Nutzer sie nennt, nie raten.') },
     },
   },
@@ -263,9 +263,10 @@ export const SPEC: Spec = {
   roof: {
     de: tr('Dach'),
     fields: {
-      id, type: { t: 'enum', values: ['gable', 'hip', 'shed', 'flat'], doc: tr('Satteldach, Walmdach, Pultdach, Flachdach.') },
+      id, type: { t: 'enum', values: ['gable', 'hip', 'half_hip', 'shed', 'flat'], doc: tr('Satteldach, Walmdach, Krüppelwalmdach, Pultdach, Flachdach. half_hip = Satteldach, dessen Giebel oben abgewalmt sind.') },
       area: { t: 'rect', doc: tr('Überdachte Fläche ohne Überstand [x, y, Breite, Tiefe], bis zur AUSSENSEITE der Wände.') },
-      ridge: { t: 'enum', values: ['x', 'y'], opt: true, def: 'x', doc: tr('Firstrichtung: x = waagerecht auf dem Plan, y = senkrecht (Satteldach, Walmdach).') },
+      ridge: { t: 'enum', values: ['x', 'y'], opt: true, def: 'x', doc: tr('Firstrichtung: x = waagerecht auf dem Plan, y = senkrecht (Satteldach, Krüppelwalmdach; beim Walmdach immer längs).') },
+      hip: { t: 'num', opt: true, min: 0.3, max: 15, unit: 'm', doc: tr('Nur bei half_hip: Höhe der kleinen Walme, senkrecht vom First bis zu ihrer Traufe über dem Giebel. Fehlt sie, ist es ein Drittel der Dachhöhe.') },
       high: { t: 'enum', values: SIDES, opt: true, def: 'top', doc: tr('Hohe Seite (nur Pultdach).') },
       pitch: { t: 'num', opt: true, def: 35, min: 1, max: 70, unit: '°', doc: tr('Dachneigung.') },
       eaves: { t: 'num', opt: true, min: 0, max: 40, unit: 'm', doc: tr('Höhe der Traufe über dem Gelände. Fehlt sie, liegt das Dach auf der obersten Ebene darunter. Für ein ausgebautes Dachgeschoss: Fußbodenhöhe + Kniestock.') },
@@ -305,7 +306,7 @@ export const SPEC: Spec = {
     de: tr('Belag im Freien'),
     fields: { type: { t: 'enum', values: Object.keys(AREAS), doc: tr('Art des Belags.') }, outline: { t: 'poly', doc: tr('Umriss als Liste von Ecken [x, y].') },
       floor: { t: 'enum', values: Object.keys(OUT_FLOORS), opt: true, doc: tr('Belag, zum Beispiel gravel für Schotter, gravel_lawn für blühenden Schotterrasen oder deck für Holzplanken. Fehlt er, bestimmt type das Aussehen.') },
-      furnish: { t: 'enum', values: Object.keys(FURNISH), opt: true, doc: tr('Nur für type terrace: Einrichtung, die der Prototyp selbst passend aufstellt. dining = Essplatz, lounge = Loungeecke, sun = Sonnenliegen, none = nichts. Fehlt das Feld und stehen dort keine Gartenmöbel in items, wählt er selbst etwas aus.') } },
+      furnish: { t: 'enum', values: Object.keys(FURNISH), opt: true, doc: tr('Nur für type terrace: Einrichtung, die 3D selbst passend aufstellt. dining = Essplatz, lounge = Loungeecke, sun = Sonnenliegen, none = nichts. Fehlt das Feld und stehen dort keine Gartenmöbel in items, wählt er selbst etwas aus.') } },
   },
   value: {
     de: tr('Wert (Schild)'),
@@ -345,7 +346,7 @@ export interface Opening { id: string; type: OpeningType; wall: string; offset: 
 export interface Item { /** nur bei car: Name eines mitgelieferten Autos oder eine Autodatei */ look?: unknown; /** nur im Programm: Licht an */ lit?: boolean; /** nur im Programm: benutzbarer Teil eines größeren Dings, mit dem Ding selbst */ part?: 'swing' | 'slide'; whole?: Item; entity?: string; id: string; type: ItemType; at: P2; facing: Side; size: P2; height: number; z: number; color?: string; fruit?: keyof typeof FRUITS; on?: string; corner: typeof CORNERS[number] }
 export interface Level { id: string; name: string; elevation: number; height: number; rooms: Room[]; walls: Wall[]; openings: Opening[]; furniture: Item[] }
 export interface Stair { id: string; from: string; to: string; path: P2[]; width: number; type: keyof typeof STAIR_TYPES }
-export interface Roof { id: string; type: 'gable' | 'hip' | 'shed' | 'flat'; area: [number, number, number, number]; ridge: 'x' | 'y'; high: Side; pitch: number; eaves: number; overhang: number; color: string; solar?: { side: Side; columns: number; rows: number }; porch?: { side: Side; depth: number; height: number; from: number; width?: number; posts: number } }
+export interface Roof { id: string; type: 'gable' | 'hip' | 'half_hip' | 'shed' | 'flat'; hip?: number; area: [number, number, number, number]; ridge: 'x' | 'y'; high: Side; pitch: number; eaves: number; overhang: number; color: string; solar?: { side: Side; columns: number; rows: number }; porch?: { side: Side; depth: number; height: number; from: number; width?: number; posts: number } }
 export interface Value { id: string; kind: keyof typeof KINDS; label: string; at: string; example: number | string; exampleNight?: number | string; unit: string; entity?: string }
 export interface House {
   format: string; version: number; name: string; north: number; plot: [number, number, number, number];

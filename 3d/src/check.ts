@@ -5,13 +5,13 @@ import { locale, tr } from './i18n';
 import { AREAS, COLOR, FORMAT, HOSTS, ID, ITEMS, OPENINGS, SPEC, USES, VERSION, nameOf, type Field, type House, type Item, type Level, type P2, type Spec } from './spec';
 import { CARS, CAR_FORMAT, readCar, vehicle } from './vehicle';
 import { dress, type Extra } from './patio';
-import { playRects, type Rect, hangs, sideSpot, hostPoint, hostTop, inRoof, CELL, areaOf, buildModel, cellOf, cellPos, corners, edgeShared, free, groundIndex, inPlot, inPoly, isFlat, isMounted, itemRect, nearestFree, partRect, porch, rectDist, roofZ, roomAt, search, segDist, solidParts, wallAt, type Model } from './model';
+import { playRects, type Rect, hangs, hipRun, sideSpot, hostPoint, hostTop, inRoof, CELL, areaOf, buildModel, cellOf, cellPos, corners, edgeShared, free, groundIndex, inPlot, inPoly, isFlat, isMounted, itemRect, nearestFree, partRect, porch, rectDist, roofZ, roomAt, search, segDist, solidParts, wallAt, type Model } from './model';
 
 export interface Message { kind: 'error' | 'warn'; path: string; text: string; hint?: string }
 export interface Report { levels: { name: string; elevation: number; height: number; size: string; rooms: { name: string; net: number; plan?: number }[]; openings: string }[]; open: string[]; stairs: string[]; roofs: string[] }
 export interface Result {
   /** true = nach dieser Stufe abgebrochen, weitere Prüfungen stehen noch aus */
-  early?: boolean; messages: Message[]; house?: House; model?: Model; report?: Report; /** Gartenmöbel, die der Prototyp selbst aufgestellt hat */ extra?: Extra[] }
+  early?: boolean; messages: Message[]; house?: House; model?: Model; report?: Report; /** Gartenmöbel, die 3D selbst aufgestellt hat */ extra?: Extra[] }
 
 const de = (v: number, d = 2) => v.toLocaleString(locale, { maximumFractionDigits: d });
 const m = (v: number) => de(v) + ' m';
@@ -305,7 +305,7 @@ function after(h: House, mod: Model, out: Message[]): Report {
   });
 
   h.outside.items.forEach((it, i) => { if (it.type !== 'play_tower') return; const [foot, end] = playRects(it, true).slice(3), no = [[foot, tr('der Kletterrampe')], [end, tr('der Rutsche')]].filter(([r]) => !nearestFree(mod, gi, (r as Rect).cx, (r as Rect).cy, 0.45)).map((q) => q[1]); if (no.length) warn(`outside.items[${i}]`, tr`Beim Spielturm "${it.id}" ist vor ${no.join(tr(' und vor '))} kein Platz.`, tr('Lass dort 80 cm frei: verschiebe ihn oder drehe ihn mit "facing". Die Rutsche zeigt in Richtung facing. Schaut man von vorn auf sie, liegt die Rampe links.')); });
-  h.outside.areas.forEach((a, i) => { if (a.furnish && a.type !== 'terrace') warn(`outside.areas[${i}].furnish`, tr`Gartenmöbel stellt der Prototyp nur auf Terrassen auf, das hier ist: ${AREAS[a.type]}.`, tr('Lass "furnish" weg oder stelle einzelne Möbel unter "outside.items" auf.')); });
+  h.outside.areas.forEach((a, i) => { if (a.furnish && a.type !== 'terrace') warn(`outside.areas[${i}].furnish`, tr`Gartenmöbel stellt 3D nur auf Terrassen auf, das hier ist: ${AREAS[a.type]}.`, tr('Lass "furnish" weg oder stelle einzelne Möbel unter "outside.items" auf.')); });
   h.outside.items.forEach((it, i) => {
     const q = at('outside.items', i, it.id), g = h.levels[gi];
     if (!it.on && it.z > 0.3 && ITEMS[it.type].place !== 'floor' && !g.walls.some((w) => segDist(...it.at, w.from, w.to) < w.thickness / 2 + it.size[1] / 2 + 0.3)) warn(q, tr`${nameOf(it.type)} "${it.id}" hängt ${m(it.z)} hoch, aber an keiner Wand.`, ITEMS[it.type].place === 'mount' ? tr('Rücke es an die Wand (at), nenne mit "on" das Bauteil, oder lass "z" weg, dann steht es auf einem Mast.') : tr('Rücke es an die Wand (at) oder nenne mit "on" das Bauteil, an dem es hängt.'));
@@ -345,7 +345,12 @@ function after(h: House, mod: Model, out: Message[]): Report {
       }
       report.roofs.push(tr`Dachverlängerung ${m(t.b - t.a)} × ${m(e.depth)}, außen ${m(e.height)} hoch, Neigung ${de(t.pitch, 0)}°, ${e.posts} Stützen`);
     }
-    report.roofs.push(tr`${{ gable: tr('Satteldach'), hip: tr('Walmdach'), shed: tr('Pultdach'), flat: tr('Flachdach') }[r.type]} ${m(w)} × ${m(d)}, Traufe ${m(r.eaves)}${r.type === 'flat' ? '' : tr`, höchster Punkt ${m(top)}`}`);
+    report.roofs.push(tr`${{ gable: tr('Satteldach'), hip: tr('Walmdach'), half_hip: tr('Krüppelwalmdach'), shed: tr('Pultdach'), flat: tr('Flachdach') }[r.type]} ${m(w)} × ${m(d)}, Traufe ${m(r.eaves)}${r.type === 'flat' ? '' : tr`, höchster Punkt ${m(top)}`}`);
+    if (r.type === 'half_hip') {
+      const T = Math.tan((r.pitch * Math.PI) / 180), half = (r.ridge === 'x' ? d : w) / 2, len = r.ridge === 'x' ? w : d, max = Math.min(half, len / 2) * T, own = hipRun(r) * T;
+      if (r.hip !== undefined && r.hip > max + 0.02) warn(`${q}.hip`, tr`Der Krüppelwalm soll ${m(r.hip)} hoch sein, auf dieses Dach passen höchstens ${m(max)}.`, tr('Reicht der Walm bis zur Traufe, ist es ein Walmdach (type "hip"). "hip" ist die senkrechte Höhe vom First bis zur Traufe des kleinen Walms.'));
+      report.roofs.push(tr`Krüppelwalm ${m(own)} hoch, seine Traufe liegt ${m(r.eaves + half * T - own)} über dem Gelände`);
+    } else if (r.hip !== undefined) warn(`${q}.hip`, tr('"hip" gilt nur für type "half_hip" und wird hier nicht beachtet.'));
     if (r.solar) { const f = solarSpace(r); if (!f) err(`${q}.solar.side`, tr`Auf der Seite "${r.solar.side}" hat dieses Dach keine geneigte Fläche.`, tr('Bei ridge "x" sind es "top" und "bottom", bei ridge "y" "left" und "right".'));
       else if (r.solar.columns * 1.1 > f[0] + 0.6 || r.solar.rows * 1.75 > f[1] + 0.6) warn(`${q}.solar`, tr`${r.solar.columns} × ${r.solar.rows} Module (je etwa 1,10 × 1,75 m) passen nicht auf die Dachfläche von ${m(f[0])} × ${m(f[1])}.`); }
   });
@@ -383,6 +388,9 @@ export function solarSpace(r: House['roofs'][number]): [number, number] | null {
   if (r.type === 'flat') return [w, d];
   if (r.type === 'shed') { const low = { top: 'bottom', bottom: 'top', left: 'right', right: 'left' }[r.high]; return s === low ? (vert ? [w, d / c] : [d, w / c]) : null; }
   if (r.type === 'gable') return (r.ridge === 'x') === vert ? (vert ? [w, d / 2 / c] : [d, w / 2 / c]) : null;
+  if (r.type === 'half_hip') { // oben schmaler: gemessen an der Oberkante der Module
+    if ((r.ridge === 'x') !== vert) return null; const [len, half] = vert ? [w, d / 2] : [d, w / 2]; return [len - 2 * Math.max(0, half / 2 + (r.solar!.rows * 1.75 * c) / 2 - (half - hipRun(r))), half / c];
+  }
   const run = Math.min(w, d) / 2; // Walm: Trapez oder Dreieck, mittlere Breite
   return vert ? [w - run, run / c] : [d - run, run / c];
 }
