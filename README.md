@@ -18,6 +18,12 @@ A dashboard for Home Assistant that shows your home as a pixel-art house with li
 
 ![The house on a winter evening with Christmas lights](docs/screenshots/winter-night-en.png)
 
+**The same idea in 3D:** garden life, a look inside, thunderstorm, fog and a winter night in one invented sample house.
+
+[![The 3D view, animated: children on the playground in summer, the ground floor with a cook at work, thunderstorm, fog and a snowy night with the car coming home](docs/screenshots/3d-en.gif)](README-3D.md)
+
+➡️ **How to get your own home in 3D: [README-3D.md](README-3D.md)**
+
 > [!IMPORTANT]
 > ## Let your AI assistant do the setup
 > **You do not have to type in all the entities by hand.** If an AI assistant (for example Claude) is connected to your Home Assistant through MCP, it can write the whole setup file, and you just import it. Instructions and a ready-made prompt: **[AI_SETUP.md](AI_SETUP.md)**.

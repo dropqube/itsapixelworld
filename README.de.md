@@ -18,6 +18,12 @@ Ein Dashboard für Home Assistant, das dein Zuhause als Pixel-Haus mit Live-Wert
 
 ![Das Haus an einem Winterabend mit Weihnachtsbeleuchtung](docs/screenshots/winter-night-de.png)
 
+**Dieselbe Idee in 3D:** Leben im Garten, ein Blick ins Haus, Gewitter, Nebel und eine Winternacht an einem erfundenen Beispielhaus.
+
+[![Die 3D-Ansicht als Animation: Kinder auf dem Spielturm im Sommer, das Erdgeschoss mit kochender Figur, Gewitter, Nebel und eine verschneite Nacht, in der das Auto heimkommt](docs/screenshots/3d-de.gif)](README-3D.de.md)
+
+➡️ **So kommt dein eigenes Haus in 3D: [README-3D.de.md](README-3D.de.md)**
+
 > [!IMPORTANT]
 > ## Die Einrichtung kann dein KI-Assistent übernehmen
 > **Du musst nicht alle Entitäten von Hand eintragen.** Ist ein KI-Assistent (zum Beispiel Claude) per MCP mit deinem Home Assistant verbunden, kann er die komplette Einrichtungsdatei erstellen, die du nur noch importierst. Anleitung und fertiger Prompt (englisch): **[AI_SETUP.md](AI_SETUP.md)**.
