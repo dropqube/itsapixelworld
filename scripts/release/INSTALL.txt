@@ -1,0 +1,31 @@
+It's a Pixel World {version}
+
+1. Copy the folder "itsapixelworld" into the "www" folder of Home Assistant (/config/www/).
+   If "www" did not exist before, restart Home Assistant once.
+2. Open http://<your-home-assistant>:8123/local/itsapixelworld/index.html
+3. Choose "Live", sign in and link your entities under "Setup".
+4. "3D" at the top opens the 3D view. Guide for creating your own house: README-3D.md in the project.
+
+Updating: copy the folder over the old one, then reload once with Ctrl+F5.
+If you replace the folder instead, keep your own files in it (for example "mein-haus.css").
+House and setup are stored in Home Assistant. If an administrator saves them "for all users",
+every signed-in user can read them. "Only for me" keeps them with your user.
+3D switches real devices: a click on a linked lamp switches it at once.
+No support. Full description: https://github.com/dropqube/itsapixelworld
+
+---
+
+Deutsch
+
+1. Den Ordner "itsapixelworld" in den Ordner "www" von Home Assistant kopieren (/config/www/).
+   Gab es "www" noch nicht, Home Assistant einmal neu starten.
+2. http://<dein-home-assistant>:8123/local/itsapixelworld/index.html aufrufen
+3. "Live" waehlen, anmelden und unter "Einrichtung" die Entitaeten verknuepfen.
+4. "3D" oben oeffnet die 3D-Ansicht. Anleitung fuer dein eigenes Haus: README-3D.de.md im Projekt.
+
+Update: den Ordner ueber den alten kopieren, dann einmal mit Strg+F5 neu laden.
+Wer den Ordner stattdessen ersetzt, sichert vorher eigene Dateien darin (zum Beispiel "mein-haus.css").
+Haus und Einrichtung liegen in Home Assistant. Speichert ein Administrator sie "fuer alle Benutzer",
+kann jeder angemeldete Benutzer sie abrufen. "Nur fuer mich" gilt nur fuer den eigenen Benutzer.
+3D schaltet echte Geraete: Ein Klick auf eine verknuepfte Lampe schaltet sie sofort.
+Kein Support. Beschreibung: https://github.com/dropqube/itsapixelworld

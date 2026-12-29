@@ -9,3 +9,6 @@ haus*.json
 !3d/beispiele/*.json
 mein-haus.css
 *.gml
+
+# built by scripts/package.mjs
+release-out/

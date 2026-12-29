@@ -1,0 +1,62 @@
+# Release bauen und veröffentlichen. Startet nur von Hand: Actions > Release > Run workflow.
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'Probelauf baut nur, Veröffentlichen legt das Release an / Dry run only builds'
+        type: choice
+        default: Probelauf
+        options: [Probelauf, Veröffentlichen]
+
+permissions:
+  contents: write
+
+concurrency: release
+
+jobs:
+  release:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      MODE: ${{ inputs.mode }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+
+      - name: Version prüfen
+        run: |
+          version=$(node -p "require('./package.json').version")
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+          if [ "$MODE" = "Veröffentlichen" ] && gh api "repos/$GH_REPO/git/ref/tags/v$version" > /dev/null 2>&1; then
+            echo "::error::Version $version ist schon veröffentlicht. Zuerst die Version in package.json erhöhen."
+            exit 1
+          fi
+
+      - name: 2D bauen
+        run: npm ci && npm run build
+      - name: 3D bauen und prüfen
+        working-directory: 3d
+        env:
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+        run: npm ci && npm run build && node test/format.mjs && node test/dach.mjs
+
+      - name: Paket packen
+        run: |
+          node scripts/package.mjs
+          { echo "## itsapixelworld $VERSION ($MODE)"; echo; sha256sum "release-out/itsapixelworld-$VERSION.zip"; echo; cat release-out/notes.md; } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Release veröffentlichen
+        if: inputs.mode == 'Veröffentlichen'
+        run: |
+          case "$VERSION" in *-*) kind=--prerelease ;; *) kind=--latest ;; esac
+          gh release create "v$VERSION" "release-out/itsapixelworld-$VERSION.zip" \
+            --target "$GITHUB_SHA" --title "It's a Pixel World $VERSION" --notes-file release-out/notes.md "$kind"
